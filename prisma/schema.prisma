@@ -1,0 +1,85 @@
+// Prisma 7 — `prisma-client` generator; driver adapter required at runtime.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // connection url is provided in prisma.config.ts (env DATABASE_URL)
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  VILLA
+  LAND
+  COMMERCIAL
+  OTHER
+}
+
+enum ListingType {
+  RENT
+  SALE
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  RENTED
+  SOLD
+  RESERVED
+}
+
+enum CustomerType {
+  INDIVIDUAL
+  COMPANY
+}
+
+model Property {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  type        PropertyType   @default(OTHER)
+  listingType ListingType    @default(SALE)
+  status      PropertyStatus @default(AVAILABLE)
+  priceCents  Int
+  currency    String         @default("USD")
+  bedrooms    Int?
+  bathrooms   Int?
+  areaSqm     Float?
+  city        String?
+  address     String?
+  imageUrls   String[]       @default([])
+  featured    Boolean        @default(false)
+  published   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([listingType, status])
+  @@index([status])
+  @@index([featured])
+  @@map("properties")
+}
+
+model Customer {
+  id        String       @id @default(cuid())
+  name      String
+  email     String       @unique
+  phone     String?
+  type      CustomerType @default(INDIVIDUAL)
+  city      String?
+  createdAt DateTime     @default(now())
+
+  @@map("customers")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}

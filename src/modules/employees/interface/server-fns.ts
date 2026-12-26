@@ -684,6 +684,70 @@ export const reviewApprovalFn = createServerFn({ method: 'POST' })
               approvalRequestId: req.id,
             },
           })
+        } else if (req.entityId && req.requestType === 'PROPERTY_REGISTRATION') {
+          await tx.property.update({
+            where: { id: req.entityId },
+            data: {
+              lifecycleStatus: data.decision === 'APPROVED' ? 'ACTIVE' : 'REJECTED',
+              approvalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              approvedByUserId: ctx.userProfileId,
+              approvedAt: new Date(),
+              rejectionReason: data.decision === 'REJECTED' ? (data.comment ?? null) : null,
+            },
+          })
+          await tx.propertyStatusHistory.create({
+            data: {
+              companyId,
+              propertyId: req.entityId,
+              previousLifecycleStatus: 'PENDING_APPROVAL',
+              newLifecycleStatus: data.decision === 'APPROVED' ? 'ACTIVE' : 'REJECTED',
+              previousApprovalStatus: 'PENDING_APPROVAL',
+              newApprovalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              reason: data.comment ?? `Central approval ${data.decision.toLowerCase()}`,
+              changedByUserId: ctx.userProfileId,
+            },
+          })
+        } else if (req.entityId && req.requestType === 'PROPERTY_DOCUMENT') {
+          await tx.propertyDocument.update({
+            where: { id: req.entityId },
+            data: {
+              approvalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              approvedByUserId: ctx.userProfileId,
+              approvedAt: new Date(),
+              rejectionReason: data.decision === 'REJECTED' ? (data.comment ?? null) : null,
+            },
+          })
+        } else if (req.entityId && req.requestType === 'PROPERTY_MEDIA') {
+          await tx.propertyMedia.update({
+            where: { id: req.entityId },
+            data: {
+              approvalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              approvedByUserId: ctx.userProfileId,
+              approvedAt: new Date(),
+              ...(data.decision === 'REJECTED' ? { isPublished: false, rejectionReason: data.comment ?? null } : {}),
+            },
+          })
+        } else if (req.entityId && req.requestType === 'PROPERTY_VALUATION') {
+          await tx.propertyValuation.update({
+            where: { id: req.entityId },
+            data: {
+              approvalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              approvedByUserId: ctx.userProfileId,
+              approvedAt: new Date(),
+              rejectionReason: data.decision === 'REJECTED' ? (data.comment ?? null) : null,
+            },
+          })
+        } else if (req.entityId && req.requestType === 'MANAGEMENT_AGREEMENT') {
+          await tx.managementAgreement.update({
+            where: { id: req.entityId },
+            data: {
+              status: data.decision === 'APPROVED' ? 'ACTIVE' : 'REJECTED',
+              approvalStatus: data.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED',
+              approvedByUserId: ctx.userProfileId,
+              approvedAt: new Date(),
+              rejectionReason: data.decision === 'REJECTED' ? (data.comment ?? null) : null,
+            },
+          })
         }
 
         await tx.notification.create({

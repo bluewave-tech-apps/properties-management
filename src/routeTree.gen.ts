@@ -33,9 +33,26 @@ import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organ
 import { Route as AdminOrganizationOrgChartRouteImport } from './routes/admin/organization/org-chart'
 import { Route as AdminPropertiesIndexRouteImport } from './routes/admin/properties/index'
 import { Route as AdminPropertiesIdRouteImport } from './routes/admin/properties/$id'
+import { Route as AdminPropertiesAgreementsRouteImport } from './routes/admin/properties/agreements'
+import { Route as AdminPropertiesAmenitiesRouteImport } from './routes/admin/properties/amenities'
+import { Route as AdminPropertiesBuildingsRouteImport } from './routes/admin/properties/buildings'
+import { Route as AdminPropertiesClassificationsRouteImport } from './routes/admin/properties/classifications'
+import { Route as AdminPropertiesDashboardRouteImport } from './routes/admin/properties/dashboard'
+import { Route as AdminPropertiesDocumentsRouteImport } from './routes/admin/properties/documents'
+import { Route as AdminPropertiesFeaturesRouteImport } from './routes/admin/properties/features'
+import { Route as AdminPropertiesFloorsRouteImport } from './routes/admin/properties/floors'
+import { Route as AdminPropertiesMediaRouteImport } from './routes/admin/properties/media'
 import { Route as AdminPropertiesNewRouteImport } from './routes/admin/properties/new'
+import { Route as AdminPropertiesOwnersRouteImport } from './routes/admin/properties/owners'
+import { Route as AdminPropertiesSettingsRouteImport } from './routes/admin/properties/settings'
+import { Route as AdminPropertiesTransformationsRouteImport } from './routes/admin/properties/transformations'
+import { Route as AdminPropertiesTypesRouteImport } from './routes/admin/properties/types'
+import { Route as AdminPropertiesUnitsRouteImport } from './routes/admin/properties/units'
+import { Route as AdminPropertiesValuationsRouteImport } from './routes/admin/properties/valuations'
 import { Route as AdminRbacIndexRouteImport } from './routes/admin/rbac/index'
 import { Route as AdminRbacAssignmentsRouteImport } from './routes/admin/rbac/assignments'
+import { Route as AdminRbacCompareRouteImport } from './routes/admin/rbac/compare'
+import { Route as AdminRbacEffectiveRouteImport } from './routes/admin/rbac/effective'
 import { Route as AdminRbacPermissionsRouteImport } from './routes/admin/rbac/permissions'
 import { Route as AdminScopesIndexRouteImport } from './routes/admin/scopes/index'
 import { Route as AdminTeamsIndexRouteImport } from './routes/admin/teams/index'
@@ -171,11 +188,94 @@ const AdminPropertiesIdRoute = AdminPropertiesIdRouteImport.update({
   path: '/properties/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPropertiesAgreementsRoute =
+  AdminPropertiesAgreementsRouteImport.update({
+    id: '/properties/agreements',
+    path: '/properties/agreements',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesAmenitiesRoute =
+  AdminPropertiesAmenitiesRouteImport.update({
+    id: '/properties/amenities',
+    path: '/properties/amenities',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesBuildingsRoute =
+  AdminPropertiesBuildingsRouteImport.update({
+    id: '/properties/buildings',
+    path: '/properties/buildings',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesClassificationsRoute =
+  AdminPropertiesClassificationsRouteImport.update({
+    id: '/properties/classifications',
+    path: '/properties/classifications',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesDashboardRoute =
+  AdminPropertiesDashboardRouteImport.update({
+    id: '/properties/dashboard',
+    path: '/properties/dashboard',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesDocumentsRoute =
+  AdminPropertiesDocumentsRouteImport.update({
+    id: '/properties/documents',
+    path: '/properties/documents',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesFeaturesRoute = AdminPropertiesFeaturesRouteImport.update({
+  id: '/properties/features',
+  path: '/properties/features',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesFloorsRoute = AdminPropertiesFloorsRouteImport.update({
+  id: '/properties/floors',
+  path: '/properties/floors',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesMediaRoute = AdminPropertiesMediaRouteImport.update({
+  id: '/properties/media',
+  path: '/properties/media',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPropertiesNewRoute = AdminPropertiesNewRouteImport.update({
   id: '/properties/new',
   path: '/properties/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPropertiesOwnersRoute = AdminPropertiesOwnersRouteImport.update({
+  id: '/properties/owners',
+  path: '/properties/owners',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesSettingsRoute = AdminPropertiesSettingsRouteImport.update({
+  id: '/properties/settings',
+  path: '/properties/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesTransformationsRoute =
+  AdminPropertiesTransformationsRouteImport.update({
+    id: '/properties/transformations',
+    path: '/properties/transformations',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminPropertiesTypesRoute = AdminPropertiesTypesRouteImport.update({
+  id: '/properties/types',
+  path: '/properties/types',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesUnitsRoute = AdminPropertiesUnitsRouteImport.update({
+  id: '/properties/units',
+  path: '/properties/units',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPropertiesValuationsRoute =
+  AdminPropertiesValuationsRouteImport.update({
+    id: '/properties/valuations',
+    path: '/properties/valuations',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminRbacIndexRoute = AdminRbacIndexRouteImport.update({
   id: '/rbac/',
   path: '/rbac/',
@@ -184,6 +284,16 @@ const AdminRbacIndexRoute = AdminRbacIndexRouteImport.update({
 const AdminRbacAssignmentsRoute = AdminRbacAssignmentsRouteImport.update({
   id: '/rbac/assignments',
   path: '/rbac/assignments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRbacCompareRoute = AdminRbacCompareRouteImport.update({
+  id: '/rbac/compare',
+  path: '/rbac/compare',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRbacEffectiveRoute = AdminRbacEffectiveRouteImport.update({
+  id: '/rbac/effective',
+  path: '/rbac/effective',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminRbacPermissionsRoute = AdminRbacPermissionsRouteImport.update({
@@ -279,8 +389,25 @@ export interface FileRoutesByFullPath {
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
+  '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
+  '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
+  '/admin/properties/buildings': typeof AdminPropertiesBuildingsRoute
+  '/admin/properties/classifications': typeof AdminPropertiesClassificationsRoute
+  '/admin/properties/dashboard': typeof AdminPropertiesDashboardRoute
+  '/admin/properties/documents': typeof AdminPropertiesDocumentsRoute
+  '/admin/properties/features': typeof AdminPropertiesFeaturesRoute
+  '/admin/properties/floors': typeof AdminPropertiesFloorsRoute
+  '/admin/properties/media': typeof AdminPropertiesMediaRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/properties/owners': typeof AdminPropertiesOwnersRoute
+  '/admin/properties/settings': typeof AdminPropertiesSettingsRoute
+  '/admin/properties/transformations': typeof AdminPropertiesTransformationsRoute
+  '/admin/properties/types': typeof AdminPropertiesTypesRoute
+  '/admin/properties/units': typeof AdminPropertiesUnitsRoute
+  '/admin/properties/valuations': typeof AdminPropertiesValuationsRoute
   '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/compare': typeof AdminRbacCompareRoute
+  '/admin/rbac/effective': typeof AdminRbacEffectiveRoute
   '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
   '/admin/teams/$id': typeof AdminTeamsIdRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
@@ -320,8 +447,25 @@ export interface FileRoutesByTo {
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
+  '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
+  '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
+  '/admin/properties/buildings': typeof AdminPropertiesBuildingsRoute
+  '/admin/properties/classifications': typeof AdminPropertiesClassificationsRoute
+  '/admin/properties/dashboard': typeof AdminPropertiesDashboardRoute
+  '/admin/properties/documents': typeof AdminPropertiesDocumentsRoute
+  '/admin/properties/features': typeof AdminPropertiesFeaturesRoute
+  '/admin/properties/floors': typeof AdminPropertiesFloorsRoute
+  '/admin/properties/media': typeof AdminPropertiesMediaRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/properties/owners': typeof AdminPropertiesOwnersRoute
+  '/admin/properties/settings': typeof AdminPropertiesSettingsRoute
+  '/admin/properties/transformations': typeof AdminPropertiesTransformationsRoute
+  '/admin/properties/types': typeof AdminPropertiesTypesRoute
+  '/admin/properties/units': typeof AdminPropertiesUnitsRoute
+  '/admin/properties/valuations': typeof AdminPropertiesValuationsRoute
   '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/compare': typeof AdminRbacCompareRoute
+  '/admin/rbac/effective': typeof AdminRbacEffectiveRoute
   '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
   '/admin/teams/$id': typeof AdminTeamsIdRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
@@ -363,8 +507,25 @@ export interface FileRoutesById {
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
+  '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
+  '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
+  '/admin/properties/buildings': typeof AdminPropertiesBuildingsRoute
+  '/admin/properties/classifications': typeof AdminPropertiesClassificationsRoute
+  '/admin/properties/dashboard': typeof AdminPropertiesDashboardRoute
+  '/admin/properties/documents': typeof AdminPropertiesDocumentsRoute
+  '/admin/properties/features': typeof AdminPropertiesFeaturesRoute
+  '/admin/properties/floors': typeof AdminPropertiesFloorsRoute
+  '/admin/properties/media': typeof AdminPropertiesMediaRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/properties/owners': typeof AdminPropertiesOwnersRoute
+  '/admin/properties/settings': typeof AdminPropertiesSettingsRoute
+  '/admin/properties/transformations': typeof AdminPropertiesTransformationsRoute
+  '/admin/properties/types': typeof AdminPropertiesTypesRoute
+  '/admin/properties/units': typeof AdminPropertiesUnitsRoute
+  '/admin/properties/valuations': typeof AdminPropertiesValuationsRoute
   '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/compare': typeof AdminRbacCompareRoute
+  '/admin/rbac/effective': typeof AdminRbacEffectiveRoute
   '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
   '/admin/teams/$id': typeof AdminTeamsIdRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
@@ -407,8 +568,25 @@ export interface FileRouteTypes {
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
     | '/admin/properties/$id'
+    | '/admin/properties/agreements'
+    | '/admin/properties/amenities'
+    | '/admin/properties/buildings'
+    | '/admin/properties/classifications'
+    | '/admin/properties/dashboard'
+    | '/admin/properties/documents'
+    | '/admin/properties/features'
+    | '/admin/properties/floors'
+    | '/admin/properties/media'
     | '/admin/properties/new'
+    | '/admin/properties/owners'
+    | '/admin/properties/settings'
+    | '/admin/properties/transformations'
+    | '/admin/properties/types'
+    | '/admin/properties/units'
+    | '/admin/properties/valuations'
     | '/admin/rbac/assignments'
+    | '/admin/rbac/compare'
+    | '/admin/rbac/effective'
     | '/admin/rbac/permissions'
     | '/admin/teams/$id'
     | '/admin/users/$id'
@@ -448,8 +626,25 @@ export interface FileRouteTypes {
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
     | '/admin/properties/$id'
+    | '/admin/properties/agreements'
+    | '/admin/properties/amenities'
+    | '/admin/properties/buildings'
+    | '/admin/properties/classifications'
+    | '/admin/properties/dashboard'
+    | '/admin/properties/documents'
+    | '/admin/properties/features'
+    | '/admin/properties/floors'
+    | '/admin/properties/media'
     | '/admin/properties/new'
+    | '/admin/properties/owners'
+    | '/admin/properties/settings'
+    | '/admin/properties/transformations'
+    | '/admin/properties/types'
+    | '/admin/properties/units'
+    | '/admin/properties/valuations'
     | '/admin/rbac/assignments'
+    | '/admin/rbac/compare'
+    | '/admin/rbac/effective'
     | '/admin/rbac/permissions'
     | '/admin/teams/$id'
     | '/admin/users/$id'
@@ -490,8 +685,25 @@ export interface FileRouteTypes {
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
     | '/admin/properties/$id'
+    | '/admin/properties/agreements'
+    | '/admin/properties/amenities'
+    | '/admin/properties/buildings'
+    | '/admin/properties/classifications'
+    | '/admin/properties/dashboard'
+    | '/admin/properties/documents'
+    | '/admin/properties/features'
+    | '/admin/properties/floors'
+    | '/admin/properties/media'
     | '/admin/properties/new'
+    | '/admin/properties/owners'
+    | '/admin/properties/settings'
+    | '/admin/properties/transformations'
+    | '/admin/properties/types'
+    | '/admin/properties/units'
+    | '/admin/properties/valuations'
     | '/admin/rbac/assignments'
+    | '/admin/rbac/compare'
+    | '/admin/rbac/effective'
     | '/admin/rbac/permissions'
     | '/admin/teams/$id'
     | '/admin/users/$id'
@@ -696,11 +908,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPropertiesIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/properties/agreements': {
+      id: '/admin/properties/agreements'
+      path: '/properties/agreements'
+      fullPath: '/admin/properties/agreements'
+      preLoaderRoute: typeof AdminPropertiesAgreementsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/amenities': {
+      id: '/admin/properties/amenities'
+      path: '/properties/amenities'
+      fullPath: '/admin/properties/amenities'
+      preLoaderRoute: typeof AdminPropertiesAmenitiesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/buildings': {
+      id: '/admin/properties/buildings'
+      path: '/properties/buildings'
+      fullPath: '/admin/properties/buildings'
+      preLoaderRoute: typeof AdminPropertiesBuildingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/classifications': {
+      id: '/admin/properties/classifications'
+      path: '/properties/classifications'
+      fullPath: '/admin/properties/classifications'
+      preLoaderRoute: typeof AdminPropertiesClassificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/dashboard': {
+      id: '/admin/properties/dashboard'
+      path: '/properties/dashboard'
+      fullPath: '/admin/properties/dashboard'
+      preLoaderRoute: typeof AdminPropertiesDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/documents': {
+      id: '/admin/properties/documents'
+      path: '/properties/documents'
+      fullPath: '/admin/properties/documents'
+      preLoaderRoute: typeof AdminPropertiesDocumentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/features': {
+      id: '/admin/properties/features'
+      path: '/properties/features'
+      fullPath: '/admin/properties/features'
+      preLoaderRoute: typeof AdminPropertiesFeaturesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/floors': {
+      id: '/admin/properties/floors'
+      path: '/properties/floors'
+      fullPath: '/admin/properties/floors'
+      preLoaderRoute: typeof AdminPropertiesFloorsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/media': {
+      id: '/admin/properties/media'
+      path: '/properties/media'
+      fullPath: '/admin/properties/media'
+      preLoaderRoute: typeof AdminPropertiesMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/properties/new': {
       id: '/admin/properties/new'
       path: '/properties/new'
       fullPath: '/admin/properties/new'
       preLoaderRoute: typeof AdminPropertiesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/owners': {
+      id: '/admin/properties/owners'
+      path: '/properties/owners'
+      fullPath: '/admin/properties/owners'
+      preLoaderRoute: typeof AdminPropertiesOwnersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/settings': {
+      id: '/admin/properties/settings'
+      path: '/properties/settings'
+      fullPath: '/admin/properties/settings'
+      preLoaderRoute: typeof AdminPropertiesSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/transformations': {
+      id: '/admin/properties/transformations'
+      path: '/properties/transformations'
+      fullPath: '/admin/properties/transformations'
+      preLoaderRoute: typeof AdminPropertiesTransformationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/types': {
+      id: '/admin/properties/types'
+      path: '/properties/types'
+      fullPath: '/admin/properties/types'
+      preLoaderRoute: typeof AdminPropertiesTypesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/units': {
+      id: '/admin/properties/units'
+      path: '/properties/units'
+      fullPath: '/admin/properties/units'
+      preLoaderRoute: typeof AdminPropertiesUnitsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/properties/valuations': {
+      id: '/admin/properties/valuations'
+      path: '/properties/valuations'
+      fullPath: '/admin/properties/valuations'
+      preLoaderRoute: typeof AdminPropertiesValuationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/rbac/': {
@@ -715,6 +1032,20 @@ declare module '@tanstack/react-router' {
       path: '/rbac/assignments'
       fullPath: '/admin/rbac/assignments'
       preLoaderRoute: typeof AdminRbacAssignmentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rbac/compare': {
+      id: '/admin/rbac/compare'
+      path: '/rbac/compare'
+      fullPath: '/admin/rbac/compare'
+      preLoaderRoute: typeof AdminRbacCompareRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rbac/effective': {
+      id: '/admin/rbac/effective'
+      path: '/rbac/effective'
+      fullPath: '/admin/rbac/effective'
+      preLoaderRoute: typeof AdminRbacEffectiveRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/rbac/permissions': {
@@ -821,8 +1152,25 @@ interface AdminRouteChildren {
   AdminEmployeesNewRoute: typeof AdminEmployeesNewRoute
   AdminOrganizationOrgChartRoute: typeof AdminOrganizationOrgChartRoute
   AdminPropertiesIdRoute: typeof AdminPropertiesIdRoute
+  AdminPropertiesAgreementsRoute: typeof AdminPropertiesAgreementsRoute
+  AdminPropertiesAmenitiesRoute: typeof AdminPropertiesAmenitiesRoute
+  AdminPropertiesBuildingsRoute: typeof AdminPropertiesBuildingsRoute
+  AdminPropertiesClassificationsRoute: typeof AdminPropertiesClassificationsRoute
+  AdminPropertiesDashboardRoute: typeof AdminPropertiesDashboardRoute
+  AdminPropertiesDocumentsRoute: typeof AdminPropertiesDocumentsRoute
+  AdminPropertiesFeaturesRoute: typeof AdminPropertiesFeaturesRoute
+  AdminPropertiesFloorsRoute: typeof AdminPropertiesFloorsRoute
+  AdminPropertiesMediaRoute: typeof AdminPropertiesMediaRoute
   AdminPropertiesNewRoute: typeof AdminPropertiesNewRoute
+  AdminPropertiesOwnersRoute: typeof AdminPropertiesOwnersRoute
+  AdminPropertiesSettingsRoute: typeof AdminPropertiesSettingsRoute
+  AdminPropertiesTransformationsRoute: typeof AdminPropertiesTransformationsRoute
+  AdminPropertiesTypesRoute: typeof AdminPropertiesTypesRoute
+  AdminPropertiesUnitsRoute: typeof AdminPropertiesUnitsRoute
+  AdminPropertiesValuationsRoute: typeof AdminPropertiesValuationsRoute
   AdminRbacAssignmentsRoute: typeof AdminRbacAssignmentsRoute
+  AdminRbacCompareRoute: typeof AdminRbacCompareRoute
+  AdminRbacEffectiveRoute: typeof AdminRbacEffectiveRoute
   AdminRbacPermissionsRoute: typeof AdminRbacPermissionsRoute
   AdminTeamsIdRoute: typeof AdminTeamsIdRoute
   AdminUsersIdRoute: typeof AdminUsersIdRoute
@@ -853,8 +1201,25 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmployeesNewRoute: AdminEmployeesNewRoute,
   AdminOrganizationOrgChartRoute: AdminOrganizationOrgChartRoute,
   AdminPropertiesIdRoute: AdminPropertiesIdRoute,
+  AdminPropertiesAgreementsRoute: AdminPropertiesAgreementsRoute,
+  AdminPropertiesAmenitiesRoute: AdminPropertiesAmenitiesRoute,
+  AdminPropertiesBuildingsRoute: AdminPropertiesBuildingsRoute,
+  AdminPropertiesClassificationsRoute: AdminPropertiesClassificationsRoute,
+  AdminPropertiesDashboardRoute: AdminPropertiesDashboardRoute,
+  AdminPropertiesDocumentsRoute: AdminPropertiesDocumentsRoute,
+  AdminPropertiesFeaturesRoute: AdminPropertiesFeaturesRoute,
+  AdminPropertiesFloorsRoute: AdminPropertiesFloorsRoute,
+  AdminPropertiesMediaRoute: AdminPropertiesMediaRoute,
   AdminPropertiesNewRoute: AdminPropertiesNewRoute,
+  AdminPropertiesOwnersRoute: AdminPropertiesOwnersRoute,
+  AdminPropertiesSettingsRoute: AdminPropertiesSettingsRoute,
+  AdminPropertiesTransformationsRoute: AdminPropertiesTransformationsRoute,
+  AdminPropertiesTypesRoute: AdminPropertiesTypesRoute,
+  AdminPropertiesUnitsRoute: AdminPropertiesUnitsRoute,
+  AdminPropertiesValuationsRoute: AdminPropertiesValuationsRoute,
   AdminRbacAssignmentsRoute: AdminRbacAssignmentsRoute,
+  AdminRbacCompareRoute: AdminRbacCompareRoute,
+  AdminRbacEffectiveRoute: AdminRbacEffectiveRoute,
   AdminRbacPermissionsRoute: AdminRbacPermissionsRoute,
   AdminTeamsIdRoute: AdminTeamsIdRoute,
   AdminUsersIdRoute: AdminUsersIdRoute,

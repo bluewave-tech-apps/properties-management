@@ -483,6 +483,86 @@ export const getEffectivePermissionsForUserFn = createServerFn({ method: 'GET' }
     }
   })
 
+export const listUserPermissionOverridesFn = createServerFn({ method: 'GET' })
+  .validator(z.object({ userProfileId: UuidSchema }))
+  .handler(async ({ data }) => {
+    const ctx = await requirePermission('rbac.override.view')
+    return withRlsContext(
+      { userProfileId: ctx.userProfileId, companyId: ctx.activeCompanyId, isPlatformAdmin: ctx.isPlatformAdmin },
+      async (tx) =>
+        tx.userPermissionOverride.findMany({
+          where: {
+            userProfileId: data.userProfileId,
+            ...(ctx.isPlatformAdmin
+              ? {}
+              : { OR: [{ companyId: null }, ...(ctx.activeCompanyId ? [{ companyId: ctx.activeCompanyId }] : [])] }),
+          },
+          include: {
+            permission: { select: { id: true, code: true, nameEn: true, nameAr: true, accessKind: true } },
+            assignedBy: { select: { email: true, displayName: true } },
+          },
+          orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        }),
+    )
+  })
+
+export const compareRolesFn = createServerFn({ method: 'GET' })
+  .validator(z.object({ roleIds: z.array(UuidSchema).min(2).max(4) }))
+  .handler(async ({ data }) => {
+    const ctx = await requirePermission('rbac.role.compare')
+    return withRlsContext(
+      { userProfileId: ctx.userProfileId, companyId: ctx.activeCompanyId, isPlatformAdmin: ctx.isPlatformAdmin },
+      async (tx) => {
+        const [roles, modules] = await Promise.all([
+          tx.role.findMany({
+            where: { id: { in: data.roleIds } },
+            include: { rolePermissions: { select: { permissionId: true } } },
+            orderBy: [{ hierarchyRank: 'asc' }, { nameEn: 'asc' }],
+          }),
+          tx.permissionModule.findMany({
+            orderBy: { sortOrder: 'asc' },
+            include: {
+              permissions: {
+                where: { isActive: true },
+                orderBy: [{ resource: 'asc' }, { action: 'asc' }],
+              },
+            },
+          }),
+        ])
+        return {
+          roles: roles.map((r) => ({
+            id: r.id,
+            code: r.code,
+            nameEn: r.nameEn,
+            nameAr: r.nameAr,
+            scopeType: r.scopeType,
+            hierarchyRank: r.hierarchyRank,
+            permissionIds: r.rolePermissions.map((rp) => rp.permissionId),
+          })),
+          modules,
+        }
+      },
+    )
+  })
+
+export const listRoleAuditHistoryFn = createServerFn({ method: 'GET' })
+  .validator(z.object({ roleId: UuidSchema }))
+  .handler(async ({ data }) => {
+    const ctx = await requirePermission('audit.log.view')
+    return withRlsContext(
+      { userProfileId: ctx.userProfileId, companyId: ctx.activeCompanyId, isPlatformAdmin: ctx.isPlatformAdmin },
+      async (tx) =>
+        tx.auditLog.findMany({
+          where: {
+            module: 'rbac',
+            entityId: data.roleId,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+    )
+  })
+
 export const getMyEffectiveAccessFn = createServerFn({ method: 'GET' }).handler(async () => {
   const ctx = await requireAuthenticatedContext()
   return {

@@ -1,138 +1,156 @@
+import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable
-  
-} from '@tanstack/react-table'
-import type {SortingState} from '@tanstack/react-table';
-import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { hasClientPermission } from '@/components/ui/permission-gate'
 import { queryKeys } from '@/core/query/query-keys'
-import { listAdminPropertiesFn } from '@/modules/properties/interface/server-fns'
+import { listPmPropertiesFn } from '@/modules/properties/interface/pm-properties-fns'
+import { listPropertyTypesFn } from '@/modules/properties/interface/pm-catalog-fns'
+import { listBranchesFn } from '@/modules/organization/interface/server-fns'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
-import type { PropertyDTO } from '@/modules/properties/application'
 
-const columnHelper = createColumnHelper<PropertyDTO>()
+export const Route = createFileRoute('/admin/properties/')({
+  component: AdminPropertiesListPage,
+})
 
-export const Route = createFileRoute('/admin/properties/')({ component: AdminPropertiesPage })
+function AdminPropertiesListPage() {
+  const { adminUser } = Route.useRouteContext()
+  const locale = useAdminUiStore((s) => s.locale)
+  const [q, setQ] = useState('')
+  const [branchId, setBranchId] = useState('')
+  const [propertyTypeId, setPropertyTypeId] = useState('')
+  const [managementType, setManagementType] = useState('')
+  const [lifecycleStatus, setLifecycleStatus] = useState('')
+  const [page, setPage] = useState(1)
 
-function AdminPropertiesPage() {
-  const { propertyPage, propertyPageSize, propertySearch, setPropertyPage, setPropertyPageSize, setPropertySearch } =
-    useAdminUiStore()
-  const [sorting, setSorting] = useState<SortingState>([])
-  const result = useQuery({
-    queryKey: queryKeys.properties({ q: propertySearch }, { page: propertyPage, pageSize: propertyPageSize }),
-    queryFn: () =>
-      listAdminPropertiesFn({
-        data: { filters: { q: propertySearch }, page: { page: propertyPage, pageSize: propertyPageSize } },
-      }),
+  const filters = {
+    q: q || undefined,
+    branchId: branchId || undefined,
+    propertyTypeId: propertyTypeId || undefined,
+    managementType: (managementType || undefined) as 'COMPANY_OWNED' | 'MANAGED_ON_BEHALF' | undefined,
+    lifecycleStatus: (lifecycleStatus || undefined) as
+      | 'DRAFT'
+      | 'PENDING_APPROVAL'
+      | 'ACTIVE'
+      | 'INACTIVE'
+      | 'UNDER_MAINTENANCE'
+      | 'REJECTED'
+      | 'ARCHIVED'
+      | undefined,
+    page,
+    pageSize: 20,
+  }
+
+  const listQ = useQuery({
+    queryKey: queryKeys.pmProperties(adminUser.activeCompanyId, filters),
+    queryFn: () => listPmPropertiesFn({ data: filters }),
   })
-
-  const columns = [
-    columnHelper.accessor('title', { header: 'Title', cell: (info) => <span className="font-medium">{info.getValue()}</span> }),
-    columnHelper.accessor('type', { header: 'Type' }),
-    columnHelper.accessor('listingType', { header: 'Listing', cell: (info) => <Badge variant="outline">{info.getValue()}</Badge> }),
-    columnHelper.accessor('status', { header: 'Status', cell: (info) => <Badge>{info.getValue()}</Badge> }),
-    columnHelper.accessor('priceCents', {
-      header: 'Price',
-      cell: (info) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(info.getValue() / 100),
-    }),
-    columnHelper.accessor('city', { header: 'City', cell: (info) => info.getValue() ?? '—' }),
-    columnHelper.display({
-      id: 'actions',
-      header: '',
-      cell: (info) => (
-        <Link to="/admin/properties/$id" params={{ id: info.row.original.id }} className="text-sm font-medium text-emerald-700 hover:underline">
-          Edit
-        </Link>
-      ),
-    }),
-  ]
-
-  const table = useReactTable({
-    data: [...(result.data?.items ?? [])],
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    manualPagination: true,
-    pageCount: result.data?.totalPages ?? 1,
+  const typesQ = useQuery({
+    queryKey: queryKeys.pmTypes(adminUser.activeCompanyId),
+    queryFn: () => listPropertyTypesFn(),
+  })
+  const branchesQ = useQuery({
+    queryKey: queryKeys.branches(adminUser.activeCompanyId),
+    queryFn: () => listBranchesFn({ data: {} }),
   })
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-emerald-950">Properties</h1>
-          <p className="mt-1 text-sm text-emerald-900/60">{result.data?.total ?? 0} total listings</p>
-        </div>
-        <Button><Link to="/admin/properties/new">Add property</Link></Button>
-      </div>
+      <PageHeader
+        title="Properties"
+        subtitle={`${listQ.data?.total ?? 0} total properties in active company scope.`}
+        actions={
+          hasClientPermission(adminUser, 'properties.property.create') && (
+            <Button asChild className="gap-1.5">
+              <Link to="/admin/properties/new"><Plus className="h-4 w-4" />Register Property</Link>
+            </Button>
+          )
+        }
+      />
 
-      <div className="flex flex-wrap gap-3">
-        <Input
-          placeholder="Search properties…"
-          value={propertySearch}
-          onChange={(e) => setPropertySearch(e.target.value)}
-          className="max-w-sm"
-          aria-label="Search properties"
-        />
-        <select
-          className="h-10 rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
-          value={propertyPageSize}
-          onChange={(e) => setPropertyPageSize(Number(e.target.value))}
-          aria-label="Page size"
-        >
-          {[5, 10, 20].map((n) => <option key={n} value={n}>{n} / page</option>)}
+      <div className="grid gap-3 rounded-xl border border-emerald-900/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Input placeholder="Search code, name, deed…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
+        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={branchId} onChange={(e) => { setBranchId(e.target.value); setPage(1) }}>
+          <option value="">All Branches</option>
+          {branchesQ.data?.map((b) => <option key={b.id} value={b.id}>{locale === 'AR' ? b.nameAr : b.nameEn}</option>)}
+        </select>
+        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={propertyTypeId} onChange={(e) => { setPropertyTypeId(e.target.value); setPage(1) }}>
+          <option value="">All Types</option>
+          {typesQ.data?.map((t) => <option key={t.id} value={t.id}>{locale === 'AR' ? t.nameAr : t.nameEn}</option>)}
+        </select>
+        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={managementType} onChange={(e) => { setManagementType(e.target.value); setPage(1) }}>
+          <option value="">All Management Types</option>
+          <option value="COMPANY_OWNED">Company Owned</option>
+          <option value="MANAGED_ON_BEHALF">Managed on Behalf</option>
+        </select>
+        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={lifecycleStatus} onChange={(e) => { setLifecycleStatus(e.target.value); setPage(1) }}>
+          <option value="">Any Lifecycle Status</option>
+          {['DRAFT', 'PENDING_APPROVAL', 'ACTIVE', 'INACTIVE', 'UNDER_MAINTENANCE', 'REJECTED', 'ARCHIVED'].map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
       </div>
 
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id}>
-                {hg.headers.map((h) => (
-                  <TableHead key={h.id} onClick={h.column.getToggleSortingHandler()} className={h.column.getCanSort() ? 'cursor-pointer select-none' : ''}>
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                    {{ asc: ' ↑', desc: ' ↓' }[h.column.getIsSorted() as string] ?? ''}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
+            <TableRow>
+              <TableHead>Code</TableHead>
+              <TableHead>Property</TableHead>
+              <TableHead>Branch</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Management</TableHead>
+              <TableHead>Structure</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Published</TableHead>
+              <TableHead />
+            </TableRow>
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
+            {(listQ.data?.items ?? []).length > 0 ? (
+              listQ.data?.items.map((p) => (
+                <TableRow key={p.id}>
+                  <TableCell className="font-mono text-xs font-semibold text-emerald-800">{p.code}</TableCell>
+                  <TableCell>
+                    <p className="font-medium text-emerald-950">{locale === 'AR' ? p.nameAr : p.nameEn}</p>
+                    <p className="text-xs text-emerald-900/55">{p.city ? (locale === 'AR' ? p.city.nameAr : p.city.nameEn) : '—'}</p>
+                  </TableCell>
+                  <TableCell className="text-xs">{locale === 'AR' ? p.branch.nameAr : p.branch.nameEn}</TableCell>
+                  <TableCell className="text-xs">{locale === 'AR' ? p.propertyType.nameAr : p.propertyType.nameEn}</TableCell>
+                  <TableCell><Badge variant="outline" className="text-[10px]">{p.managementType}</Badge></TableCell>
+                  <TableCell className="text-xs">{p.counts.buildings} bld · {p.counts.units} unit</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <Badge className="w-fit text-[10px]">{p.lifecycleStatus}</Badge>
+                      {p.approvalStatus !== 'APPROVED' && (
+                        <Badge variant="outline" className="w-fit text-[10px]">{p.approvalStatus}</Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-xs">{p.isPublished ? 'Yes' : 'No'}</TableCell>
+                  <TableCell>
+                    <Link to="/admin/properties/$id" params={{ id: p.id }} className="text-xs font-medium text-emerald-700 hover:underline">
+                      Open
+                    </Link>
+                  </TableCell>
                 </TableRow>
               ))
             ) : (
-              <TableRow><TableCell colSpan={columns.length} className="h-32 text-center text-emerald-900/60">No properties found.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={9} className="h-32 text-center text-sm text-emerald-900/55">No properties found.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
       </div>
 
       <div className="flex items-center justify-center gap-3">
-        <Button variant="outline" disabled={propertyPage <= 1} onClick={() => setPropertyPage(propertyPage - 1)}>Previous</Button>
-        <span className="text-sm text-emerald-900/60">Page {propertyPage} of {result.data?.totalPages ?? 1}</span>
-        <Button variant="outline" disabled={propertyPage >= (result.data?.totalPages ?? 1)} onClick={() => setPropertyPage(propertyPage + 1)}>Next</Button>
+        <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+        <span className="text-sm text-emerald-900/60">Page {page} of {listQ.data?.totalPages ?? 1}</span>
+        <Button variant="outline" disabled={page >= (listQ.data?.totalPages ?? 1)} onClick={() => setPage((p) => p + 1)}>Next</Button>
       </div>
     </div>
   )

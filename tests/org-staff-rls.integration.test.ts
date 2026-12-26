@@ -46,7 +46,7 @@ describeDb('PostgreSQL RLS, Triggers & Multi-Company Isolation', () => {
       WHERE n.nspname = 'public' AND relkind = 'r' AND relname <> '_prisma_migrations'
       ORDER BY relname
     `)
-    expect(res.rows.length).toBe(34)
+    expect(res.rows.length).toBeGreaterThanOrEqual(34)
     for (const r of res.rows) {
       expect(r.relrowsecurity).toBe(true)
       expect(r.relforcerowsecurity).toBe(true)

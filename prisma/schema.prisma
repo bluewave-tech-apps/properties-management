@@ -14,7 +14,10 @@ datasource db {
 }
 
 // ---------------------------------------------------------------------------
-// Legacy Codegen-Mirror Models (UNTOUCHED by Org & Staff SQL migrations)
+// Legacy Codegen-Mirror Models (UNTOUCHED by Org & Staff / Property SQL migrations)
+// NOTE: `Property` was upgraded to the full normalized UUID-based Property Management
+// schema below; `ListingType` is reused. Legacy `PropertyType`/`PropertyStatus` enums
+// remain untouched in PostgreSQL for zero destructive DDL.
 // ---------------------------------------------------------------------------
 
 enum PropertyType {
@@ -41,32 +44,6 @@ enum PropertyStatus {
 enum CustomerType {
   INDIVIDUAL
   COMPANY
-}
-
-model Property {
-  id          String         @id @default(cuid())
-  title       String
-  description String?
-  type        PropertyType   @default(OTHER)
-  listingType ListingType    @default(SALE)
-  status      PropertyStatus @default(AVAILABLE)
-  priceCents  Int
-  currency    String         @default("USD")
-  bedrooms    Int?
-  bathrooms   Int?
-  areaSqm     Float?
-  city        String?
-  address     String?
-  imageUrls   String[]       @default([])
-  featured    Boolean        @default(false)
-  published   Boolean        @default(true)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-
-  @@index([listingType, status])
-  @@index([status])
-  @@index([featured])
-  @@map("properties")
 }
 
 model Customer {
@@ -281,6 +258,12 @@ enum ApprovalRequestType {
   EMPLOYEE_TRANSFER
   EMPLOYEE_TERMINATION
   ROLE_ASSIGNMENT
+  PROPERTY_REGISTRATION
+  UNIT_TRANSFORMATION
+  PROPERTY_DOCUMENT
+  PROPERTY_MEDIA
+  PROPERTY_VALUATION
+  MANAGEMENT_AGREEMENT
 }
 
 enum ApprovalRequestStatus {
@@ -305,10 +288,11 @@ model Country {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  cities    City[]
-  companies Company[]
-  branches  Branch[]
-  employees Employee[]
+  cities             City[]
+  companies          Company[]
+  branches           Branch[]
+  employees          Employee[]
+  managedProperties  Property[] @relation("PropertyCountry")
 
   @@map("countries")
 }
@@ -323,7 +307,11 @@ model Currency {
   isActive      Boolean  @default(true) @map("is_active")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  companies Company[]
+  companies          Company[]
+  properties         Property[]          @relation("PropertyCurrency")
+  units              Unit[]              @relation("UnitCurrency")
+  propertyValuations PropertyValuation[] @relation("ValuationCurrency")
+  managementFeeRules ManagementFeeRule[] @relation("FeeRuleCurrency")
 
   @@map("currencies")
 }
@@ -351,10 +339,11 @@ model City {
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  country   Country    @relation(fields: [countryId], references: [id], onDelete: Restrict)
-  companies Company[]
-  branches  Branch[]
-  employees Employee[]
+  country           Country    @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  companies         Company[]
+  branches          Branch[]
+  employees         Employee[]
+  managedProperties Property[] @relation("PropertyCity")
 
   @@unique([countryId, nameEn])
   @@index([countryId])
@@ -381,9 +370,12 @@ model FileAttachment {
 
   company       Company?      @relation("CompanyAttachments", fields: [companyId], references: [id], onDelete: Restrict)
   uploadedBy    UserProfile?  @relation("UploadedAttachments", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
-  companyLogos  Company[]     @relation("CompanyLogo")
-  employeePhotos Employee[]   @relation("EmployeePhoto")
-  userAvatars   UserProfile[] @relation("UserAvatar")
+  companyLogos            Company[]                 @relation("CompanyLogo")
+  employeePhotos          Employee[]                @relation("EmployeePhoto")
+  userAvatars             UserProfile[]             @relation("UserAvatar")
+  propertyDocumentVersion PropertyDocumentVersion[] @relation("DocumentVersionFile")
+  propertyMedia           PropertyMedia[]           @relation("PropertyMediaFile")
+  valuationReports        PropertyValuation[]       @relation("ValuationReportFile")
 
   @@index([companyId, entityType, entityId])
   @@map("file_attachments")
@@ -453,10 +445,11 @@ model ApprovalRequest {
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  company     Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  requestedBy UserProfile                 @relation("ApprovalRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict)
-  reviewedBy  UserProfile?                @relation("ApprovalReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
-  histories   EmployeeEmploymentHistory[]
+  company             Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  requestedBy         UserProfile                 @relation("ApprovalRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  reviewedBy          UserProfile?                @relation("ApprovalReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  histories           EmployeeEmploymentHistory[]
+  unitTransformations UnitTransformation[]        @relation("TransformationApproval")
 
   @@index([companyId, status, createdAt(sort: Desc)])
   @@index([entityType, entityId])
@@ -519,8 +512,36 @@ model Company {
   portfolioAssignments  EmployeePortfolioAssignment[]
   approvalRequests      ApprovalRequest[]
   notifications         Notification[]
-  attachments           FileAttachment[]              @relation("CompanyAttachments")
-  auditLogs             AuditLog[]
+  attachments                 FileAttachment[]                @relation("CompanyAttachments")
+  auditLogs                   AuditLog[]
+  propertyTypes               PropertyTypeConfig[]
+  managedProperties           Property[]
+  owners                      Owner[]
+  propertyOwnerships          PropertyOwnership[]
+  buildings                   Building[]
+  buildingFloors              BuildingFloor[]
+  units                       Unit[]
+  unitTransformations         UnitTransformation[]
+  unitTransformationItems     UnitTransformationItem[]
+  propertyClassifications     PropertyClassification[]
+  classificationAssignments   PropertyClassificationAssignment[]
+  featureDefinitions          PropertyFeatureDefinition[]
+  featureValues               PropertyFeatureValue[]
+  amenityCategories           AmenityCategory[]
+  amenityDefinitions          AmenityDefinition[]
+  amenityAssignments          AmenityAssignment[]
+  documentTypes               PropertyDocumentType[]
+  propertyDocuments           PropertyDocument[]
+  documentVersions            PropertyDocumentVersion[]
+  mediaCategories             PropertyMediaCategory[]
+  propertyMedia               PropertyMedia[]
+  propertyValuations          PropertyValuation[]
+  managementAgreements        ManagementAgreement[]
+  managementAgreementParties  ManagementAgreementParty[]
+  managementAgreementScopes   ManagementAgreementScope[]
+  managementFeeRules          ManagementFeeRule[]
+  propertyStatusHistories     PropertyStatusHistory[]
+  unitStatusHistories         UnitStatusHistory[]
 
   @@index([status])
   @@index([countryId])
@@ -538,6 +559,20 @@ model CompanySettings {
   defaultLocale                 LocaleCode @default(EN) @map("default_locale")
   fiscalYearStartMonth          Int        @default(1) @map("fiscal_year_start_month") @db.SmallInt
   dateFormat                    String     @default("YYYY-MM-DD") @map("date_format") @db.VarChar(30)
+  // Property Management policies
+  requirePropertyApproval       Boolean    @default(false) @map("require_property_approval")
+  requireDocumentApproval       Boolean    @default(false) @map("require_document_approval")
+  requireMediaApproval          Boolean    @default(false) @map("require_media_approval")
+  requireTransformationApproval Boolean    @default(true) @map("require_transformation_approval")
+  requireValuationApproval      Boolean    @default(true) @map("require_valuation_approval")
+  requireAgreementApproval      Boolean    @default(true) @map("require_agreement_approval")
+  unitAreaTolerancePercent      Decimal    @default(2.00) @map("unit_area_tolerance_percent") @db.Decimal(5, 2)
+  propertyCodePrefix            String     @default("PRP") @map("property_code_prefix") @db.VarChar(16)
+  buildingCodePrefix            String     @default("BLD") @map("building_code_prefix") @db.VarChar(16)
+  unitCodePrefix                String     @default("UNT") @map("unit_code_prefix") @db.VarChar(16)
+  agreementCodePrefix           String     @default("MGA") @map("agreement_code_prefix") @db.VarChar(16)
+  documentExpiryWarningDays     Int        @default(30) @map("document_expiry_warning_days") @db.SmallInt
+  agreementExpiryWarningDays    Int        @default(30) @map("agreement_expiry_warning_days") @db.SmallInt
   extraSettings                 Json?      @map("extra_settings")
   createdAt                     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -574,11 +609,13 @@ model Branch {
   city    City?     @relation(fields: [cityId], references: [id], onDelete: Restrict)
   manager Employee? @relation("BranchManager", fields: [companyId, managerEmployeeId], references: [companyId, id], onDelete: Restrict)
 
-  departments         Department[]
-  primaryEmployees    Employee[]                   @relation("EmployeePrimaryBranch")
-  employeeAssignments EmployeeBranchAssignment[]
-  dataScopes          DataScope[]
-  staffAssignments    StaffAssignment[]
+  departments          Department[]
+  primaryEmployees     Employee[]                   @relation("EmployeePrimaryBranch")
+  employeeAssignments  EmployeeBranchAssignment[]
+  dataScopes           DataScope[]
+  staffAssignments     StaffAssignment[]
+  managedProperties    Property[]                   @relation("PropertyBranch")
+  managementAgreements ManagementAgreement[]        @relation("AgreementBranch")
 
   @@unique([companyId, code])
   @@unique([companyId, id])
@@ -890,6 +927,26 @@ model UserProfile {
   notifications             Notification[]
   uploadedAttachments       FileAttachment[]               @relation("UploadedAttachments")
   auditLogs                 AuditLog[]
+  createdProperties         Property[]                     @relation("PropertyCreatedBy")
+  approvedProperties        Property[]                     @relation("PropertyApprovedBy")
+  createdUnits              Unit[]                         @relation("UnitCreatedBy")
+  createdTransformations    UnitTransformation[]           @relation("TransformationCreatedBy")
+  approvedTransformations   UnitTransformation[]           @relation("TransformationApprovedBy")
+  executedTransformations   UnitTransformation[]           @relation("TransformationExecutedBy")
+  assignedClassifications   PropertyClassificationAssignment[] @relation("ClassificationAssignedBy")
+  assignedAmenities         AmenityAssignment[]            @relation("AmenityAssignedBy")
+  createdDocuments          PropertyDocument[]             @relation("DocumentCreatedBy")
+  verifiedDocuments         PropertyDocument[]             @relation("DocumentVerifiedBy")
+  approvedDocuments         PropertyDocument[]             @relation("DocumentApprovedBy")
+  uploadedDocumentVersions  PropertyDocumentVersion[]      @relation("DocumentVersionUploadedBy")
+  uploadedMedia             PropertyMedia[]                @relation("MediaUploadedBy")
+  approvedMedia             PropertyMedia[]                @relation("MediaApprovedBy")
+  createdValuations         PropertyValuation[]            @relation("ValuationCreatedBy")
+  approvedValuations        PropertyValuation[]            @relation("ValuationApprovedBy")
+  createdAgreements         ManagementAgreement[]          @relation("AgreementCreatedBy")
+  approvedAgreements        ManagementAgreement[]          @relation("AgreementApprovedBy")
+  propertyStatusChanges     PropertyStatusHistory[]        @relation("PropertyStatusChangedBy")
+  unitStatusChanges         UnitStatusHistory[]            @relation("UnitStatusChangedBy")
 
   @@index([accountStatus])
   @@map("user_profiles")
@@ -1231,4 +1288,1072 @@ model EmployeePortfolioAssignment {
   @@index([companyId, employeeId, status])
   @@index([companyId, portfolioId, status])
   @@map("employee_portfolio_assignments")
+}
+
+// ---------------------------------------------------------------------------
+// I. Property Management Module Enums
+// ---------------------------------------------------------------------------
+
+enum PropertyManagementType {
+  COMPANY_OWNED
+  MANAGED_ON_BEHALF
+}
+
+enum PropertyLifecycleStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ACTIVE
+  INACTIVE
+  UNDER_MAINTENANCE
+  REJECTED
+  ARCHIVED
+}
+
+enum BuildingStatus {
+  DRAFT
+  ACTIVE
+  UNDER_CONSTRUCTION
+  UNDER_MAINTENANCE
+  INACTIVE
+  ARCHIVED
+}
+
+enum FloorType {
+  BASEMENT
+  GROUND
+  MEZZANINE
+  REGULAR
+  ROOF
+  PENTHOUSE
+}
+
+enum UnitType {
+  APARTMENT
+  VILLA
+  OFFICE
+  SHOP
+  WAREHOUSE
+  STUDIO
+  PENTHOUSE
+  LAND_PLOT
+  PARKING
+  OTHER
+}
+
+enum UnitPhysicalCondition {
+  NEW
+  EXCELLENT
+  GOOD
+  NEEDS_MAINTENANCE
+  UNDER_RENOVATION
+  DAMAGED
+}
+
+enum UnitOperationalStatus {
+  ACTIVE
+  INACTIVE
+  UNDER_MAINTENANCE
+  TRANSFORMED
+  ARCHIVED
+}
+
+enum UnitLegalStatus {
+  CLEAR
+  DISPUTED
+  LIEN
+  RESTRICTED
+  UNDER_LEGAL_REVIEW
+}
+
+enum UnitAvailabilityStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  RENTED
+  SOLD
+  OFF_MARKET
+  BLOCKED
+}
+
+enum TransformationType {
+  SPLIT
+  MERGE
+}
+
+enum TransformationStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  EXECUTED
+  REJECTED
+  CANCELLED
+}
+
+enum TransformationItemRole {
+  SOURCE
+  RESULT
+}
+
+enum FeatureDataType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  DATE
+}
+
+enum EntityTargetType {
+  PROPERTY
+  BUILDING
+  UNIT
+  AGREEMENT
+}
+
+enum DocumentVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum EntityApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  FLOOR_PLAN
+  VIRTUAL_TOUR
+  OTHER
+}
+
+enum MediaVisibility {
+  INTERNAL
+  PUBLIC
+}
+
+enum ValuationMethod {
+  MARKET_VALUE
+  COMPARATIVE_MARKET_ANALYSIS
+  INCOME_BASED
+  COST_BASED
+  MANUAL
+}
+
+enum ValuationPurpose {
+  PURCHASE
+  SALE
+  RENTAL
+  INSURANCE
+  FINANCING
+  TAX
+  INTERNAL_REVIEW
+  OTHER
+}
+
+enum AgreementStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ACTIVE
+  EXPIRED
+  TERMINATED
+  RENEWED
+  REJECTED
+}
+
+enum AgreementPartyRole {
+  OWNER
+  MANAGEMENT_COMPANY
+  AUTHORIZED_REPRESENTATIVE
+  WITNESS
+  GUARANTOR
+}
+
+enum FeeServiceType {
+  MANAGEMENT
+  LEASING
+  SALES
+  RENEWAL
+  MAINTENANCE
+  OTHER
+}
+
+enum FeeCalculationType {
+  FIXED
+  PERCENTAGE
+}
+
+enum OwnerType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum UnitStatusDimension {
+  PHYSICAL
+  OPERATIONAL
+  LEGAL
+  AVAILABILITY
+}
+
+// ---------------------------------------------------------------------------
+// J. Property Management Core Tables (7) — incl. Minimal Ownership Bridge (2)
+// ---------------------------------------------------------------------------
+
+model PropertyTypeConfig {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                 String?  @map("company_id") @db.Uuid
+  code                      String   @db.VarChar(60)
+  nameEn                    String   @map("name_en") @db.VarChar(140)
+  nameAr                    String   @map("name_ar") @db.VarChar(140)
+  descriptionEn             String?  @map("description_en") @db.Text
+  descriptionAr             String?  @map("description_ar") @db.Text
+  allowsBuildings           Boolean  @default(true) @map("allows_buildings")
+  allowsDirectUnits         Boolean  @default(true) @map("allows_direct_units")
+  requiresFloors            Boolean  @default(false) @map("requires_floors")
+  requiresOwnerRegistration Boolean  @default(false) @map("requires_owner_registration")
+  requiresValuation         Boolean  @default(false) @map("requires_valuation")
+  requiredFields            Json     @default("[]") @map("required_fields")
+  isSystem                  Boolean  @default(false) @map("is_system")
+  isActive                  Boolean  @default(true) @map("is_active")
+  sortOrder                 Int      @default(0) @map("sort_order")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company    Company?   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  properties Property[]
+
+  @@index([companyId, isActive])
+  @@map("property_types")
+}
+
+model Property {
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String                  @map("company_id") @db.Uuid
+  branchId         String                  @map("branch_id") @db.Uuid
+  propertyTypeId   String                  @map("property_type_id") @db.Uuid
+  code             String                  @db.VarChar(50)
+  nameEn           String                  @map("name_en") @db.VarChar(200)
+  nameAr           String                  @map("name_ar") @db.VarChar(200)
+  descriptionEn    String?                 @map("description_en") @db.Text
+  descriptionAr    String?                 @map("description_ar") @db.Text
+  managementType   PropertyManagementType  @default(COMPANY_OWNED) @map("management_type")
+  lifecycleStatus  PropertyLifecycleStatus @default(DRAFT) @map("lifecycle_status")
+  approvalStatus   EntityApprovalStatus    @default(DRAFT) @map("approval_status")
+  countryId        String                  @map("country_id") @db.Uuid
+  cityId           String?                 @map("city_id") @db.Uuid
+  district         String?                 @db.VarChar(140)
+  addressLine1     String?                 @map("address_line1") @db.VarChar(255)
+  addressLine2     String?                 @map("address_line2") @db.VarChar(255)
+  postalCode       String?                 @map("postal_code") @db.VarChar(30)
+  latitude         Decimal?                @db.Decimal(9, 6)
+  longitude        Decimal?                @db.Decimal(9, 6)
+  landAreaSqm      Decimal?                @map("land_area_sqm") @db.Decimal(14, 2)
+  builtUpAreaSqm   Decimal?                @map("built_up_area_sqm") @db.Decimal(14, 2)
+  deedNumber       String?                 @map("deed_number") @db.VarChar(100)
+  parcelNumber     String?                 @map("parcel_number") @db.VarChar(100)
+  yearBuilt        Int?                    @map("year_built") @db.SmallInt
+  // Public listing bridge fields
+  listingType      ListingType?            @map("listing_type")
+  askingPrice      Decimal?                @map("asking_price") @db.Decimal(18, 2)
+  currencyId       String?                 @map("currency_id") @db.Uuid
+  bedrooms         Int?                    @db.SmallInt
+  bathrooms        Int?                    @db.SmallInt
+  isPublished      Boolean                 @default(false) @map("is_published")
+  isFeatured       Boolean                 @default(false) @map("is_featured")
+  // Governance & lifecycle
+  rejectionReason  String?                 @map("rejection_reason") @db.Text
+  archivedAt       DateTime?               @map("archived_at") @db.Timestamptz(6)
+  archivedReason   String?                 @map("archived_reason") @db.Text
+  createdByUserId  String?                 @map("created_by_user_id") @db.Uuid
+  approvedByUserId String?                 @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime?               @map("approved_at") @db.Timestamptz(6)
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company      Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  branch       Branch             @relation("PropertyBranch", fields: [companyId, branchId], references: [companyId, id], onDelete: Restrict)
+  propertyType PropertyTypeConfig @relation(fields: [propertyTypeId], references: [id], onDelete: Restrict)
+  country      Country            @relation("PropertyCountry", fields: [countryId], references: [id], onDelete: Restrict)
+  city         City?              @relation("PropertyCity", fields: [cityId], references: [id], onDelete: Restrict)
+  currency     Currency?          @relation("PropertyCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  createdBy    UserProfile?       @relation("PropertyCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy   UserProfile?       @relation("PropertyApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  ownerships                PropertyOwnership[]
+  buildings                 Building[]
+  units                     Unit[]
+  unitTransformations       UnitTransformation[]
+  classificationAssignments PropertyClassificationAssignment[]
+  featureValues             PropertyFeatureValue[]
+  amenityAssignments        AmenityAssignment[]
+  documents                 PropertyDocument[]
+  media                     PropertyMedia[]
+  valuations                PropertyValuation[]
+  agreementScopes           ManagementAgreementScope[]
+  statusHistory             PropertyStatusHistory[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, branchId, lifecycleStatus])
+  @@index([companyId, propertyTypeId])
+  @@index([companyId, managementType, lifecycleStatus])
+  @@index([companyId, approvalStatus])
+  @@index([isPublished, isFeatured])
+  @@map("properties")
+}
+
+// Minimal Ownership bridge — explicitly designed for future extension by the Owners & Ownership module.
+model Owner {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  code                String    @db.VarChar(50)
+  ownerType           OwnerType @default(INDIVIDUAL) @map("owner_type")
+  nameEn              String    @map("name_en") @db.VarChar(200)
+  nameAr              String    @map("name_ar") @db.VarChar(200)
+  email               String?   @db.VarChar(255)
+  phone               String?   @db.VarChar(40)
+  nationalOrRegMasked String?   @map("national_or_reg_no_masked") @db.VarChar(60)
+  isActive            Boolean   @default(true) @map("is_active")
+  notes               String?   @db.Text
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company          Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  ownerships       PropertyOwnership[]
+  agreementParties ManagementAgreementParty[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, isActive])
+  @@map("owners")
+}
+
+model PropertyOwnership {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  propertyId          String    @map("property_id") @db.Uuid
+  ownerId             String    @map("owner_id") @db.Uuid
+  ownershipPercentage Decimal   @map("ownership_percentage") @db.Decimal(5, 2)
+  isPrimaryContact    Boolean   @default(false) @map("is_primary_contact")
+  effectiveFrom       DateTime  @map("effective_from") @db.Date
+  effectiveTo         DateTime? @map("effective_to") @db.Date
+  isActive            Boolean   @default(true) @map("is_active")
+  notes               String?   @db.Text
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property Property @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  owner    Owner    @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, propertyId, isActive])
+  @@index([companyId, ownerId, isActive])
+  @@map("property_ownerships")
+}
+
+model Building {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String         @map("company_id") @db.Uuid
+  propertyId     String         @map("property_id") @db.Uuid
+  code           String         @db.VarChar(50)
+  nameEn         String         @map("name_en") @db.VarChar(180)
+  nameAr         String         @map("name_ar") @db.VarChar(180)
+  descriptionEn  String?        @map("description_en") @db.Text
+  descriptionAr  String?        @map("description_ar") @db.Text
+  totalAreaSqm   Decimal?       @map("total_area_sqm") @db.Decimal(14, 2)
+  builtUpAreaSqm Decimal?       @map("built_up_area_sqm") @db.Decimal(14, 2)
+  floorsCount    Int            @default(0) @map("floors_count") @db.SmallInt
+  yearBuilt      Int?           @map("year_built") @db.SmallInt
+  status         BuildingStatus @default(ACTIVE)
+  archivedAt     DateTime?      @map("archived_at") @db.Timestamptz(6)
+  archivedReason String?        @map("archived_reason") @db.Text
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company            Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property           Property                   @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  floors             BuildingFloor[]
+  units              Unit[]
+  featureValues      PropertyFeatureValue[]
+  amenityAssignments AmenityAssignment[]
+  documents          PropertyDocument[]
+  media              PropertyMedia[]
+  agreementScopes    ManagementAgreementScope[]
+
+  @@unique([companyId, propertyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, propertyId, status])
+  @@map("buildings")
+}
+
+model BuildingFloor {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  buildingId   String    @map("building_id") @db.Uuid
+  floorNumber  Int       @map("floor_number") @db.SmallInt
+  code         String    @db.VarChar(40)
+  nameEn       String    @map("name_en") @db.VarChar(120)
+  nameAr       String    @map("name_ar") @db.VarChar(120)
+  floorType    FloorType @default(REGULAR) @map("floor_type")
+  totalAreaSqm Decimal?  @map("total_area_sqm") @db.Decimal(14, 2)
+  isActive     Boolean   @default(true) @map("is_active")
+  sortOrder    Int       @default(0) @map("sort_order")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  building Building @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  units    Unit[]
+
+  @@unique([companyId, buildingId, floorNumber])
+  @@unique([companyId, buildingId, code])
+  @@unique([companyId, id])
+  @@index([companyId, buildingId, sortOrder])
+  @@map("building_floors")
+}
+
+model Unit {
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                  String                 @map("company_id") @db.Uuid
+  propertyId                 String                 @map("property_id") @db.Uuid
+  buildingId                 String?                @map("building_id") @db.Uuid
+  floorId                    String?                @map("floor_id") @db.Uuid
+  code                       String                 @db.VarChar(50)
+  unitNumber                 String                 @map("unit_number") @db.VarChar(40)
+  nameEn                     String                 @map("name_en") @db.VarChar(180)
+  nameAr                     String                 @map("name_ar") @db.VarChar(180)
+  descriptionEn              String?                @map("description_en") @db.Text
+  descriptionAr              String?                @map("description_ar") @db.Text
+  unitType                   UnitType               @default(APARTMENT) @map("unit_type")
+  totalAreaSqm               Decimal                @map("total_area_sqm") @db.Decimal(14, 2)
+  netAreaSqm                 Decimal                @map("net_area_sqm") @db.Decimal(14, 2)
+  bedrooms                   Int?                   @db.SmallInt
+  bathrooms                  Int?                   @db.SmallInt
+  parkingSpaces              Int?                   @map("parking_spaces") @db.SmallInt
+  // Separate status dimensions
+  physicalCondition          UnitPhysicalCondition  @default(GOOD) @map("physical_condition")
+  operationalStatus          UnitOperationalStatus  @default(ACTIVE) @map("operational_status")
+  legalStatus                UnitLegalStatus        @default(CLEAR) @map("legal_status")
+  availabilityStatus         UnitAvailabilityStatus @default(AVAILABLE) @map("availability_status")
+  // Obligation & legal safety hooks for future Rental/Sales modules
+  hasActiveExternalObligation Boolean               @default(false) @map("has_active_external_obligation")
+  legalLock                  Boolean                @default(false) @map("legal_lock")
+  // Optional public listing fields
+  listingType                ListingType?           @map("listing_type")
+  askingPrice                Decimal?               @map("asking_price") @db.Decimal(18, 2)
+  currencyId                 String?                @map("currency_id") @db.Uuid
+  isPublished                Boolean                @default(false) @map("is_published")
+  isActive                   Boolean                @default(true) @map("is_active")
+  archivedAt                 DateTime?              @map("archived_at") @db.Timestamptz(6)
+  archivedReason             String?                @map("archived_reason") @db.Text
+  createdByUserId            String?                @map("created_by_user_id") @db.Uuid
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property  Property       @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building  Building?      @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  floor     BuildingFloor? @relation(fields: [companyId, floorId], references: [companyId, id], onDelete: Restrict)
+  currency  Currency?      @relation("UnitCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  createdBy UserProfile?   @relation("UnitCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  transformationItems UnitTransformationItem[]
+  featureValues       PropertyFeatureValue[]
+  amenityAssignments  AmenityAssignment[]
+  documents           PropertyDocument[]
+  media               PropertyMedia[]
+  valuations          PropertyValuation[]
+  agreementScopes     ManagementAgreementScope[]
+  statusHistory       UnitStatusHistory[]
+
+  @@unique([companyId, propertyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, propertyId, buildingId, floorId, availabilityStatus])
+  @@index([companyId, operationalStatus, legalStatus, availabilityStatus])
+  @@index([companyId, totalAreaSqm])
+  @@map("units")
+}
+
+// ---------------------------------------------------------------------------
+// K. Unit Transformations (2)
+// ---------------------------------------------------------------------------
+
+model UnitTransformation {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                String               @map("company_id") @db.Uuid
+  propertyId               String               @map("property_id") @db.Uuid
+  transformationType       TransformationType   @map("transformation_type")
+  status                   TransformationStatus @default(DRAFT)
+  idempotencyKey           String               @map("idempotency_key") @db.VarChar(120)
+  transformationDate       DateTime             @map("transformation_date") @db.Date
+  reason                   String               @db.Text
+  sourceTotalAreaSqm       Decimal              @map("source_total_area_sqm") @db.Decimal(14, 2)
+  resultTotalAreaSqm       Decimal              @map("result_total_area_sqm") @db.Decimal(14, 2)
+  areaDiffSqm              Decimal              @map("area_diff_sqm") @db.Decimal(14, 2)
+  areaDiffPercent          Decimal              @map("area_diff_percent") @db.Decimal(6, 3)
+  tolerancePercentSnapshot Decimal              @map("tolerance_percent_snapshot") @db.Decimal(5, 2)
+  approvalRequestId        String?              @map("approval_request_id") @db.Uuid
+  rejectionReason          String?              @map("rejection_reason") @db.Text
+  createdByUserId          String?              @map("created_by_user_id") @db.Uuid
+  approvedByUserId         String?              @map("approved_by_user_id") @db.Uuid
+  executedByUserId         String?              @map("executed_by_user_id") @db.Uuid
+  executedAt               DateTime?            @map("executed_at") @db.Timestamptz(6)
+  createdAt                DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company         Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property        Property                 @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  approvalRequest ApprovalRequest?         @relation("TransformationApproval", fields: [approvalRequestId], references: [id], onDelete: SetNull)
+  createdBy       UserProfile?             @relation("TransformationCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy      UserProfile?             @relation("TransformationApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  executedBy      UserProfile?             @relation("TransformationExecutedBy", fields: [executedByUserId], references: [id], onDelete: SetNull)
+  items           UnitTransformationItem[]
+
+  @@unique([companyId, idempotencyKey])
+  @@unique([companyId, id])
+  @@index([companyId, propertyId, status])
+  @@map("unit_transformations")
+}
+
+model UnitTransformationItem {
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String                 @map("company_id") @db.Uuid
+  transformationId String                 @map("transformation_id") @db.Uuid
+  unitId           String                 @map("unit_id") @db.Uuid
+  itemRole         TransformationItemRole @map("item_role")
+  areaSnapshotSqm  Decimal                @map("area_snapshot_sqm") @db.Decimal(14, 2)
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company        Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  transformation UnitTransformation @relation(fields: [companyId, transformationId], references: [companyId, id], onDelete: Restrict)
+  unit           Unit               @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([transformationId, unitId])
+  @@index([companyId, unitId])
+  @@map("unit_transformation_items")
+}
+
+// ---------------------------------------------------------------------------
+// L. Classification, Features & Amenities (7)
+// ---------------------------------------------------------------------------
+
+model PropertyClassification {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId     String?  @map("company_id") @db.Uuid
+  parentId      String?  @map("parent_id") @db.Uuid
+  code          String   @db.VarChar(60)
+  nameEn        String   @map("name_en") @db.VarChar(140)
+  nameAr        String   @map("name_ar") @db.VarChar(140)
+  descriptionEn String?  @map("description_en") @db.Text
+  descriptionAr String?  @map("description_ar") @db.Text
+  depth         Int      @default(0)
+  path          String   @default("/") @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company?                           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  parent      PropertyClassification?            @relation("ClassificationHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    PropertyClassification[]           @relation("ClassificationHierarchy")
+  assignments PropertyClassificationAssignment[]
+
+  @@index([companyId, parentId, isActive])
+  @@index([path])
+  @@map("property_classifications")
+}
+
+model PropertyClassificationAssignment {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String   @map("company_id") @db.Uuid
+  propertyId       String   @map("property_id") @db.Uuid
+  classificationId String   @map("classification_id") @db.Uuid
+  isPrimary        Boolean  @default(false) @map("is_primary")
+  assignedByUserId String?  @map("assigned_by_user_id") @db.Uuid
+  assignedAt       DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  company        Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property       Property               @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  classification PropertyClassification @relation(fields: [classificationId], references: [id], onDelete: Restrict)
+  assignedBy     UserProfile?           @relation("ClassificationAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([companyId, propertyId, classificationId])
+  @@index([companyId, classificationId])
+  @@map("property_classification_assignments")
+}
+
+model PropertyFeatureDefinition {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId         String?            @map("company_id") @db.Uuid
+  categoryEn        String             @map("category_en") @db.VarChar(100)
+  categoryAr        String             @map("category_ar") @db.VarChar(100)
+  code              String             @db.VarChar(60)
+  nameEn            String             @map("name_en") @db.VarChar(140)
+  nameAr            String             @map("name_ar") @db.VarChar(140)
+  dataType          FeatureDataType    @map("data_type")
+  unitLabel         String?            @map("unit_label") @db.VarChar(40)
+  applicableTargets EntityTargetType[] @map("applicable_targets")
+  isRequired        Boolean            @default(false) @map("is_required")
+  isActive          Boolean            @default(true) @map("is_active")
+  sortOrder         Int                @default(0) @map("sort_order")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company?               @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  values  PropertyFeatureValue[]
+
+  @@index([companyId, isActive])
+  @@map("property_feature_definitions")
+}
+
+model PropertyFeatureValue {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String           @map("company_id") @db.Uuid
+  featureDefinitionId String           @map("feature_definition_id") @db.Uuid
+  targetType          EntityTargetType @map("target_type")
+  propertyId          String?          @map("property_id") @db.Uuid
+  buildingId          String?          @map("building_id") @db.Uuid
+  unitId              String?          @map("unit_id") @db.Uuid
+  valueText           String?          @map("value_text") @db.Text
+  valueNumber         Decimal?         @map("value_number") @db.Decimal(18, 4)
+  valueBoolean        Boolean?         @map("value_boolean")
+  valueDate           DateTime?        @map("value_date") @db.Date
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company           Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  featureDefinition PropertyFeatureDefinition @relation(fields: [featureDefinitionId], references: [id], onDelete: Restrict)
+  property          Property?                 @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building          Building?                 @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit              Unit?                     @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, propertyId])
+  @@index([companyId, buildingId])
+  @@index([companyId, unitId])
+  @@map("property_feature_values")
+}
+
+model AmenityCategory {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String?  @map("company_id") @db.Uuid
+  code      String   @db.VarChar(60)
+  nameEn    String   @map("name_en") @db.VarChar(120)
+  nameAr    String   @map("name_ar") @db.VarChar(120)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company   Company?            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  amenities AmenityDefinition[]
+
+  @@index([companyId, isActive])
+  @@map("amenity_categories")
+}
+
+model AmenityDefinition {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId  String?  @map("company_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  code       String   @db.VarChar(60)
+  nameEn     String   @map("name_en") @db.VarChar(140)
+  nameAr     String   @map("name_ar") @db.VarChar(140)
+  iconName   String?  @map("icon_name") @db.VarChar(60)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company?            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category    AmenityCategory     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assignments AmenityAssignment[]
+
+  @@index([companyId, categoryId, isActive])
+  @@map("amenity_definitions")
+}
+
+model AmenityAssignment {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String           @map("company_id") @db.Uuid
+  amenityId        String           @map("amenity_id") @db.Uuid
+  targetType       EntityTargetType @map("target_type")
+  propertyId       String?          @map("property_id") @db.Uuid
+  buildingId       String?          @map("building_id") @db.Uuid
+  unitId           String?          @map("unit_id") @db.Uuid
+  notes            String?          @db.Text
+  assignedByUserId String?          @map("assigned_by_user_id") @db.Uuid
+  assignedAt       DateTime         @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  company    Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  amenity    AmenityDefinition @relation(fields: [amenityId], references: [id], onDelete: Restrict)
+  property   Property?         @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building   Building?         @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit       Unit?             @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  assignedBy UserProfile?      @relation("AmenityAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, propertyId])
+  @@index([companyId, buildingId])
+  @@index([companyId, unitId])
+  @@map("amenity_assignments")
+}
+
+// ---------------------------------------------------------------------------
+// M. Management Agreements (4) — ordered before PropertyDocument for FK
+// ---------------------------------------------------------------------------
+
+model ManagementAgreement {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String               @map("company_id") @db.Uuid
+  branchId         String               @map("branch_id") @db.Uuid
+  agreementNumber  String               @map("agreement_number") @db.VarChar(60)
+  titleEn          String               @map("title_en") @db.VarChar(200)
+  titleAr          String               @map("title_ar") @db.VarChar(200)
+  status           AgreementStatus      @default(DRAFT)
+  approvalStatus   EntityApprovalStatus @default(DRAFT) @map("approval_status")
+  isExclusive      Boolean              @default(true) @map("is_exclusive")
+  startDate        DateTime             @map("start_date") @db.Date
+  endDate          DateTime             @map("end_date") @db.Date
+  autoRenew        Boolean              @default(false) @map("auto_renew")
+  noticePeriodDays Int                  @default(30) @map("notice_period_days") @db.SmallInt
+  termsSummary     String?              @map("terms_summary") @db.Text
+  renewedFromId    String?              @map("renewed_from_id") @db.Uuid
+  terminatedAt     DateTime?            @map("terminated_at") @db.Timestamptz(6)
+  terminationReason String?             @map("termination_reason") @db.Text
+  rejectionReason  String?              @map("rejection_reason") @db.Text
+  createdByUserId  String?              @map("created_by_user_id") @db.Uuid
+  approvedByUserId String?              @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime?            @map("approved_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  branch      Branch               @relation("AgreementBranch", fields: [companyId, branchId], references: [companyId, id], onDelete: Restrict)
+  renewedFrom ManagementAgreement? @relation("AgreementRenewal", fields: [companyId, renewedFromId], references: [companyId, id], onDelete: Restrict)
+  renewals    ManagementAgreement[] @relation("AgreementRenewal")
+  createdBy   UserProfile?         @relation("AgreementCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy  UserProfile?         @relation("AgreementApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  parties   ManagementAgreementParty[]
+  scopes    ManagementAgreementScope[]
+  feeRules  ManagementFeeRule[]
+  documents PropertyDocument[]
+
+  @@unique([companyId, agreementNumber])
+  @@unique([companyId, id])
+  @@index([companyId, branchId, status])
+  @@index([companyId, endDate])
+  @@map("management_agreements")
+}
+
+model ManagementAgreementParty {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId     String             @map("company_id") @db.Uuid
+  agreementId   String             @map("agreement_id") @db.Uuid
+  ownerId       String?            @map("owner_id") @db.Uuid
+  partyRole     AgreementPartyRole @map("party_role")
+  partyName     String             @map("party_name") @db.VarChar(200)
+  signatoryName String?            @map("signatory_name") @db.VarChar(160)
+  contactEmail  String?            @map("contact_email") @db.VarChar(255)
+  contactPhone  String?            @map("contact_phone") @db.VarChar(40)
+  notes         String?            @db.Text
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreement ManagementAgreement @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Cascade)
+  owner     Owner?              @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, agreementId])
+  @@index([companyId, ownerId])
+  @@map("management_agreement_parties")
+}
+
+model ManagementAgreementScope {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId   String           @map("company_id") @db.Uuid
+  agreementId String           @map("agreement_id") @db.Uuid
+  targetType  EntityTargetType @map("target_type")
+  propertyId  String?          @map("property_id") @db.Uuid
+  buildingId  String?          @map("building_id") @db.Uuid
+  unitId      String?          @map("unit_id") @db.Uuid
+  notes       String?          @db.Text
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreement ManagementAgreement @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Cascade)
+  property  Property?           @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building  Building?           @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit      Unit?               @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, agreementId])
+  @@index([companyId, propertyId])
+  @@index([companyId, buildingId])
+  @@index([companyId, unitId])
+  @@map("management_agreement_scopes")
+}
+
+model ManagementFeeRule {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String             @map("company_id") @db.Uuid
+  agreementId     String             @map("agreement_id") @db.Uuid
+  ruleName        String             @map("rule_name") @db.VarChar(160)
+  serviceType     FeeServiceType     @default(MANAGEMENT) @map("service_type")
+  calculationType FeeCalculationType @map("calculation_type")
+  fixedAmount     Decimal?           @map("fixed_amount") @db.Decimal(18, 2)
+  percentageRate  Decimal?           @map("percentage_rate") @db.Decimal(7, 4)
+  minAmount       Decimal?           @map("min_amount") @db.Decimal(18, 2)
+  maxAmount       Decimal?           @map("max_amount") @db.Decimal(18, 2)
+  currencyId      String             @map("currency_id") @db.Uuid
+  effectiveFrom   DateTime           @map("effective_from") @db.Date
+  effectiveTo     DateTime?          @map("effective_to") @db.Date
+  isActive        Boolean            @default(true) @map("is_active")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreement ManagementAgreement @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Restrict)
+  currency  Currency            @relation("FeeRuleCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, agreementId, effectiveFrom])
+  @@map("management_fee_rules")
+}
+
+// ---------------------------------------------------------------------------
+// N. Documents, Media & Valuations (6)
+// ---------------------------------------------------------------------------
+
+model PropertyDocumentType {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId            String?            @map("company_id") @db.Uuid
+  code                 String             @db.VarChar(60)
+  nameEn               String             @map("name_en") @db.VarChar(140)
+  nameAr               String             @map("name_ar") @db.VarChar(140)
+  categoryEn           String             @map("category_en") @db.VarChar(100)
+  categoryAr           String             @map("category_ar") @db.VarChar(100)
+  requiresExpiryDate   Boolean            @default(false) @map("requires_expiry_date")
+  requiresVerification Boolean            @default(true) @map("requires_verification")
+  requiresApproval     Boolean            @default(false) @map("requires_approval")
+  isMandatory          Boolean            @default(false) @map("is_mandatory")
+  applicableTargets    EntityTargetType[] @map("applicable_targets")
+  isActive             Boolean            @default(true) @map("is_active")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company   Company?           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  documents PropertyDocument[]
+
+  @@index([companyId, isActive])
+  @@map("property_document_types")
+}
+
+model PropertyDocument {
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String                     @map("company_id") @db.Uuid
+  documentTypeId     String                     @map("document_type_id") @db.Uuid
+  targetType         EntityTargetType           @map("target_type")
+  propertyId         String?                    @map("property_id") @db.Uuid
+  buildingId         String?                    @map("building_id") @db.Uuid
+  unitId             String?                    @map("unit_id") @db.Uuid
+  agreementId        String?                    @map("agreement_id") @db.Uuid
+  titleEn            String                     @map("title_en") @db.VarChar(200)
+  titleAr            String                     @map("title_ar") @db.VarChar(200)
+  referenceNumber    String?                    @map("reference_number") @db.VarChar(100)
+  issueDate          DateTime?                  @map("issue_date") @db.Date
+  expiryDate         DateTime?                  @map("expiry_date") @db.Date
+  currentVersionNo   Int                        @default(1) @map("current_version_no")
+  verificationStatus DocumentVerificationStatus @default(PENDING) @map("verification_status")
+  approvalStatus     EntityApprovalStatus       @default(DRAFT) @map("approval_status")
+  verifiedByUserId   String?                    @map("verified_by_user_id") @db.Uuid
+  verifiedAt         DateTime?                  @map("verified_at") @db.Timestamptz(6)
+  approvedByUserId   String?                    @map("approved_by_user_id") @db.Uuid
+  approvedAt         DateTime?                  @map("approved_at") @db.Timestamptz(6)
+  rejectionReason    String?                    @map("rejection_reason") @db.Text
+  isArchived         Boolean                    @default(false) @map("is_archived")
+  createdByUserId    String?                    @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company      Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  documentType PropertyDocumentType      @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  property     Property?                 @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building     Building?                 @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit         Unit?                     @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  agreement    ManagementAgreement?      @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Restrict)
+  createdBy    UserProfile?              @relation("DocumentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  verifiedBy   UserProfile?              @relation("DocumentVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  approvedBy   UserProfile?              @relation("DocumentApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  versions     PropertyDocumentVersion[]
+
+  @@unique([companyId, id])
+  @@index([companyId, propertyId])
+  @@index([companyId, buildingId])
+  @@index([companyId, unitId])
+  @@index([companyId, agreementId])
+  @@index([companyId, verificationStatus, approvalStatus])
+  @@index([companyId, expiryDate])
+  @@map("property_documents")
+}
+
+model PropertyDocumentVersion {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String   @map("company_id") @db.Uuid
+  documentId       String   @map("document_id") @db.Uuid
+  versionNo        Int      @map("version_no")
+  fileAttachmentId String   @map("file_attachment_id") @db.Uuid
+  changeNote       String?  @map("change_note") @db.Text
+  uploadedByUserId String?  @map("uploaded_by_user_id") @db.Uuid
+  uploadedAt       DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  company        Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  document       PropertyDocument @relation(fields: [companyId, documentId], references: [companyId, id], onDelete: Restrict)
+  fileAttachment FileAttachment   @relation("DocumentVersionFile", fields: [fileAttachmentId], references: [id], onDelete: Restrict)
+  uploadedBy     UserProfile?     @relation("DocumentVersionUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([documentId, versionNo])
+  @@index([companyId, documentId])
+  @@map("property_document_versions")
+}
+
+model PropertyMediaCategory {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String?  @map("company_id") @db.Uuid
+  code      String   @db.VarChar(60)
+  nameEn    String   @map("name_en") @db.VarChar(120)
+  nameAr    String   @map("name_ar") @db.VarChar(120)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company?        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  media   PropertyMedia[]
+
+  @@index([companyId, isActive])
+  @@map("property_media_categories")
+}
+
+model PropertyMedia {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String               @map("company_id") @db.Uuid
+  categoryId       String?              @map("category_id") @db.Uuid
+  targetType       EntityTargetType     @map("target_type")
+  propertyId       String?              @map("property_id") @db.Uuid
+  buildingId       String?              @map("building_id") @db.Uuid
+  unitId           String?              @map("unit_id") @db.Uuid
+  mediaType        MediaType            @default(IMAGE) @map("media_type")
+  fileAttachmentId String?              @map("file_attachment_id") @db.Uuid
+  externalUrl      String?              @map("external_url") @db.VarChar(1000)
+  titleEn          String?              @map("title_en") @db.VarChar(200)
+  titleAr          String?              @map("title_ar") @db.VarChar(200)
+  altText          String?              @map("alt_text") @db.VarChar(255)
+  displayOrder     Int                  @default(0) @map("display_order")
+  isPrimary        Boolean              @default(false) @map("is_primary")
+  visibility       MediaVisibility      @default(INTERNAL)
+  approvalStatus   EntityApprovalStatus @default(DRAFT) @map("approval_status")
+  isPublished      Boolean              @default(false) @map("is_published")
+  rejectionReason  String?              @map("rejection_reason") @db.Text
+  uploadedByUserId String?              @map("uploaded_by_user_id") @db.Uuid
+  approvedByUserId String?              @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime?            @map("approved_at") @db.Timestamptz(6)
+  publishedAt      DateTime?            @map("published_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company        Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category       PropertyMediaCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  property       Property?              @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building       Building?              @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit           Unit?                  @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  fileAttachment FileAttachment?        @relation("PropertyMediaFile", fields: [fileAttachmentId], references: [id], onDelete: SetNull)
+  uploadedBy     UserProfile?           @relation("MediaUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  approvedBy     UserProfile?           @relation("MediaApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, targetType, propertyId, displayOrder])
+  @@index([companyId, buildingId, displayOrder])
+  @@index([companyId, unitId, displayOrder])
+  @@index([isPublished, visibility, approvalStatus])
+  @@map("property_media")
+}
+
+model PropertyValuation {
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String               @map("company_id") @db.Uuid
+  targetType          EntityTargetType     @map("target_type")
+  propertyId          String?              @map("property_id") @db.Uuid
+  unitId              String?              @map("unit_id") @db.Uuid
+  valuationAmount     Decimal              @map("valuation_amount") @db.Decimal(18, 2)
+  currencyId          String               @map("currency_id") @db.Uuid
+  valuationDate       DateTime             @map("valuation_date") @db.Date
+  method              ValuationMethod
+  purpose             ValuationPurpose     @default(INTERNAL_REVIEW)
+  appraiserName       String?              @map("appraiser_name") @db.VarChar(180)
+  reportAttachmentId  String?              @map("report_attachment_id") @db.Uuid
+  notes               String?              @db.Text
+  approvalStatus      EntityApprovalStatus @default(DRAFT) @map("approval_status")
+  previousValuationId String?              @map("previous_valuation_id") @db.Uuid
+  rejectionReason     String?              @map("rejection_reason") @db.Text
+  createdByUserId     String?              @map("created_by_user_id") @db.Uuid
+  approvedByUserId    String?              @map("approved_by_user_id") @db.Uuid
+  approvedAt          DateTime?            @map("approved_at") @db.Timestamptz(6)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company           Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property          Property?           @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  unit              Unit?               @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  currency          Currency            @relation("ValuationCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  reportAttachment  FileAttachment?     @relation("ValuationReportFile", fields: [reportAttachmentId], references: [id], onDelete: SetNull)
+  previousValuation PropertyValuation?  @relation("ValuationCorrections", fields: [companyId, previousValuationId], references: [companyId, id], onDelete: Restrict)
+  corrections       PropertyValuation[] @relation("ValuationCorrections")
+  createdBy         UserProfile?        @relation("ValuationCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy        UserProfile?        @relation("ValuationApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([companyId, id])
+  @@index([companyId, propertyId, valuationDate(sort: Desc)])
+  @@index([companyId, unitId, valuationDate(sort: Desc)])
+  @@index([companyId, approvalStatus])
+  @@map("property_valuations")
+}
+
+// ---------------------------------------------------------------------------
+// O. Status History Tables (2) — Append-Only
+// ---------------------------------------------------------------------------
+
+model PropertyStatusHistory {
+  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId               String                   @map("company_id") @db.Uuid
+  propertyId              String                   @map("property_id") @db.Uuid
+  previousLifecycleStatus PropertyLifecycleStatus? @map("previous_lifecycle_status")
+  newLifecycleStatus      PropertyLifecycleStatus  @map("new_lifecycle_status")
+  previousApprovalStatus  EntityApprovalStatus?    @map("previous_approval_status")
+  newApprovalStatus       EntityApprovalStatus?    @map("new_approval_status")
+  reason                  String?                  @db.Text
+  changedByUserId         String?                  @map("changed_by_user_id") @db.Uuid
+  changedAt               DateTime                 @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property  Property     @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  changedBy UserProfile? @relation("PropertyStatusChangedBy", fields: [changedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, propertyId, changedAt(sort: Desc)])
+  @@map("property_status_history")
+}
+
+model UnitStatusHistory {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String              @map("company_id") @db.Uuid
+  unitId          String              @map("unit_id") @db.Uuid
+  dimension       UnitStatusDimension
+  previousValue   String?             @map("previous_value") @db.VarChar(60)
+  newValue        String              @map("new_value") @db.VarChar(60)
+  reason          String?             @db.Text
+  changedByUserId String?             @map("changed_by_user_id") @db.Uuid
+  changedAt       DateTime            @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  unit      Unit         @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  changedBy UserProfile? @relation("UnitStatusChangedBy", fields: [changedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, unitId, changedAt(sort: Desc)])
+  @@map("unit_status_history")
 }

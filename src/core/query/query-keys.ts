@@ -53,4 +53,38 @@ export const queryKeys = {
   auditLogs: (companyId: string | null, filters?: Record<string, unknown>) =>
     ['audit', 'logs', companyId, filters ?? {}] as const,
   notifications: (unreadOnly?: boolean) => ['notifications', unreadOnly ?? false] as const,
+  // Property Management Module
+  pmDashboard: (companyId: string | null) => ['pm', 'dashboard', companyId] as const,
+  pmSettings: (companyId: string | null) => ['pm', 'settings', companyId] as const,
+  pmTypes: (companyId: string | null) => ['pm', 'types', companyId] as const,
+  pmProperties: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'properties', companyId, filters ?? {}] as const,
+  pmProperty: (id: string) => ['pm', 'property', id] as const,
+  pmOwners: (companyId: string | null) => ['pm', 'owners', companyId] as const,
+  pmBuildings: (companyId: string | null, propertyId?: string | null) =>
+    ['pm', 'buildings', companyId, propertyId ?? 'all'] as const,
+  pmBuilding: (id: string) => ['pm', 'building', id] as const,
+  pmFloors: (companyId: string | null, buildingId?: string | null) =>
+    ['pm', 'floors', companyId, buildingId ?? 'all'] as const,
+  pmFloor: (id: string) => ['pm', 'floor', id] as const,
+  pmUnits: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'units', companyId, filters ?? {}] as const,
+  pmUnit: (id: string) => ['pm', 'unit', id] as const,
+  pmTransformations: (companyId: string | null, propertyId?: string | null) =>
+    ['pm', 'transformations', companyId, propertyId ?? 'all'] as const,
+  pmClassifications: (companyId: string | null) => ['pm', 'classifications', companyId] as const,
+  pmFeatures: (companyId: string | null) => ['pm', 'features', companyId] as const,
+  pmAmenities: (companyId: string | null) => ['pm', 'amenities', companyId] as const,
+  pmDocumentTypes: (companyId: string | null) => ['pm', 'doc-types', companyId] as const,
+  pmDocuments: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'documents', companyId, filters ?? {}] as const,
+  pmMediaCategories: (companyId: string | null) => ['pm', 'media-cats', companyId] as const,
+  pmMedia: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'media', companyId, filters ?? {}] as const,
+  pmValuations: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'valuations', companyId, filters ?? {}] as const,
+  pmValuation: (id: string) => ['pm', 'valuation', id] as const,
+  pmAgreements: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['pm', 'agreements', companyId, filters ?? {}] as const,
+  pmAgreement: (id: string) => ['pm', 'agreement', id] as const,
 } as const

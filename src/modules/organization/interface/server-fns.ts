@@ -191,7 +191,12 @@ export const getCompanyFn = createServerFn({ method: 'GET' })
           },
         })
         if (!row) throw AppError.notFound('Company not found.')
-        return row
+        return {
+          ...row,
+          settings: row.settings
+            ? { ...row.settings, unitAreaTolerancePercent: Number(row.settings.unitAreaTolerancePercent) }
+            : null,
+        }
       },
     )
   })
@@ -447,7 +452,10 @@ export const updateCompanySettingsFn = createServerFn({ method: 'POST' })
           entityId: row.id,
           newValues: settings,
         })
-        return row
+        return {
+          ...row,
+          unitAreaTolerancePercent: Number(row.unitAreaTolerancePercent),
+        }
       },
     )
   })

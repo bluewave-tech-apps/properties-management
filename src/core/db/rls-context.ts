@@ -35,3 +35,23 @@ export async function withRlsContext<T>(
     { maxWait: 5_000, timeout: 15_000 },
   )
 }
+
+/**
+ * Executes a read-only public query under PostgreSQL's `anon` role so public
+ * listing routes strictly obey `anon` RLS policies (published + approved only).
+ */
+export async function withPublicRlsContext<T>(
+  fn: (tx: PrismaTx) => Promise<T>,
+  prisma: PrismaClient = getPrisma(),
+): Promise<T> {
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRawUnsafe('SET LOCAL ROLE anon')
+      await tx.$executeRaw`SELECT set_config('app.user_id', '', true)`
+      await tx.$executeRaw`SELECT set_config('app.company_id', '', true)`
+      await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'false', true)`
+      return fn(tx)
+    },
+    { maxWait: 5_000, timeout: 15_000 },
+  )
+}

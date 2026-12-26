@@ -54,9 +54,9 @@ function CompaniesListPage() {
       </div>
 
       {query.isLoading ? (
-        <div className="h-48 animate-pulse rounded-xl bg-emerald-900/10" />
+        <div className="h-48 animate-pulse rounded-xl bg-surface-subtle" />
       ) : query.data?.items.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white">
+        <div className="rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow>
@@ -75,8 +75,8 @@ function CompaniesListPage() {
                 <TableRow key={c.id}>
                   <TableCell className="font-mono text-xs font-semibold">{c.code}</TableCell>
                   <TableCell>
-                    <div className="font-medium text-emerald-950">{c.legalNameEn}</div>
-                    <div className="text-xs text-emerald-900/60">{c.legalNameAr}</div>
+                    <div className="font-medium text-foreground">{c.legalNameEn}</div>
+                    <div className="text-xs text-muted-foreground">{c.legalNameAr}</div>
                   </TableCell>
                   <TableCell className="text-xs">{c.companyType.replace('_', ' ')}</TableCell>
                   <TableCell className="text-xs">{c.country.nameEn}</TableCell>
@@ -89,7 +89,7 @@ function CompaniesListPage() {
                     <Link
                       to="/admin/organization/companies/$id"
                       params={{ id: c.id }}
-                      className="text-xs font-medium text-emerald-700 hover:underline"
+                      className="text-xs font-medium text-cobalt hover:underline"
                     >
                       {t('app.view')} / {t('app.edit')}
                     </Link>
@@ -117,7 +117,7 @@ function CompaniesListPage() {
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             {t('app.previous')}
           </Button>
-          <span className="text-xs text-emerald-900/60">
+          <span className="text-xs text-muted-foreground">
             {t('app.page', { page, total: query.data?.totalPages ?? 1 })}
           </span>
           <Button

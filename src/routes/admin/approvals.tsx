@@ -32,7 +32,7 @@ function ApprovalsPage() {
     <div className="space-y-6">
       <PageHeader title="Workflow Approvals" subtitle="Review pending employee creation, transfer, termination, and role assignment requests." />
       {query.data?.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white">
+        <div className="rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Requested By</TableHead><TableHead>Date</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
             <TableBody>

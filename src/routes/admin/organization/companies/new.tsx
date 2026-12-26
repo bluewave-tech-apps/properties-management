@@ -94,7 +94,7 @@ function CreateCompanyPage() {
               <Label htmlFor="companyType">Company Type *</Label>
               <select
                 id="companyType"
-                className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+                className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
                 value={form.companyType}
                 onChange={(e) => setForm({ ...form, companyType: e.target.value as typeof form.companyType })}
               >
@@ -154,7 +154,7 @@ function CreateCompanyPage() {
               <select
                 id="countryId"
                 required
-                className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+                className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
                 value={form.countryId}
                 onChange={(e) => setForm({ ...form, countryId: e.target.value, cityId: '' })}
               >
@@ -168,7 +168,7 @@ function CreateCompanyPage() {
               <Label htmlFor="cityId">City</Label>
               <select
                 id="cityId"
-                className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+                className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
                 value={form.cityId}
                 onChange={(e) => setForm({ ...form, cityId: e.target.value })}
               >
@@ -183,7 +183,7 @@ function CreateCompanyPage() {
               <select
                 id="currencyId"
                 required
-                className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+                className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
                 value={form.currencyId}
                 onChange={(e) => setForm({ ...form, currencyId: e.target.value })}
               >
@@ -198,7 +198,7 @@ function CreateCompanyPage() {
               <select
                 id="timezoneId"
                 required
-                className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+                className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
                 value={form.timezoneId}
                 onChange={(e) => setForm({ ...form, timezoneId: e.target.value })}
               >
@@ -224,10 +224,10 @@ function CreateCompanyPage() {
             <CardTitle className="text-base">3. Head Office & Activation</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-3">
+            <div className="flex items-center justify-between rounded-lg border border-border p-3">
               <div>
-                <p className="text-sm font-medium text-emerald-950">Create Head Office Branch</p>
-                <p className="text-xs text-emerald-900/60">Automatically provision the primary HQ branch.</p>
+                <p className="text-sm font-medium text-foreground">Create Head Office Branch</p>
+                <p className="text-xs text-muted-foreground">Automatically provision the primary HQ branch.</p>
               </div>
               <Switch
                 checked={form.createHeadOffice}
@@ -252,10 +252,10 @@ function CreateCompanyPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-3">
+            <div className="flex items-center justify-between rounded-lg border border-border p-3">
               <div>
-                <p className="text-sm font-medium text-emerald-950">Activate Immediately</p>
-                <p className="text-xs text-emerald-900/60">Turn off to create in DRAFT status.</p>
+                <p className="text-sm font-medium text-foreground">Activate Immediately</p>
+                <p className="text-xs text-muted-foreground">Turn off to create in DRAFT status.</p>
               </div>
               <Switch
                 checked={form.activateImmediately}

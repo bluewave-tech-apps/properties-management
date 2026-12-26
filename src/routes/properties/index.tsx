@@ -32,24 +32,24 @@ function PropertiesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-emerald-950">Properties</h1>
-        <p className="mt-1 text-sm text-emerald-900/60">Browse available homes and investment opportunities.</p>
+        <h1 className="text-3xl font-bold text-foreground">Properties</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Browse available homes and investment opportunities.</p>
       </div>
 
-      <div className="mb-8 grid gap-3 rounded-xl border border-emerald-900/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <select className="h-10 rounded-md border border-emerald-900/20 bg-white px-3 text-sm" value={listingType ?? ''} onChange={(e) => setListingType((e.target.value || undefined) as 'RENT' | 'SALE' | undefined)}>
+      <div className="mb-8 grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <select className="h-10 rounded-md border border-hairline-strong bg-surface px-3 text-sm" value={listingType ?? ''} onChange={(e) => setListingType((e.target.value || undefined) as 'RENT' | 'SALE' | undefined)}>
           <option value="">All listings</option>
           <option value="RENT">For rent</option>
           <option value="SALE">For sale</option>
         </select>
-        <select className="h-10 rounded-md border border-emerald-900/20 bg-white px-3 text-sm" value={status ?? ''} onChange={(e) => setStatus((e.target.value || undefined) as 'AVAILABLE' | 'RENTED' | 'SOLD' | 'RESERVED' | undefined)}>
+        <select className="h-10 rounded-md border border-hairline-strong bg-surface px-3 text-sm" value={status ?? ''} onChange={(e) => setStatus((e.target.value || undefined) as 'AVAILABLE' | 'RENTED' | 'SOLD' | 'RESERVED' | undefined)}>
           <option value="">Any status</option>
           <option value="AVAILABLE">Available</option>
           <option value="RENTED">Rented</option>
           <option value="SOLD">Sold</option>
           <option value="RESERVED">Reserved</option>
         </select>
-        <select className="h-10 rounded-md border border-emerald-900/20 bg-white px-3 text-sm" value={type ?? ''} onChange={(e) => setType((e.target.value || undefined) as 'APARTMENT' | 'HOUSE' | 'VILLA' | 'LAND' | 'COMMERCIAL' | 'OTHER' | undefined)}>
+        <select className="h-10 rounded-md border border-hairline-strong bg-surface px-3 text-sm" value={type ?? ''} onChange={(e) => setType((e.target.value || undefined) as 'APARTMENT' | 'HOUSE' | 'VILLA' | 'LAND' | 'COMMERCIAL' | 'OTHER' | undefined)}>
           <option value="">All types</option>
           {['APARTMENT', 'HOUSE', 'VILLA', 'LAND', 'COMMERCIAL', 'OTHER'].map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
@@ -67,12 +67,12 @@ function PropertiesPage() {
           </div>
           <div className="mt-10 flex items-center justify-center gap-3">
             <Button variant="outline" disabled={!result.data.hasPrev} onClick={() => setPage(page - 1)}>Previous</Button>
-            <span className="text-sm text-emerald-900/60">Page {result.data.page} of {result.data.totalPages}</span>
+            <span className="text-sm text-muted-foreground">Page {result.data.page} of {result.data.totalPages}</span>
             <Button variant="outline" disabled={!result.data.hasNext} onClick={() => setPage(page + 1)}>Next</Button>
           </div>
         </>
       ) : (
-        <p className="rounded-xl border border-dashed border-emerald-900/20 p-12 text-center text-emerald-900/60">
+        <p className="rounded-xl border border-dashed border-hairline-strong p-12 text-center text-muted-foreground">
           No properties match your filters.
         </p>
       )}

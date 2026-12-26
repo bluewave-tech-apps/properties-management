@@ -36,7 +36,7 @@ function RoleMatrixPage() {
     enabled: canViewAudit,
   })
 
-  if (roleQ.isLoading || catalogQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (roleQ.isLoading || catalogQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   const role = roleQ.data
   if (!role || !catalogQ.data) return <div className="text-sm text-red-700">Role not found.</div>
 
@@ -88,7 +88,7 @@ function RoleMatrixPage() {
         </TabsContent>
 
         <TabsContent value="users" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Display Name</TableHead><TableHead>Email</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -98,7 +98,7 @@ function RoleMatrixPage() {
                     <TableCell className="text-xs">{ra.userProfile.email}</TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={2} className="h-20 text-center text-sm text-emerald-900/50">No active users assigned.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={2} className="h-20 text-center text-sm text-ink-subtle">No active users assigned.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>
@@ -107,7 +107,7 @@ function RoleMatrixPage() {
 
         {canViewAudit && (
           <TabsContent value="audit" className="pt-4">
-            <div className="rounded-xl border border-emerald-900/10 bg-white">
+            <div className="rounded-xl border border-border bg-surface">
               <Table>
                 <TableHeader><TableRow><TableHead>Action</TableHead><TableHead>Actor</TableHead><TableHead>Timestamp</TableHead><TableHead>Reason</TableHead></TableRow></TableHeader>
                 <TableBody>
@@ -119,7 +119,7 @@ function RoleMatrixPage() {
                       <TableCell className="text-xs">{a.reason ?? '—'}</TableCell>
                     </TableRow>
                   )) : (
-                    <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-emerald-900/50">No audit records yet.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-ink-subtle">No audit records yet.</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>

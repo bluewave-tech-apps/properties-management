@@ -85,7 +85,7 @@ function BuildingsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Building</TableHead><TableHead>Property</TableHead><TableHead>Floors</TableHead><TableHead>Units</TableHead><TableHead>Area</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
@@ -104,7 +104,7 @@ function BuildingsPage() {
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-emerald-900/55">No buildings yet.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">No buildings yet.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

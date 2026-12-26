@@ -51,7 +51,7 @@ export function ContactForm() {
       <Button type="submit" disabled={status === 'sending'}>
         {status === 'sending' ? 'Sending…' : 'Send message'}
       </Button>
-      {status === 'sent' && <p role="status" className="text-sm text-emerald-700">Thanks! We will be in touch shortly.</p>}
+      {status === 'sent' && <p role="status" className="text-sm text-cobalt">Thanks! We will be in touch shortly.</p>}
       {status === 'error' && <p role="alert" className="text-sm text-red-600">Could not send your message. Please try again.</p>}
     </form>
   )

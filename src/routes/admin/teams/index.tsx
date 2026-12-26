@@ -74,13 +74,13 @@ function TeamsListPage() {
               <CardContent className="space-y-3 p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-[11px] font-semibold text-emerald-700">{t.code}</span>
-                    <h3 className="text-base font-semibold text-emerald-950">{t.nameEn}</h3>
-                    <p className="text-xs text-emerald-900/60">{t.nameAr}</p>
+                    <span className="font-mono text-[11px] font-semibold text-cobalt">{t.code}</span>
+                    <h3 className="text-base font-semibold text-foreground">{t.nameEn}</h3>
+                    <p className="text-xs text-muted-foreground">{t.nameAr}</p>
                   </div>
                   <StatusBadge status={t.status} />
                 </div>
-                <p className="text-xs text-emerald-900/70">
+                <p className="text-xs text-muted-foreground">
                   {t._count.members} active members {t.leader ? `· Leader: ${t.leader.fullNameEn}` : ''}
                 </p>
                 <Button variant="outline" size="sm" className="w-full" asChild>

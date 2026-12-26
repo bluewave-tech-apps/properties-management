@@ -93,17 +93,17 @@ export function PropertyForm({ initial, onSubmit }: Props) {
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Type" htmlFor="type" error={errors.type?.message}>
-          <select id="type" className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm" {...register('type')}>
+          <select id="type" className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm" {...register('type')}>
             {PROPERTY_TYPES.map((v) => <option key={v}>{v}</option>)}
           </select>
         </Field>
         <Field label="Listing" htmlFor="listingType" error={errors.listingType?.message}>
-          <select id="listingType" className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm" {...register('listingType')}>
+          <select id="listingType" className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm" {...register('listingType')}>
             <option value="SALE">For sale</option><option value="RENT">For rent</option>
           </select>
         </Field>
         <Field label="Status" htmlFor="status" error={errors.status?.message}>
-          <select id="status" className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm" {...register('status')}>
+          <select id="status" className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm" {...register('status')}>
             {PROPERTY_STATUSES.map((v) => <option key={v}>{v}</option>)}
           </select>
         </Field>

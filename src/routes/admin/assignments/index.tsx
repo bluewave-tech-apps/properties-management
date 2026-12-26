@@ -81,7 +81,7 @@ function StaffAssignmentsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Property / Unit</TableHead><TableHead>Responsibility</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
@@ -93,7 +93,7 @@ function StaffAssignmentsPage() {
                     <TableCell><StatusBadge status={p.status} /></TableCell>
                     <TableCell>{p.status === 'ACTIVE' && <Button variant="ghost" size="sm" onClick={async () => { await endPropertyAssignmentFn({ data: { id: p.id } }); await queryClient.invalidateQueries({ queryKey: ['staff'] }); toast.success('Ended') }}>End</Button>}</TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={5} className="py-6 text-center text-xs text-emerald-900/60">No property assignments yet.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={5} className="py-6 text-center text-xs text-muted-foreground">No property assignments yet.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -168,11 +168,11 @@ function StaffAssignmentsPage() {
               {workloadQ.data?.map((w) => (
                 <div key={w.id} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-medium text-emerald-950">{w.fullNameEn} <span className="text-emerald-900/55">({w.primaryDepartment.nameEn})</span></span>
-                    <span className="font-mono text-emerald-800">{w.totalLoad} pts · {w._count.propertyAssignments} props · {w._count.portfolioAssignments} portfolios · {w._count.teamMemberships} teams</span>
+                    <span className="font-medium text-foreground">{w.fullNameEn} <span className="text-muted-foreground">({w.primaryDepartment.nameEn})</span></span>
+                    <span className="font-mono text-tint-teal-ink">{w.totalLoad} pts · {w._count.propertyAssignments} props · {w._count.portfolioAssignments} portfolios · {w._count.teamMemberships} teams</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
-                    <div className="h-full rounded-full bg-emerald-700 transition-all" style={{ width: `${Math.round((w.totalLoad / maxLoad) * 100)}%` }} />
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-cobalt-soft">
+                    <div className="h-full rounded-full bg-cobalt transition-all" style={{ width: `${Math.round((w.totalLoad / maxLoad) * 100)}%` }} />
                   </div>
                 </div>
               ))}

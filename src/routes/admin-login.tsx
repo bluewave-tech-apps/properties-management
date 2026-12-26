@@ -2,12 +2,14 @@ import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { Building2, Lock } from 'lucide-react'
+import { ArrowLeft, Building2, Lock } from 'lucide-react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LocaleToggle } from '@/components/ui/locale-toggle'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { signInFn } from '@/core/auth/auth-fns'
 import { publicEnv } from '@/core/env'
 
@@ -52,15 +54,22 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md border-emerald-900/15 shadow-sm">
-        <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-700 text-white">
+    <div className="hero-canvas-glow relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-12">
+      <div className="absolute end-4 top-4 flex items-center gap-2">
+        <ThemeToggle />
+        <LocaleToggle />
+      </div>
+
+      <Card className="w-full max-w-md rounded-2xl border-border bg-card shadow-mistral-flyout">
+        <CardHeader className="space-y-3 pb-4 text-center">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-canary text-ink-deep shadow-mistral-xs">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <CardTitle className="text-2xl text-emerald-950">Admin Sign In</CardTitle>
-            <CardDescription className="mt-1">
+            <CardTitle className="font-display text-2xl font-semibold text-foreground">
+              Admin Sign In
+            </CardTitle>
+            <CardDescription className="mt-1.5">
               Sign in with your administrator account to manage listings and customers.
             </CardDescription>
           </div>
@@ -77,7 +86,7 @@ function AdminLoginPage() {
                 {...register('email')}
               />
               {errors.email && (
-                <p className="text-xs text-red-600">{errors.email.message}</p>
+                <p className="text-xs text-destructive">{errors.email.message}</p>
               )}
             </div>
 
@@ -91,14 +100,14 @@ function AdminLoginPage() {
                 {...register('password')}
               />
               {errors.password && (
-                <p className="text-xs text-red-600">{errors.password.message}</p>
+                <p className="text-xs text-destructive">{errors.password.message}</p>
               )}
             </div>
 
             {serverError && (
               <div
                 role="alert"
-                className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                className="rounded-lg border border-tint-coral-ink/25 bg-tint-coral px-3 py-2 text-sm text-tint-coral-ink"
               >
                 {serverError}
               </div>
@@ -109,9 +118,12 @@ function AdminLoginPage() {
               {isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
 
-            <div className="text-center">
-              <Link to="/" className="text-xs text-emerald-700 hover:underline">
-                ← Back to public site
+            <div className="pt-1 text-center">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
+              >
+                <ArrowLeft className="h-3 w-3 rtl:rotate-180" /> Back to public site
               </Link>
             </div>
           </form>

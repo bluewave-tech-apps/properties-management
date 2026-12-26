@@ -56,7 +56,7 @@ function TeamDetailsPage() {
   }
 
   const t = teamQ.data
-  if (teamQ.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (teamQ.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-surface-subtle" />
   if (!t) return <div className="text-sm text-red-700">Team not found.</div>
 
   return (
@@ -73,7 +73,7 @@ function TeamDetailsPage() {
           <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-4">
             <div className="space-y-1">
               <Label>Employee</Label>
-              <select required className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
+              <select required className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
                 <option value="">Select…</option>
                 {empsQ.data?.items.map((emp) => <option key={emp.id} value={emp.id}>{emp.fullNameEn} ({emp.employeeNumber})</option>)}
               </select>
@@ -96,7 +96,7 @@ function TeamDetailsPage() {
               {t.members.map((m) => (
                 <TableRow key={m.id}>
                   <TableCell>
-                    <Link to="/admin/employees/$id" params={{ id: m.employee.id }} className="font-medium text-emerald-700 hover:underline">
+                    <Link to="/admin/employees/$id" params={{ id: m.employee.id }} className="font-medium text-cobalt hover:underline">
                       {m.employee.fullNameEn}
                     </Link>
                   </TableCell>

@@ -74,7 +74,7 @@ function OwnershipRegistryPage() {
         subtitle="Legal ownership & usufruct rights at Property, Building, and Unit levels with cross-level double-count protection."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs text-emerald-900/75">
+            <label className="flex items-center gap-1.5 text-xs text-foreground/80">
               <input type="checkbox" checked={includeHistory} onChange={(e) => setIncludeHistory(e.target.checked)} />
               Show Historical
             </label>
@@ -143,7 +143,7 @@ function OwnershipRegistryPage() {
       />
 
       {(regQ.data ?? []).length === 0 ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white p-10 text-center text-sm text-emerald-900/55">
+        <div className="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">
           No ownership shares recorded yet.
         </div>
       ) : (
@@ -174,7 +174,7 @@ function OwnershipRegistryPage() {
                       verified: s.verificationStatus === 'VERIFIED' || s.verificationStatus === 'APPROVED',
                     }))}
                 />
-                <div className="overflow-x-auto rounded-lg border border-emerald-900/10">
+                <div className="overflow-x-auto rounded-lg border border-border">
                   <Table>
                     <TableHeader><TableRow><TableHead>Owner</TableHead><TableHead>Type</TableHead><TableHead>Share %</TableHead><TableHead>Status</TableHead><TableHead>Effective</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
                     <TableBody>

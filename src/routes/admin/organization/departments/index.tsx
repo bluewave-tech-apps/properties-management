@@ -59,7 +59,7 @@ function DepartmentsPage() {
                 <div className="space-y-1.5"><Label>Code *</Label><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></div>
                 <div className="space-y-1.5">
                   <Label>Parent Department</Label>
-                  <select className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.parentDepartmentId} onChange={(e) => setForm({ ...form, parentDepartmentId: e.target.value })}>
+                  <select className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.parentDepartmentId} onChange={(e) => setForm({ ...form, parentDepartmentId: e.target.value })}>
                     <option value="">None (Root)</option>
                     {query.data?.map((d) => <option key={d.id} value={d.id}>{'— '.repeat(d.depth)}{d.nameEn}</option>)}
                   </select>
@@ -68,7 +68,7 @@ function DepartmentsPage() {
                 <div className="space-y-1.5"><Label>Name (AR) *</Label><Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} /></div>
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label>Branch Scope (leave empty for company-wide)</Label>
-                  <select className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
+                  <select className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
                     <option value="">Company-wide</option>
                     {branches.data?.map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
                   </select>
@@ -84,14 +84,14 @@ function DepartmentsPage() {
       />
 
       {query.data?.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white divide-y divide-emerald-900/10">
+        <div className="rounded-xl border border-border bg-surface divide-y divide-border">
           {query.data.map((d) => (
             <div key={d.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-3" style={{ paddingInlineStart: `${16 + d.depth * 24}px` }}>
               <div className="flex items-center gap-3">
-                <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">{d.code}</span>
+                <span className="rounded bg-surface-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-tint-teal-ink">{d.code}</span>
                 <div>
-                  <p className="text-sm font-medium text-emerald-950">{d.nameEn} <span className="text-xs font-normal text-emerald-900/55">({d.nameAr})</span></p>
-                  <p className="text-xs text-emerald-900/60">
+                  <p className="text-sm font-medium text-foreground">{d.nameEn} <span className="text-xs font-normal text-muted-foreground">({d.nameAr})</span></p>
+                  <p className="text-xs text-muted-foreground">
                     {d.branch ? `Branch: ${d.branch.nameEn}` : 'Company-wide'}
                     {d.manager ? ` · Manager: ${d.manager.fullNameEn}` : ''}
                     {` · ${d._count.primaryEmployees} employees`}

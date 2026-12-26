@@ -70,13 +70,13 @@ function ClassificationsPage() {
           )
         }
       />
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Code</TableHead><TableHead>Depth</TableHead><TableHead>Scope</TableHead></TableRow></TableHeader>
           <TableBody>
             {listQ.data?.map((c) => (
               <TableRow key={c.id}>
-                <TableCell className="font-medium">{'— '.repeat(c.depth)}{c.nameEn} <span className="text-xs text-emerald-900/55">({c.nameAr})</span></TableCell>
+                <TableCell className="font-medium">{'— '.repeat(c.depth)}{c.nameEn} <span className="text-xs text-muted-foreground">({c.nameAr})</span></TableCell>
                 <TableCell className="font-mono text-xs">{c.code}</TableCell>
                 <TableCell className="text-xs">{c.depth}</TableCell>
                 <TableCell><Badge variant="outline">{c.companyId ? 'Company' : 'Global'}</Badge></TableCell>

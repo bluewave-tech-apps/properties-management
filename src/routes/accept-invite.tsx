@@ -42,9 +42,9 @@ function AcceptInvitePage() {
 
   return (
     <div className="flex min-h-[75vh] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md border-emerald-900/15">
+      <Card className="w-full max-w-md border-border">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-xl bg-emerald-700 text-white">
+          <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-xl bg-cobalt text-white">
             {done ? <CheckCircle2 className="h-6 w-6" /> : <Building2 className="h-6 w-6" />}
           </div>
           <CardTitle>{done ? 'Account Activated' : 'Accept Invitation'}</CardTitle>
@@ -96,7 +96,7 @@ function AcceptInvitePage() {
                 {submitting ? 'Activating…' : 'Activate Account'}
               </Button>
               <div className="text-center text-xs">
-                <Link to="/admin-login" className="text-emerald-700 hover:underline">
+                <Link to="/admin-login" className="text-cobalt hover:underline">
                   Already have an account? Sign in
                 </Link>
               </div>

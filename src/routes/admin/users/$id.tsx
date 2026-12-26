@@ -18,7 +18,7 @@ function UserDetailsPage() {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: queryKeys.user(id), queryFn: () => getUserProfileFn({ data: { id } }) })
 
-  if (query.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (query.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-surface-subtle" />
   if (!query.data) return <div className="text-sm text-red-700">User not found.</div>
 
   const { user, accessHistory } = query.data
@@ -58,10 +58,10 @@ function UserDetailsPage() {
           <CardContent className="space-y-2 text-sm">
             {user.roleAssignments.length ? user.roleAssignments.map((ra) => (
               <div key={ra.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                <div><p className="font-medium">{ra.role.nameEn}</p><p className="text-xs text-emerald-900/60">{ra.company?.legalNameEn ?? 'Platform'}</p></div>
+                <div><p className="font-medium">{ra.role.nameEn}</p><p className="text-xs text-muted-foreground">{ra.company?.legalNameEn ?? 'Platform'}</p></div>
                 <StatusBadge status={ra.status} />
               </div>
-            )) : <p className="text-xs text-emerald-900/60">No roles assigned.</p>}
+            )) : <p className="text-xs text-muted-foreground">No roles assigned.</p>}
           </CardContent>
         </Card>
 
@@ -71,14 +71,14 @@ function UserDetailsPage() {
             {user.employeeLinks.length ? user.employeeLinks.map((l) => (
               <div key={l.id} className="flex items-center justify-between border-b pb-2 last:border-0">
                 <div>
-                  <Link to="/admin/employees/$id" params={{ id: l.employee.id }} className="font-medium text-emerald-700 hover:underline">
+                  <Link to="/admin/employees/$id" params={{ id: l.employee.id }} className="font-medium text-cobalt hover:underline">
                     {l.employee.fullNameEn} ({l.employee.employeeNumber})
                   </Link>
-                  <p className="text-xs text-emerald-900/60">{l.company.legalNameEn}</p>
+                  <p className="text-xs text-muted-foreground">{l.company.legalNameEn}</p>
                 </div>
                 <StatusBadge status={l.isActive ? 'ACTIVE' : 'ENDED'} />
               </div>
-            )) : <p className="text-xs text-emerald-900/60">Not linked to any employee.</p>}
+            )) : <p className="text-xs text-muted-foreground">Not linked to any employee.</p>}
           </CardContent>
         </Card>
       </div>
@@ -95,7 +95,7 @@ function UserDetailsPage() {
                   <TableCell className="text-xs">{h.entityType}</TableCell>
                   <TableCell className="text-xs">{new Date(h.createdAt).toLocaleString()}</TableCell>
                 </TableRow>
-              )) : <TableRow><TableCell colSpan={3} className="py-6 text-center text-xs text-emerald-900/60">No activity recorded.</TableCell></TableRow>}
+              )) : <TableRow><TableCell colSpan={3} className="py-6 text-center text-xs text-muted-foreground">No activity recorded.</TableCell></TableRow>}
             </TableBody>
           </Table>
         </CardContent>

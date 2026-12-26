@@ -12,7 +12,7 @@ export const Route = createFileRoute('/admin/rbac/permissions')({
 
 function PermissionsCatalogPage() {
   const query = useQuery({ queryKey: queryKeys.permissions(), queryFn: () => listPermissionCatalogFn() })
-  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
 
   return (
     <div className="space-y-6">
@@ -22,18 +22,18 @@ function PermissionsCatalogPage() {
           <Card key={mod.id}>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center justify-between text-base">
-                <span>{mod.nameEn} <span className="text-xs font-normal text-emerald-900/55">({mod.nameAr})</span></span>
+                <span>{mod.nameEn} <span className="text-xs font-normal text-muted-foreground">({mod.nameAr})</span></span>
                 <Badge variant="outline">{mod.permissions.length}</Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {mod.permissions.map((p) => (
-                <div key={p.id} className="rounded-lg border border-emerald-900/10 p-3">
+                <div key={p.id} className="rounded-lg border border-border p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-emerald-950">{p.nameEn}</span>
+                    <span className="text-xs font-semibold text-foreground">{p.nameEn}</span>
                     <Badge variant="outline" className="text-[10px]">{p.accessKind}</Badge>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-emerald-700">{p.code}</p>
+                  <p className="mt-1 font-mono text-[11px] text-cobalt">{p.code}</p>
                 </div>
               ))}
             </CardContent>

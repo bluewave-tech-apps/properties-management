@@ -41,12 +41,12 @@ function NotificationsPage() {
       {query.data?.items.length ? (
         <div className="space-y-2">
           {query.data.items.map((n) => (
-            <Card key={n.id} className={n.isRead ? 'opacity-75' : 'border-emerald-600/30 bg-emerald-50/30'}>
+            <Card key={n.id} className={n.isRead ? 'opacity-75' : 'border-cobalt/35 bg-surface-subtle/30'}>
               <CardContent className="flex items-center justify-between gap-4 p-4">
                 <div>
-                  <p className="text-sm font-semibold text-emerald-950">{isAr ? n.titleAr : n.titleEn}</p>
-                  <p className="mt-0.5 text-xs text-emerald-900/70">{isAr ? n.bodyAr : n.bodyEn}</p>
-                  <p className="mt-1 text-[11px] text-emerald-900/50">{new Date(n.createdAt).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-foreground">{isAr ? n.titleAr : n.titleEn}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{isAr ? n.bodyAr : n.bodyEn}</p>
+                  <p className="mt-1 text-[11px] text-ink-subtle">{new Date(n.createdAt).toLocaleString()}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {n.actionUrl && <Button variant="outline" size="sm" asChild><Link to={n.actionUrl}>Open</Link></Button>}

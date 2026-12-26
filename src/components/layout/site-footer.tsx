@@ -1,30 +1,79 @@
 import { Link } from '@tanstack/react-router'
+import { Building2, Mail, Phone } from 'lucide-react'
 import { publicEnv } from '@/core/env'
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-emerald-900/10 bg-emerald-950 text-emerald-50">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
-        <div>
-          <div className="mb-2 text-lg font-semibold">{publicEnv.PUBLIC_SITE_NAME}</div>
-          <p className="text-sm text-emerald-100/70">Helping you find a place to call home.</p>
+    <footer className="border-t border-white/10 bg-[#050038] text-white">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-canary text-[#050038]">
+              <Building2 className="h-5 w-5" />
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">
+              {publicEnv.PUBLIC_SITE_NAME}
+            </span>
+          </div>
+          <p className="max-w-xs text-sm leading-relaxed text-white/65">
+            Helping you find, manage, and grow real estate portfolios with clarity and speed.
+          </p>
         </div>
+
         <div className="text-sm">
-          <div className="mb-2 font-semibold">Explore</div>
-          <div className="flex flex-col gap-1 text-emerald-100/70">
-            <Link to="/properties">Properties</Link>
-            <Link to="/services">Services</Link>
-            <Link to="/about">About us</Link>
-            <Link to="/contact">Contact us</Link>
+          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-canary">
+            Explore
+          </div>
+          <div className="flex flex-col gap-2 text-white/70">
+            <Link to="/properties" className="transition hover:text-white">
+              Properties
+            </Link>
+            <Link to="/services" className="transition hover:text-white">
+              Services
+            </Link>
+            <Link to="/about" className="transition hover:text-white">
+              About us
+            </Link>
+            <Link to="/contact" className="transition hover:text-white">
+              Contact us
+            </Link>
           </div>
         </div>
+
         <div className="text-sm">
-          <div className="mb-2 font-semibold">Get in touch</div>
-          <p className="text-emerald-100/70">{publicEnv.PUBLIC_CONTACT_EMAIL || 'hello@example.com'}</p>
-          <p className="text-emerald-100/70">{publicEnv.PUBLIC_CONTACT_PHONE}</p>
+          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-canary">
+            Platform
+          </div>
+          <div className="flex flex-col gap-2 text-white/70">
+            <Link to="/admin" className="transition hover:text-white">
+              Admin Workspace
+            </Link>
+            <Link to="/admin-login" className="transition hover:text-white">
+              Sign In
+            </Link>
+          </div>
+        </div>
+
+        <div className="text-sm">
+          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-canary">
+            Get in touch
+          </div>
+          <div className="space-y-2 text-white/70">
+            <p className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-canary/80" />
+              <span>{publicEnv.PUBLIC_CONTACT_EMAIL || 'hello@example.com'}</span>
+            </p>
+            {publicEnv.PUBLIC_CONTACT_PHONE && (
+              <p className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-canary/80" />
+                <span>{publicEnv.PUBLIC_CONTACT_PHONE}</span>
+              </p>
+            )}
+          </div>
         </div>
       </div>
-      <div className="border-t border-emerald-900/30 py-5 text-center text-xs text-emerald-100/50">
+
+      <div className="border-t border-white/10 py-5 text-center text-xs text-white/50">
         © {new Date().getFullYear()} {publicEnv.PUBLIC_SITE_NAME}. All rights reserved.
       </div>
     </footer>

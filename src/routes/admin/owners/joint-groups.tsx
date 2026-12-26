@@ -142,7 +142,7 @@ function JointOwnershipPage() {
 
       <div className="space-y-4">
         {(groupsQ.data ?? []).length === 0 ? (
-          <div className="rounded-xl border border-emerald-900/10 bg-white p-10 text-center text-sm text-emerald-900/55">
+          <div className="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">
             No joint ownership groups created yet.
           </div>
         ) : (
@@ -150,23 +150,23 @@ function JointOwnershipPage() {
             <Card key={g.id}>
               <CardHeader className="pb-3">
                 <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
-                  <span>{g.nameEn} <span className="font-mono text-xs text-emerald-900/55">({g.code})</span></span>
+                  <span>{g.nameEn} <span className="font-mono text-xs text-muted-foreground">({g.code})</span></span>
                   <div className="flex flex-wrap gap-1.5">
                     <Badge variant="outline">{g.approvalPolicy}</Badge>
                     <Badge variant="outline">Quorum {g.quorumPercent}%</Badge>
-                    {!g.silenceCountsAsApproval && <Badge className="bg-emerald-100 text-emerald-900">Silence ≠ Approval</Badge>}
+                    {!g.silenceCountsAsApproval && <Badge className="bg-cobalt-soft text-foreground">Silence ≠ Approval</Badge>}
                     {g.voteOutcome && <Badge>{g.voteOutcome.outcome}</Badge>}
                   </div>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-xs text-emerald-900/65">Property: <strong>{g.property.nameEn}</strong> · Primary contact: <strong>{g.primaryOwner?.nameEn ?? '—'}</strong> (communication only, not extra voting power).</p>
+                <p className="text-xs text-muted-foreground">Property: <strong>{g.property.nameEn}</strong> · Primary contact: <strong>{g.primaryOwner?.nameEn ?? '—'}</strong> (communication only, not extra voting power).</p>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {g.members.map((m) => (
-                    <div key={m.id} className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-3 text-xs">
+                    <div key={m.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
                       <div>
                         <p className="font-semibold">{m.owner.nameEn}</p>
-                        <p className="font-mono text-emerald-900/60">{m.ownershipPercentage}% share</p>
+                        <p className="font-mono text-muted-foreground">{m.ownershipPercentage}% share</p>
                       </div>
                       {hasClientPermission(adminUser, 'owners.joint_group.approve') && (
                         <Button
@@ -187,7 +187,7 @@ function JointOwnershipPage() {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-900/70">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                     Disputes: {g.disputes.length}
                   </span>

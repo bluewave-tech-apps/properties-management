@@ -80,17 +80,17 @@ function OwnerFinancialsPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: 'Accrued (Pending Collection)', val: s.accrued, cls: 'text-amber-800' },
-            { label: 'Collected (Cash In)', val: s.collected, cls: 'text-emerald-700' },
-            { label: 'Payable Balance', val: s.payable, cls: 'text-emerald-900' },
+            { label: 'Collected (Cash In)', val: s.collected, cls: 'text-cobalt' },
+            { label: 'Payable Balance', val: s.payable, cls: 'text-foreground' },
             { label: 'Paid Out', val: s.paid, cls: 'text-sky-800' },
-            { label: 'Management Fees', val: s.fees, cls: 'text-emerald-950' },
-            { label: 'Expenses', val: s.expenses, cls: 'text-emerald-950' },
+            { label: 'Management Fees', val: s.fees, cls: 'text-foreground' },
+            { label: 'Expenses', val: s.expenses, cls: 'text-foreground' },
             { label: 'Retentions Held', val: s.retained, cls: 'text-indigo-800' },
             { label: 'Disputed Amount', val: s.disputed, cls: 'text-red-700' },
           ].map((k) => (
             <Card key={k.label}>
               <CardContent className="p-4">
-                <p className="text-xs text-emerald-900/60">{k.label}</p>
+                <p className="text-xs text-muted-foreground">{k.label}</p>
                 <p className={`mt-1 font-mono text-xl font-bold ${k.cls}`}>{k.val}</p>
               </CardContent>
             </Card>
@@ -167,7 +167,7 @@ function OwnerFinancialsPage() {
             </Card>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Entry #</TableHead><TableHead>Date</TableHead><TableHead>Owner</TableHead><TableHead>Category</TableHead><TableHead>Basis</TableHead><TableHead>Debit</TableHead><TableHead>Credit</TableHead><TableHead>Description</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -179,7 +179,7 @@ function OwnerFinancialsPage() {
                     <TableCell><Badge variant="outline" className="text-[10px]">{e.entryType}</Badge></TableCell>
                     <TableCell><Badge variant="outline" className="text-[10px]">{e.basis}</Badge></TableCell>
                     <TableCell className="font-mono text-xs text-red-700">{e.debitAmount !== '0.00' ? e.debitAmount : '—'}</TableCell>
-                    <TableCell className="font-mono text-xs text-emerald-700">{e.creditAmount !== '0.00' ? e.creditAmount : '—'}</TableCell>
+                    <TableCell className="font-mono text-xs text-cobalt">{e.creditAmount !== '0.00' ? e.creditAmount : '—'}</TableCell>
                     <TableCell className="max-w-xs truncate text-xs">{e.description}</TableCell>
                   </TableRow>
                 ))}
@@ -223,7 +223,7 @@ function OwnerFinancialsPage() {
             </Card>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Statement #</TableHead><TableHead>Owner</TableHead><TableHead>Period</TableHead><TableHead>Collected</TableHead><TableHead>Closing</TableHead><TableHead>Status</TableHead><TableHead>Export / Actions</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -232,7 +232,7 @@ function OwnerFinancialsPage() {
                     <TableCell className="font-mono text-xs">{st.statementNumber}</TableCell>
                     <TableCell className="text-xs font-medium">{st.owner.nameEn}</TableCell>
                     <TableCell className="font-mono text-xs">{st.periodStart} → {st.periodEnd}</TableCell>
-                    <TableCell className="font-mono text-xs text-emerald-700">{st.collectedTotal} {st.currency.code}</TableCell>
+                    <TableCell className="font-mono text-xs text-cobalt">{st.collectedTotal} {st.currency.code}</TableCell>
                     <TableCell className="font-mono text-xs font-bold">{st.closingBalance} {st.currency.code}</TableCell>
                     <TableCell><StatusBadge status={st.status} /></TableCell>
                     <TableCell className="flex flex-wrap gap-1.5">

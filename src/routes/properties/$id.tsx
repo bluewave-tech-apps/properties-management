@@ -19,7 +19,7 @@ export const Route = createFileRoute('/properties/$id')({
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="text-2xl font-bold">Property not found</h1>
-      <Link to="/properties" className="mt-4 inline-block text-emerald-700 underline">Back to properties</Link>
+      <Link to="/properties" className="mt-4 inline-block text-cobalt underline">Back to properties</Link>
     </div>
   ),
 })
@@ -40,11 +40,11 @@ function PropertyDetail() {
       </Button>
       <div className="grid gap-8 md:grid-cols-2">
         <div>
-          <div className="aspect-[4/3] overflow-hidden rounded-xl bg-emerald-100">
+          <div className="aspect-[4/3] overflow-hidden rounded-xl bg-cobalt-soft">
             {property.coverImageUrl ? (
               <img src={property.coverImageUrl} alt={property.title} className="h-full w-full object-cover" />
             ) : (
-              <div className="grid h-full place-items-center text-emerald-900/50">No image available</div>
+              <div className="grid h-full place-items-center text-ink-subtle">No image available</div>
             )}
           </div>
           {property.imageUrls.length > 1 && (
@@ -61,23 +61,23 @@ function PropertyDetail() {
             <Badge variant="outline">{property.status}</Badge>
             {property.featured && <Badge variant="secondary">Featured</Badge>}
           </div>
-          <h1 className="text-3xl font-bold text-emerald-950">{property.title}</h1>
+          <h1 className="text-3xl font-bold text-foreground">{property.title}</h1>
           {property.city && (
-            <p className="mt-2 flex items-center gap-1 text-emerald-900/60"><MapPin className="h-4 w-4" />{property.city}</p>
+            <p className="mt-2 flex items-center gap-1 text-muted-foreground"><MapPin className="h-4 w-4" />{property.city}</p>
           )}
-          <p className="mt-6 text-3xl font-semibold text-emerald-900">
+          <p className="mt-6 text-3xl font-semibold text-foreground">
             {new Intl.NumberFormat('en-US', { style: 'currency', currency: property.currency }).format(property.priceCents / 100)}
           </p>
           <Card className="mt-6">
             <CardContent className="grid grid-cols-2 gap-4 p-6 text-sm">
-              <div><span className="text-emerald-900/60">Bedrooms</span><div className="font-medium">{property.bedrooms ?? '—'}</div></div>
-              <div><span className="text-emerald-900/60">Bathrooms</span><div className="font-medium">{property.bathrooms ?? '—'}</div></div>
-              <div><span className="text-emerald-900/60">Area</span><div className="font-medium">{property.areaSqm == null ? '—' : `${property.areaSqm} m²`}</div></div>
-              <div><span className="text-emerald-900/60">Type</span><div className="font-medium">{property.type}</div></div>
+              <div><span className="text-muted-foreground">Bedrooms</span><div className="font-medium">{property.bedrooms ?? '—'}</div></div>
+              <div><span className="text-muted-foreground">Bathrooms</span><div className="font-medium">{property.bathrooms ?? '—'}</div></div>
+              <div><span className="text-muted-foreground">Area</span><div className="font-medium">{property.areaSqm == null ? '—' : `${property.areaSqm} m²`}</div></div>
+              <div><span className="text-muted-foreground">Type</span><div className="font-medium">{property.type}</div></div>
             </CardContent>
           </Card>
-          {property.description && <p className="mt-6 leading-relaxed text-emerald-900/70">{property.description}</p>}
-          {property.address && <p className="mt-3 text-sm text-emerald-900/60">{property.address}</p>}
+          {property.description && <p className="mt-6 leading-relaxed text-muted-foreground">{property.description}</p>}
+          {property.address && <p className="mt-3 text-sm text-muted-foreground">{property.address}</p>}
           <Button className="mt-8"><Link to="/contact">Enquire about this property</Link></Button>
         </div>
       </div>

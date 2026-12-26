@@ -74,7 +74,7 @@ function RbacRolesPage() {
         }
       />
 
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Role</TableHead><TableHead>Scope</TableHead><TableHead>Rank</TableHead><TableHead>Permissions</TableHead><TableHead>Assigned Users</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
@@ -82,10 +82,10 @@ function RbacRolesPage() {
               <TableRow key={r.id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                    <ShieldCheck className="h-4 w-4 text-cobalt" />
                     <div>
-                      <p className="font-medium text-emerald-950">{r.nameEn} {r.isSystemTemplate && <Badge variant="outline" className="ms-1 text-[10px]">System</Badge>}</p>
-                      <p className="font-mono text-[11px] text-emerald-900/55">{r.code}</p>
+                      <p className="font-medium text-foreground">{r.nameEn} {r.isSystemTemplate && <Badge variant="outline" className="ms-1 text-[10px]">System</Badge>}</p>
+                      <p className="font-mono text-[11px] text-muted-foreground">{r.code}</p>
                     </div>
                   </div>
                 </TableCell>
@@ -94,7 +94,7 @@ function RbacRolesPage() {
                 <TableCell className="text-xs font-medium">{r._count.rolePermissions}</TableCell>
                 <TableCell className="text-xs">{r._count.roleAssignments}</TableCell>
                 <TableCell>
-                  <Link to="/admin/rbac/roles/$id" params={{ id: r.id }} className="text-xs font-medium text-emerald-700 hover:underline">
+                  <Link to="/admin/rbac/roles/$id" params={{ id: r.id }} className="text-xs font-medium text-cobalt hover:underline">
                     Open Matrix
                   </Link>
                 </TableCell>

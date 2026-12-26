@@ -47,7 +47,7 @@ function PropertyDetailPage() {
   const classesQ = useQuery({ queryKey: queryKeys.pmClassifications(adminUser.activeCompanyId), queryFn: () => listClassificationsFn(), enabled: hasClientPermission(adminUser, 'properties.classification.view') })
   const amenitiesQ = useQuery({ queryKey: queryKeys.pmAmenities(adminUser.activeCompanyId), queryFn: () => listAmenitiesFn(), enabled: hasClientPermission(adminUser, 'properties.amenity.view') })
 
-  if (detailQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (detailQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   const p = detailQ.data
   if (!p) return <div className="text-sm text-red-700">Property not found.</div>
 
@@ -132,30 +132,30 @@ function PropertyDetailPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">General Details</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-xs text-emerald-900/55">Management Type</span><p className="font-medium">{p.managementType}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Land Area</span><p className="font-medium">{p.landAreaSqm ? `${p.landAreaSqm} m²` : '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Built-Up Area</span><p className="font-medium">{p.builtUpAreaSqm ? `${p.builtUpAreaSqm} m²` : '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Deed #</span><p className="font-medium">{p.deedNumber ?? '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Parcel #</span><p className="font-medium">{p.parcelNumber ?? '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Year Built</span><p className="font-medium">{p.yearBuilt ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Management Type</span><p className="font-medium">{p.managementType}</p></div>
+                <div><span className="text-xs text-muted-foreground">Land Area</span><p className="font-medium">{p.landAreaSqm ? `${p.landAreaSqm} m²` : '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Built-Up Area</span><p className="font-medium">{p.builtUpAreaSqm ? `${p.builtUpAreaSqm} m²` : '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Deed #</span><p className="font-medium">{p.deedNumber ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Parcel #</span><p className="font-medium">{p.parcelNumber ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Year Built</span><p className="font-medium">{p.yearBuilt ?? '—'}</p></div>
               </CardContent>
             </Card>
             <Card>
               <CardHeader><CardTitle className="text-base">Location & Listing</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-xs text-emerald-900/55">Country</span><p className="font-medium">{p.country.nameEn}</p></div>
-                <div><span className="text-xs text-emerald-900/55">City</span><p className="font-medium">{p.city?.nameEn ?? '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">District</span><p className="font-medium">{p.district ?? '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Published</span><p className="font-medium">{p.isPublished ? 'Yes' : 'No'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Listing Type</span><p className="font-medium">{p.listingType ?? '—'}</p></div>
-                <div><span className="text-xs text-emerald-900/55">Asking Price</span><p className="font-medium">{p.askingPrice ? `${p.askingPrice} ${p.currency?.code ?? ''}` : '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Country</span><p className="font-medium">{p.country.nameEn}</p></div>
+                <div><span className="text-xs text-muted-foreground">City</span><p className="font-medium">{p.city?.nameEn ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">District</span><p className="font-medium">{p.district ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Published</span><p className="font-medium">{p.isPublished ? 'Yes' : 'No'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Listing Type</span><p className="font-medium">{p.listingType ?? '—'}</p></div>
+                <div><span className="text-xs text-muted-foreground">Asking Price</span><p className="font-medium">{p.askingPrice ? `${p.askingPrice} ${p.currency?.code ?? ''}` : '—'}</p></div>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
         <TabsContent value="buildings" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Name</TableHead><TableHead>Floors</TableHead><TableHead>Units</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -167,7 +167,7 @@ function PropertyDetailPage() {
                     <TableCell>{b._count.units}</TableCell>
                     <TableCell><Badge variant="outline">{b.status}</Badge></TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-emerald-900/55">No buildings yet.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-muted-foreground">No buildings yet.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -175,7 +175,7 @@ function PropertyDetailPage() {
         </TabsContent>
 
         <TabsContent value="units" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Unit #</TableHead><TableHead>Type</TableHead><TableHead>Area</TableHead><TableHead>Availability</TableHead><TableHead>Operational</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -188,7 +188,7 @@ function PropertyDetailPage() {
                     <TableCell><Badge variant="outline">{u.availabilityStatus}</Badge></TableCell>
                     <TableCell><Badge>{u.operationalStatus}</Badge></TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={6} className="h-20 text-center text-sm text-emerald-900/55">No units yet.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={6} className="h-20 text-center text-sm text-muted-foreground">No units yet.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -228,7 +228,7 @@ function PropertyDetailPage() {
               </CardContent>
             </Card>
           )}
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Owner</TableHead><TableHead>Share %</TableHead><TableHead>Effective From</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
@@ -243,14 +243,14 @@ function PropertyDetailPage() {
                       )}
                     </TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-emerald-900/55">No owners assigned yet.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-muted-foreground">No owners assigned yet.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
         </TabsContent>
 
         <TabsContent value="agreements" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Agreement #</TableHead><TableHead>Title</TableHead><TableHead>Status</TableHead><TableHead>Exclusive</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -261,7 +261,7 @@ function PropertyDetailPage() {
                     <TableCell><Badge variant="outline">{s.agreement.status}</Badge></TableCell>
                     <TableCell>{s.agreement.isExclusive ? 'Yes' : 'No'}</TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-emerald-900/55">No management agreements.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={4} className="h-20 text-center text-sm text-muted-foreground">No management agreements.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -290,7 +290,7 @@ function PropertyDetailPage() {
         </TabsContent>
 
         <TabsContent value="features" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Feature</TableHead><TableHead>Type</TableHead><TableHead>Value</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -302,7 +302,7 @@ function PropertyDetailPage() {
                       {fv.valueText ?? (fv.valueNumber !== null ? String(fv.valueNumber) : null) ?? (fv.valueBoolean !== null ? String(fv.valueBoolean) : null) ?? (fv.valueDate ?? '—')}
                     </TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={3} className="h-20 text-center text-sm text-emerald-900/55">No features assigned.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={3} className="h-20 text-center text-sm text-muted-foreground">No features assigned.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -331,7 +331,7 @@ function PropertyDetailPage() {
         </TabsContent>
 
         <TabsContent value="documents" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Type</TableHead><TableHead>Expiry</TableHead><TableHead>Verification</TableHead><TableHead>Approval</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -343,7 +343,7 @@ function PropertyDetailPage() {
                     <TableCell><Badge variant="outline">{doc.verificationStatus}</Badge></TableCell>
                     <TableCell><Badge variant="outline">{doc.approvalStatus}</Badge></TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-emerald-900/55">No documents uploaded.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-muted-foreground">No documents uploaded.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
@@ -357,15 +357,15 @@ function PropertyDetailPage() {
                 <CardContent className="space-y-2 pt-4 text-xs">
                   <div className="flex justify-between"><Badge variant="outline">{m.mediaType}</Badge>{m.isPrimary && <Badge>Primary</Badge>}</div>
                   <p className="font-medium">{m.titleEn ?? m.id}</p>
-                  <p className="text-emerald-900/55">{m.visibility} · {m.approvalStatus} · {m.isPublished ? 'Published' : 'Draft'}</p>
+                  <p className="text-muted-foreground">{m.visibility} · {m.approvalStatus} · {m.isPublished ? 'Published' : 'Draft'}</p>
                 </CardContent>
               </Card>
-            )) : <p className="text-sm text-emerald-900/55">No media uploaded.</p>}
+            )) : <p className="text-sm text-muted-foreground">No media uploaded.</p>}
           </div>
         </TabsContent>
 
         <TabsContent value="valuations" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Amount</TableHead><TableHead>Method</TableHead><TableHead>Purpose</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -377,14 +377,14 @@ function PropertyDetailPage() {
                     <TableCell className="text-xs">{v.purpose}</TableCell>
                     <TableCell><Badge variant="outline">{v.approvalStatus}</Badge></TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-emerald-900/55">No valuations recorded.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={5} className="h-20 text-center text-sm text-muted-foreground">No valuations recorded.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>
         </TabsContent>
 
         <TabsContent value="history" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>When</TableHead><TableHead>Lifecycle</TableHead><TableHead>Approval</TableHead><TableHead>By</TableHead><TableHead>Reason</TableHead></TableRow></TableHeader>
               <TableBody>

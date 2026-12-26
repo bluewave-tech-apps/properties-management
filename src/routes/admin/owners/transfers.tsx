@@ -182,7 +182,7 @@ function OwnershipTransfersPage() {
 
       <div className="space-y-4">
         {(trfQ.data ?? []).length === 0 ? (
-          <div className="rounded-xl border border-emerald-900/10 bg-white p-10 text-center text-sm text-emerald-900/55">
+          <div className="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">
             No ownership transfer requests yet.
           </div>
         ) : (
@@ -198,7 +198,7 @@ function OwnershipTransfersPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
-                <div className="flex flex-wrap gap-4 text-emerald-900/75">
+                <div className="flex flex-wrap gap-4 text-foreground/80">
                   <span>Effective: <strong className="font-mono">{t.effectiveDate}</strong></span>
                   {t.transferPrice != null && <span>Price: <strong className="font-mono">{t.transferPrice} {t.currency?.code ?? ''}</strong></span>}
                   <Badge variant="outline">{t.preserveActiveLeases ? 'Active Leases Preserved' : 'Lease Review'}</Badge>
@@ -207,16 +207,16 @@ function OwnershipTransfersPage() {
 
                 <div className="grid gap-2 md:grid-cols-2">
                   {t.details.map((d) => (
-                    <div key={d.id} className="flex items-center justify-between rounded-lg border border-emerald-900/10 bg-emerald-50/40 p-3">
+                    <div key={d.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-subtle/40 p-3">
                       <div>
-                        <p className="text-[11px] text-emerald-900/55">Before</p>
+                        <p className="text-[11px] text-muted-foreground">Before</p>
                         <p className="font-semibold">{d.fromOwner?.nameEn ?? 'New Issue'}</p>
                         <p className="font-mono">{d.beforePercentage != null ? `${d.beforePercentage}% → ${d.afterPercentage}%` : '—'}</p>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-emerald-700" />
+                      <ArrowRight className="h-4 w-4 text-cobalt" />
                       <div className="text-end">
-                        <p className="text-[11px] text-emerald-900/55">Recipient (+{d.transferredPercentage}%)</p>
-                        <p className="font-semibold text-emerald-800">{d.toOwner.nameEn}</p>
+                        <p className="text-[11px] text-muted-foreground">Recipient (+{d.transferredPercentage}%)</p>
+                        <p className="font-semibold text-tint-teal-ink">{d.toOwner.nameEn}</p>
                         <p className="font-mono">{d.rightType}</p>
                       </div>
                     </div>

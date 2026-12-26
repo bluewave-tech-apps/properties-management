@@ -86,14 +86,14 @@ function CreateEmployeePage() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Primary Branch *</Label>
-              <select required className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.primaryBranchId} onChange={(e) => setForm({ ...form, primaryBranchId: e.target.value })}>
+              <select required className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.primaryBranchId} onChange={(e) => setForm({ ...form, primaryBranchId: e.target.value })}>
                 <option value="">Select branch…</option>
                 {branches.data?.map((b) => <option key={b.id} value={b.id}>{b.nameEn} ({b.code})</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
               <Label>Primary Department *</Label>
-              <select required className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.primaryDepartmentId} onChange={(e) => setForm({ ...form, primaryDepartmentId: e.target.value })}>
+              <select required className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.primaryDepartmentId} onChange={(e) => setForm({ ...form, primaryDepartmentId: e.target.value })}>
                 <option value="">Select department…</option>
                 {depts.data?.map((d) => <option key={d.id} value={d.id}>{'— '.repeat(d.depth)}{d.nameEn}</option>)}
               </select>
@@ -102,7 +102,7 @@ function CreateEmployeePage() {
             <div className="space-y-1.5"><Label>Job Title (AR)</Label><Input dir="rtl" value={form.jobTitleAr} onChange={(e) => setForm({ ...form, jobTitleAr: e.target.value })} /></div>
             <div className="space-y-1.5">
               <Label>Employment Type</Label>
-              <select className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.employmentType} onChange={(e) => setForm({ ...form, employmentType: e.target.value as typeof form.employmentType })}>
+              <select className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.employmentType} onChange={(e) => setForm({ ...form, employmentType: e.target.value as typeof form.employmentType })}>
                 {['FULL_TIME', 'PART_TIME', 'CONTRACT', 'TEMPORARY', 'CONSULTANT', 'COMMISSION_BASED'].map((et) => (
                   <option key={et} value={et}>{et.replace('_', ' ')}</option>
                 ))}
@@ -111,7 +111,7 @@ function CreateEmployeePage() {
             <div className="space-y-1.5"><Label>Hire Date *</Label><Input type="date" required value={form.hireDate} onChange={(e) => setForm({ ...form, hireDate: e.target.value })} /></div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label>Reporting Manager</Label>
-              <select className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.reportingManagerId} onChange={(e) => setForm({ ...form, reportingManagerId: e.target.value })}>
+              <select className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.reportingManagerId} onChange={(e) => setForm({ ...form, reportingManagerId: e.target.value })}>
                 <option value="">None</option>
                 {managers.data?.items.map((m) => <option key={m.id} value={m.id}>{m.fullNameEn} — {m.jobTitleEn}</option>)}
               </select>

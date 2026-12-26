@@ -115,7 +115,7 @@ function UnitTransformationsPage() {
 
       {canCreate && (
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Shuffle className="h-4 w-4 text-emerald-700" />Guided Transformation Wizard</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Shuffle className="h-4 w-4 text-cobalt" />Guided Transformation Wizard</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-3">
@@ -155,7 +155,7 @@ function UnitTransformationsPage() {
                           key={u.id}
                           type="button"
                           onClick={() => toggleSource(u.id)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs ${active ? 'border-emerald-700 bg-emerald-700 text-white' : blocked ? 'border-red-300 bg-red-50 text-red-800' : 'border-emerald-900/15 bg-white'}`}
+                          className={`rounded-lg border px-3 py-1.5 text-xs ${active ? 'border-cobalt bg-cobalt text-white' : blocked ? 'border-red-300 bg-red-50 text-red-800' : 'border-border bg-surface'}`}
                         >
                           {u.unitNumber} ({u.totalAreaSqm} m²){blocked ? ' [Locked]' : ''}
                         </button>
@@ -175,7 +175,7 @@ function UnitTransformationsPage() {
                   )}
                 </div>
                 {results.map((r, i) => (
-                  <div key={i} className="grid gap-2 rounded-lg border border-emerald-900/10 p-3 sm:grid-cols-6">
+                  <div key={i} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-6">
                     <Input required placeholder="Unit #" value={r.unitNumber} onChange={(e) => { const next = [...results]; next[i].unitNumber = e.target.value; setResults(next) }} />
                     <Input required placeholder="Name EN" value={r.nameEn} onChange={(e) => { const next = [...results]; next[i].nameEn = e.target.value; setResults(next) }} />
                     <Input required dir="rtl" placeholder="الاسم AR" value={r.nameAr} onChange={(e) => { const next = [...results]; next[i].nameAr = e.target.value; setResults(next) }} />
@@ -194,7 +194,7 @@ function UnitTransformationsPage() {
         </Card>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Type</TableHead><TableHead>Property</TableHead><TableHead>Areas (Src → Res)</TableHead><TableHead>Diff %</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
@@ -215,7 +215,7 @@ function UnitTransformationsPage() {
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">No transformations recorded yet.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">No transformations recorded yet.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

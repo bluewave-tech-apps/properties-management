@@ -50,7 +50,7 @@ function OwnerDetailPage() {
   const [bankForm, setBankForm] = useState({ bankName: '', accountHolderName: '', iban: '', currencyId: '' })
   const [repForm, setRepForm] = useState({ fullNameEn: '', poaNumber: '', effectiveFrom: new Date().toISOString().slice(0, 10) })
 
-  if (detailQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (detailQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   if (detailQ.isError || !detailQ.data) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
@@ -90,7 +90,7 @@ function OwnerDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs text-emerald-800">
+      <div className="flex items-center gap-2 text-xs text-tint-teal-ink">
         <Link to="/admin/owners" className="inline-flex items-center gap-1 hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Owners
         </Link>
@@ -123,10 +123,10 @@ function OwnerDetailPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-4">
-        <Card><CardContent className="p-4"><p className="text-xs text-emerald-900/60">Accrued Income</p><p className="mt-1 font-mono text-lg font-bold">{o.financialSummary.accruedTotal}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs text-emerald-900/60">Collected Income</p><p className="mt-1 font-mono text-lg font-bold text-emerald-700">{o.financialSummary.collectedTotal}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs text-emerald-900/60">Total Payouts</p><p className="mt-1 font-mono text-lg font-bold">{o.financialSummary.payoutsTotal}</p></CardContent></Card>
-        <Card><CardContent className="p-4"><p className="text-xs text-emerald-900/60">Net Ledger Balance</p><p className="mt-1 font-mono text-lg font-bold text-emerald-900">{o.financialSummary.netBalance}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Accrued Income</p><p className="mt-1 font-mono text-lg font-bold">{o.financialSummary.accruedTotal}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Collected Income</p><p className="mt-1 font-mono text-lg font-bold text-cobalt">{o.financialSummary.collectedTotal}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Total Payouts</p><p className="mt-1 font-mono text-lg font-bold">{o.financialSummary.payoutsTotal}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Net Ledger Balance</p><p className="mt-1 font-mono text-lg font-bold text-foreground">{o.financialSummary.netBalance}</p></CardContent></Card>
       </div>
 
       <Tabs defaultValue="overview">
@@ -149,9 +149,9 @@ function OwnerDetailPage() {
                 { key: 'taxRegistrationNo' as const, label: 'Tax Registration', masked: o.taxRegistrationNoMasked, hasEnc: Boolean(o.taxRegistrationNoMasked) },
                 { key: 'commercialRegistrationNo' as const, label: 'Commercial Reg', masked: o.commercialRegistrationNoMasked, hasEnc: Boolean(o.commercialRegistrationNoMasked) },
               ].map((f) => (
-                <div key={f.key} className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-2.5">
+                <div key={f.key} className="flex items-center justify-between rounded-lg border border-border p-2.5">
                   <div>
-                    <p className="text-xs text-emerald-900/60">{f.label}</p>
+                    <p className="text-xs text-muted-foreground">{f.label}</p>
                     <p className="font-mono text-sm">{revealed[f.key] ?? f.masked ?? '—'}</p>
                   </div>
                   {f.hasEnc && hasClientPermission(adminUser, 'owners.owner.pii_view') && !revealed[f.key] && (
@@ -168,7 +168,7 @@ function OwnerDetailPage() {
             <CardHeader><CardTitle className="text-base">Contacts & Quick Add</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               {o.contacts.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-lg border border-emerald-900/10 px-3 py-2 text-xs">
+                <div key={c.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs">
                   <span><Badge variant="outline" className="me-2">{c.contactType}</Badge>{c.value}</span>
                   {c.isPrimary && <Badge>Primary</Badge>}
                 </div>
@@ -193,12 +193,12 @@ function OwnerDetailPage() {
         </TabsContent>
 
         <TabsContent value="properties">
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Scope</TableHead><TableHead>Target</TableHead><TableHead>Right Type</TableHead><TableHead>Share %</TableHead><TableHead>Status</TableHead><TableHead>Effective</TableHead></TableRow></TableHeader>
               <TableBody>
                 {o.ownerships.length === 0 ? (
-                  <TableRow><TableCell colSpan={6} className="h-20 text-center text-sm text-emerald-900/55">No properties assigned yet.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="h-20 text-center text-sm text-muted-foreground">No properties assigned yet.</TableCell></TableRow>
                 ) : o.ownerships.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell><Badge variant="outline">{s.scopeLevel}</Badge></TableCell>
@@ -215,7 +215,7 @@ function OwnerDetailPage() {
         </TabsContent>
 
         <TabsContent value="banks" className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Bank</TableHead><TableHead>Account Holder</TableHead><TableHead>IBAN (Masked)</TableHead><TableHead>Currency</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -277,7 +277,7 @@ function OwnerDetailPage() {
         </TabsContent>
 
         <TabsContent value="reps" className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>POA #</TableHead><TableHead>Authority</TableHead><TableHead>Period</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -321,7 +321,7 @@ function OwnerDetailPage() {
         </TabsContent>
 
         <TabsContent value="agreements">
-          <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Number</TableHead><TableHead>Title</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Period</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -344,9 +344,9 @@ function OwnerDetailPage() {
             <CardHeader><CardTitle className="text-base">Communication History</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               {o.communications.map((c) => (
-                <div key={c.id} className="rounded-lg border border-emerald-900/10 p-3 text-xs">
+                <div key={c.id} className="rounded-lg border border-border p-3 text-xs">
                   <div className="flex justify-between"><strong>{c.subject}</strong><Badge variant="outline">{c.channel}</Badge></div>
-                  <p className="mt-1 text-emerald-900/75">{c.body}</p>
+                  <p className="mt-1 text-foreground/80">{c.body}</p>
                 </div>
               ))}
               {hasClientPermission(adminUser, 'owners.owner.update') && (
@@ -372,9 +372,9 @@ function OwnerDetailPage() {
             <CardHeader><CardTitle className="text-base">Audit Activity</CardTitle></CardHeader>
             <CardContent className="space-y-2">
               {o.recentAudit.map((a) => (
-                <div key={a.id} className="flex items-center justify-between rounded-lg border border-emerald-900/10 px-3 py-2 text-xs">
+                <div key={a.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-xs">
                   <span className="font-mono font-semibold">{a.action}</span>
-                  <span className="text-emerald-900/60">{new Date(a.createdAt).toLocaleString()}</span>
+                  <span className="text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</span>
                 </div>
               ))}
             </CardContent>

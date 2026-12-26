@@ -21,8 +21,8 @@ function AdminCustomersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-emerald-950">Customers</h1>
-        <p className="mt-1 text-sm text-emerald-900/60">{result.data?.total ?? 0} customers</p>
+        <h1 className="text-3xl font-bold text-foreground">Customers</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{result.data?.total ?? 0} customers</p>
       </div>
       <Input
         placeholder="Search customers…"
@@ -31,7 +31,7 @@ function AdminCustomersPage() {
         className="max-w-sm"
         aria-label="Search customers"
       />
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader>
             <TableRow>
@@ -56,14 +56,14 @@ function AdminCustomersPage() {
                 </TableRow>
               ))
             ) : (
-              <TableRow><TableCell colSpan={6} className="h-32 text-center text-emerald-900/60">No customers found.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="h-32 text-center text-muted-foreground">No customers found.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
       </div>
       <div className="flex items-center justify-center gap-3">
         <Button variant="outline" disabled={customerPage <= 1} onClick={() => setCustomerPage(customerPage - 1)}>Previous</Button>
-        <span className="text-sm text-emerald-900/60">Page {customerPage} of {result.data?.totalPages ?? 1}</span>
+        <span className="text-sm text-muted-foreground">Page {customerPage} of {result.data?.totalPages ?? 1}</span>
         <Button variant="outline" disabled={customerPage >= (result.data?.totalPages ?? 1)} onClick={() => setCustomerPage(customerPage + 1)}>Next</Button>
       </div>
     </div>

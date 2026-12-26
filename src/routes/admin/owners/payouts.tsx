@@ -130,12 +130,12 @@ function OwnerPayoutsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Payout #</TableHead><TableHead>Owner</TableHead><TableHead>Method / Bank</TableHead><TableHead>Net Payable</TableHead><TableHead>Paid</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
           <TableBody>
             {(payoutsQ.data ?? []).length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">No payout requests yet.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">No payout requests yet.</TableCell></TableRow>
             ) : payoutsQ.data?.map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="font-mono text-xs">{p.payoutNumber}</TableCell>

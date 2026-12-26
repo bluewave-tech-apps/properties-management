@@ -26,19 +26,19 @@ function AuditLogsPage() {
     <div className="space-y-6">
       <PageHeader title="Audit Logs" subtitle="Immutable append-only security and business event ledger protected by PostgreSQL trigger." />
       <Input placeholder="Search action, actor email, entity, or reason…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} className="max-w-md" />
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Timestamp</TableHead><TableHead>Action</TableHead><TableHead>Actor</TableHead><TableHead>Entity</TableHead><TableHead>Reason</TableHead></TableRow></TableHeader>
           <TableBody>
             {query.data?.items.length ? query.data.items.map((a) => (
               <TableRow key={a.id}>
                 <TableCell className="whitespace-nowrap text-xs">{new Date(a.createdAt).toLocaleString()}</TableCell>
-                <TableCell className="font-mono text-xs font-semibold text-emerald-900">{a.action}</TableCell>
+                <TableCell className="font-mono text-xs font-semibold text-foreground">{a.action}</TableCell>
                 <TableCell className="text-xs">{a.actorEmail ?? 'system'}</TableCell>
                 <TableCell className="text-xs">{a.entityType}{a.entityId ? ` · ${a.entityId.slice(0, 8)}` : ''}</TableCell>
                 <TableCell className="text-xs">{a.reason ?? '—'}</TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={5} className="py-8 text-center text-xs text-emerald-900/60">No audit entries found.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={5} className="py-8 text-center text-xs text-muted-foreground">No audit entries found.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

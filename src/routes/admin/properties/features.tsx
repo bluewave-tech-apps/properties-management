@@ -83,13 +83,13 @@ function FeaturesPage() {
         }
       />
 
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Feature</TableHead><TableHead>Category</TableHead><TableHead>Type</TableHead><TableHead>Unit</TableHead><TableHead>Targets</TableHead><TableHead>Scope</TableHead></TableRow></TableHeader>
           <TableBody>
             {listQ.data?.map((f) => (
               <TableRow key={f.id}>
-                <TableCell><p className="font-medium">{f.nameEn}</p><p className="font-mono text-[11px] text-emerald-700">{f.code}</p></TableCell>
+                <TableCell><p className="font-medium">{f.nameEn}</p><p className="font-mono text-[11px] text-cobalt">{f.code}</p></TableCell>
                 <TableCell className="text-xs">{f.categoryEn}</TableCell>
                 <TableCell><Badge variant="outline">{f.dataType}</Badge></TableCell>
                 <TableCell className="text-xs">{f.unitLabel ?? '—'}</TableCell>

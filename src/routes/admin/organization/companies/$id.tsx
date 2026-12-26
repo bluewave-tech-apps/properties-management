@@ -35,7 +35,7 @@ function CompanyDetailsPage() {
   })
 
   const company = query.data
-  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   if (!company) return <div className="text-sm text-red-700">Company not found.</div>
 
   const s = company.settings
@@ -109,19 +109,19 @@ function CompanyDetailsPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">Legal & Registration</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-emerald-900/60">Code (Immutable)</span><span className="font-mono font-semibold">{company.code}</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Tax Reg. No</span><span>{company.taxRegistrationNo ?? '—'}</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Commercial Reg.</span><span>{company.commercialRegistrationNo ?? '—'}</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Subscription Ref</span><span>{company.subscriptionRef ?? '—'}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Code (Immutable)</span><span className="font-mono font-semibold">{company.code}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Tax Reg. No</span><span>{company.taxRegistrationNo ?? '—'}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Commercial Reg.</span><span>{company.commercialRegistrationNo ?? '—'}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Subscription Ref</span><span>{company.subscriptionRef ?? '—'}</span></div>
               </CardContent>
             </Card>
             <Card>
               <CardHeader><CardTitle className="text-base">Localization & Contact</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-emerald-900/60">Country / City</span><span>{company.country.nameEn} {company.city ? `/ ${company.city.nameEn}` : ''}</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Currency</span><span className="font-medium">{company.currency.code} ({company.currency.symbol})</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Timezone</span><span>{company.timezone.ianaName}</span></div>
-                <div className="flex justify-between"><span className="text-emerald-900/60">Email / Phone</span><span>{company.email ?? '—'} / {company.phone ?? '—'}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Country / City</span><span>{company.country.nameEn} {company.city ? `/ ${company.city.nameEn}` : ''}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Currency</span><span className="font-medium">{company.currency.code} ({company.currency.symbol})</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Timezone</span><span>{company.timezone.ianaName}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Email / Phone</span><span>{company.email ?? '—'} / {company.phone ?? '—'}</span></div>
               </CardContent>
             </Card>
           </div>
@@ -144,11 +144,11 @@ function CompanyDetailsPage() {
                   {company.branches.map((b) => (
                     <TableRow key={b.id}>
                       <TableCell className="font-mono text-xs">{b.code}</TableCell>
-                      <TableCell className="font-medium">{b.nameEn} {b.isHeadOffice && <span className="ms-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">HQ</span>}</TableCell>
+                      <TableCell className="font-medium">{b.nameEn} {b.isHeadOffice && <span className="ms-2 rounded bg-cobalt-soft px-1.5 py-0.5 text-[10px] font-bold text-tint-teal-ink">HQ</span>}</TableCell>
                       <TableCell className="text-xs">{b.branchType}</TableCell>
                       <TableCell><StatusBadge status={b.status} /></TableCell>
                       <TableCell>
-                        <Link to="/admin/organization/branches/$id" params={{ id: b.id }} className="text-xs text-emerald-700 hover:underline">
+                        <Link to="/admin/organization/branches/$id" params={{ id: b.id }} className="text-xs text-cobalt hover:underline">
                           View
                         </Link>
                       </TableCell>
@@ -171,10 +171,10 @@ function CompanyDetailsPage() {
                   { key: 'requireTransferApproval', title: 'Require Approval on Employee Transfers', desc: 'Transfers route through the Approvals queue.' },
                   { key: 'autoRevokeAccessOnTermination', title: 'Auto-Revoke Access on Termination', desc: 'Immediately deny permissions for terminated/suspended employees.' },
                 ].map((item) => (
-                  <div key={item.key} className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-3">
+                  <div key={item.key} className="flex items-center justify-between rounded-lg border border-border p-3">
                     <div>
-                      <p className="text-sm font-medium text-emerald-950">{item.title}</p>
-                      <p className="text-xs text-emerald-900/60">{item.desc}</p>
+                      <p className="text-sm font-medium text-foreground">{item.title}</p>
+                      <p className="text-xs text-muted-foreground">{item.desc}</p>
                     </div>
                     <Switch
                       checked={Boolean((s as unknown as Record<string, unknown>)[item.key])}

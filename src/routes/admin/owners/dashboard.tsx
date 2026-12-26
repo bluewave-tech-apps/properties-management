@@ -55,18 +55,18 @@ function OwnersDashboardPage() {
 
   const d = q.data
   const kpis = [
-    { label: 'Total Owners', value: d.totalOwners, icon: Users, tone: 'text-emerald-700' },
-    { label: 'Active Owners', value: d.activeOwners, icon: UserCheck, tone: 'text-emerald-700' },
+    { label: 'Total Owners', value: d.totalOwners, icon: Users, tone: 'text-cobalt' },
+    { label: 'Active Owners', value: d.activeOwners, icon: UserCheck, tone: 'text-cobalt' },
     { label: 'Pending Verification', value: d.pendingVerification, icon: AlertTriangle, tone: 'text-amber-700' },
     { label: 'Managed Properties', value: d.managedProperties, icon: Landmark, tone: 'text-sky-700' },
-    { label: 'Verified Ownerships', value: d.verifiedOwnershipTargets, icon: CheckCircle2, tone: 'text-emerald-700' },
+    { label: 'Verified Ownerships', value: d.verifiedOwnershipTargets, icon: CheckCircle2, tone: 'text-cobalt' },
     { label: 'Incomplete Ownerships', value: d.incompleteOwnershipTargets, icon: PieChart, tone: 'text-amber-700' },
     { label: 'Pending Transfers', value: d.pendingTransfers, icon: Shuffle, tone: 'text-indigo-700' },
     { label: 'Active Agreements', value: `${d.activeAgreements} (${d.expiringAgreements} expiring)`, icon: FileSignature, tone: 'text-teal-700' },
-    { label: 'Outstanding Entitlements', value: d.outstandingEntitlements, icon: Landmark, tone: 'text-emerald-800' },
-    { label: 'Pending / Failed Payouts', value: `${d.pendingPayouts} / ${d.failedPayouts}`, icon: Wallet, tone: d.failedPayouts > 0 ? 'text-red-700' : 'text-emerald-700' },
-    { label: 'Expiring Documents', value: d.expiringDocuments, icon: FileWarning, tone: d.expiringDocuments > 0 ? 'text-amber-700' : 'text-emerald-700' },
-    { label: 'Open Disputes', value: d.openDisputes, icon: AlertTriangle, tone: d.openDisputes > 0 ? 'text-red-700' : 'text-emerald-700' },
+    { label: 'Outstanding Entitlements', value: d.outstandingEntitlements, icon: Landmark, tone: 'text-tint-teal-ink' },
+    { label: 'Pending / Failed Payouts', value: `${d.pendingPayouts} / ${d.failedPayouts}`, icon: Wallet, tone: d.failedPayouts > 0 ? 'text-red-700' : 'text-cobalt' },
+    { label: 'Expiring Documents', value: d.expiringDocuments, icon: FileWarning, tone: d.expiringDocuments > 0 ? 'text-amber-700' : 'text-cobalt' },
+    { label: 'Open Disputes', value: d.openDisputes, icon: AlertTriangle, tone: d.openDisputes > 0 ? 'text-red-700' : 'text-cobalt' },
   ]
 
   return (
@@ -95,8 +95,8 @@ function OwnersDashboardPage() {
             <Card key={k.label}>
               <CardContent className="flex items-start justify-between p-5">
                 <div>
-                  <p className="text-xs font-medium text-emerald-900/60">{k.label}</p>
-                  <p className="mt-1.5 text-2xl font-bold tracking-tight text-emerald-950">{k.value}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{k.label}</p>
+                  <p className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">{k.value}</p>
                 </div>
                 <Icon className={`h-5 w-5 ${k.tone}`} />
               </CardContent>
@@ -112,20 +112,20 @@ function OwnersDashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {d.distributionByType.length === 0 ? (
-              <p className="text-sm text-emerald-900/55">No active owners registered yet.</p>
+              <p className="text-sm text-muted-foreground">No active owners registered yet.</p>
             ) : (
               d.distributionByType.map((row) => {
                 const pct = d.totalOwners > 0 ? Math.round((row.count / d.totalOwners) * 100) : 0
                 return (
                   <div key={row.type} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-medium text-emerald-950">{row.type}</span>
-                      <span className="font-mono text-emerald-900/70">
+                      <span className="font-medium text-foreground">{row.type}</span>
+                      <span className="font-mono text-muted-foreground">
                         {row.count} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-emerald-950/10">
-                      <div style={{ width: `${pct}%` }} className="h-full rounded-full bg-emerald-600" />
+                    <div className="h-2.5 overflow-hidden rounded-full bg-ink-deep/10">
+                      <div style={{ width: `${pct}%` }} className="h-full rounded-full bg-cobalt" />
                     </div>
                   </div>
                 )
@@ -140,13 +140,13 @@ function OwnersDashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2.5">
             {d.recentAudit.length === 0 ? (
-              <p className="text-sm text-emerald-900/55">No recent audit events recorded.</p>
+              <p className="text-sm text-muted-foreground">No recent audit events recorded.</p>
             ) : (
               d.recentAudit.map((a) => (
-                <div key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-emerald-900/10 px-3 py-2 text-xs">
+                <div key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-mono font-semibold text-emerald-950">{a.action}</p>
-                    <p className="truncate text-emerald-900/60">
+                    <p className="truncate font-mono font-semibold text-foreground">{a.action}</p>
+                    <p className="truncate text-muted-foreground">
                       {a.actorEmail ?? 'System'} · {a.reason ?? a.entityType}
                     </p>
                   </div>

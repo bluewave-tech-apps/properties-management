@@ -94,9 +94,9 @@ export function PermissionsMatrix({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-900/10 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-emerald-900/45" />
+          <Search className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-ink-subtle" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -155,8 +155,8 @@ export function PermissionsMatrix({
           }
 
           return (
-            <div key={mod.id} className="overflow-hidden rounded-xl border border-emerald-900/10 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-900/10 bg-emerald-50/70 px-4 py-3">
+            <div key={mod.id} className="overflow-hidden rounded-xl border border-border bg-surface">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
                   <Checkbox
                     checked={allChecked}
@@ -165,19 +165,19 @@ export function PermissionsMatrix({
                     aria-label={`${t('rbac.selectAllModule')} ${mod.nameEn}`}
                   />
                   <div>
-                    <h3 className="text-sm font-semibold text-emerald-950">{isAr ? mod.nameAr : mod.nameEn}</h3>
-                    <p className="font-mono text-[11px] text-emerald-900/55">{mod.code}</p>
+                    <h3 className="text-sm font-semibold text-foreground">{isAr ? mod.nameAr : mod.nameEn}</h3>
+                    <p className="font-mono text-[11px] text-muted-foreground">{mod.code}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className="bg-white text-[11px]">
+                <Badge variant="outline" className="bg-surface text-[11px]">
                   {checkedCount} / {modIds.length}
                 </Badge>
               </div>
 
-              <div className="divide-y divide-emerald-900/10">
+              <div className="divide-y divide-border">
                 {[...byResource.entries()].map(([resource, perms]) => (
                   <div key={resource} className="grid gap-3 px-4 py-3 md:grid-cols-[160px_1fr]">
-                    <div className="font-mono text-xs font-semibold uppercase tracking-wide text-emerald-900/70">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       {resource}
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,8 +186,8 @@ export function PermissionsMatrix({
                           key={p.id}
                           className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs transition ${
                             selected.has(p.id)
-                              ? 'border-emerald-500/40 bg-emerald-50/50'
-                              : 'border-emerald-900/10 hover:bg-emerald-50/20'
+                              ? 'border-cobalt/45 bg-surface-subtle/50'
+                              : 'border-border hover:bg-surface-hover/50'
                           } ${canEdit ? 'cursor-pointer' : 'cursor-default opacity-80'}`}
                         >
                           <Checkbox
@@ -197,8 +197,8 @@ export function PermissionsMatrix({
                             className="mt-0.5"
                           />
                           <div className="min-w-0">
-                            <p className="font-medium text-emerald-950">{isAr ? p.nameAr : p.nameEn}</p>
-                            <p className="truncate font-mono text-[10px] text-emerald-900/55">{p.code}</p>
+                            <p className="font-medium text-foreground">{isAr ? p.nameAr : p.nameEn}</p>
+                            <p className="truncate font-mono text-[10px] text-muted-foreground">{p.code}</p>
                           </div>
                         </label>
                       ))}

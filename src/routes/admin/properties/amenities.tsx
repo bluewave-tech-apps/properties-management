@@ -70,13 +70,13 @@ function AmenitiesPage() {
           )
         }
       />
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Amenity</TableHead><TableHead>Category</TableHead><TableHead>Code</TableHead><TableHead>Scope</TableHead></TableRow></TableHeader>
           <TableBody>
             {listQ.data?.definitions.map((a) => (
               <TableRow key={a.id}>
-                <TableCell className="font-medium">{a.nameEn} <span className="text-xs text-emerald-900/55">({a.nameAr})</span></TableCell>
+                <TableCell className="font-medium">{a.nameEn} <span className="text-xs text-muted-foreground">({a.nameAr})</span></TableCell>
                 <TableCell className="text-xs">{a.category.nameEn}</TableCell>
                 <TableCell className="font-mono text-xs">{a.code}</TableCell>
                 <TableCell><Badge variant="outline">{a.companyId ? 'Company' : 'Global'}</Badge></TableCell>

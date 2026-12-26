@@ -152,15 +152,15 @@ function OwnerDocumentsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Document</TableHead><TableHead>Category</TableHead><TableHead>Linked Entity</TableHead><TableHead>Expiry</TableHead><TableHead>Verification</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
           <TableBody>
             {(docsQ.data ?? []).length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="h-24 text-center text-sm text-emerald-900/55">No owner documents found.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">No owner documents found.</TableCell></TableRow>
             ) : docsQ.data?.map((d) => (
               <TableRow key={d.id}>
-                <TableCell className="text-xs font-medium">{d.titleEn}<div className="font-mono text-[10px] text-emerald-900/55">{d.referenceNumber ?? `v${d.currentVersionNo}`}</div></TableCell>
+                <TableCell className="text-xs font-medium">{d.titleEn}<div className="font-mono text-[10px] text-muted-foreground">{d.referenceNumber ?? `v${d.currentVersionNo}`}</div></TableCell>
                 <TableCell><Badge variant="outline" className="text-[10px]">{d.documentType.nameEn}</Badge></TableCell>
                 <TableCell className="text-xs">{d.owner?.nameEn ?? d.ownershipTransfer?.transferNumber ?? d.ownershipGroup?.nameEn ?? '—'}</TableCell>
                 <TableCell className="font-mono text-xs">

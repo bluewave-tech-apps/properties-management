@@ -92,7 +92,7 @@ function FloorsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Property / Building</TableHead><TableHead>#</TableHead><TableHead>Code</TableHead><TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead>Units</TableHead></TableRow></TableHeader>
           <TableBody>
@@ -105,7 +105,7 @@ function FloorsPage() {
                 <TableCell><Badge variant="outline">{f.floorType}</Badge></TableCell>
                 <TableCell className="text-xs">{f._count.units}</TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={6} className="h-24 text-center text-sm text-emerald-900/55">No floors yet.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">No floors yet.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

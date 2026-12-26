@@ -22,9 +22,9 @@ function PropertyDashboardPage() {
     queryFn: () => getPmDashboardFn(),
   })
 
-  if (dashQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (dashQ.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   const d = dashQ.data
-  if (!d) return <div className="text-sm text-emerald-900/60">Select an active company to view the Property Dashboard.</div>
+  if (!d) return <div className="text-sm text-muted-foreground">Select an active company to view the Property Dashboard.</div>
 
   const kpis = [
     { label: 'Total Properties', value: d.totalProperties, icon: Home, sub: `${d.companyOwned} owned · ${d.managedOnBehalf} managed` },
@@ -56,12 +56,12 @@ function PropertyDashboardPage() {
           return (
             <Card key={k.label}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-emerald-900/70">{k.label}</CardTitle>
-                <Icon className="h-4 w-4 text-emerald-700" />
+                <CardTitle className="text-sm font-medium text-muted-foreground">{k.label}</CardTitle>
+                <Icon className="h-4 w-4 text-cobalt" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-emerald-950">{k.value}</div>
-                <p className="mt-1 text-xs text-emerald-900/55">{k.sub}</p>
+                <div className="text-3xl font-bold text-foreground">{k.value}</div>
+                <p className="mt-1 text-xs text-muted-foreground">{k.sub}</p>
               </CardContent>
             </Card>
           )
@@ -73,11 +73,11 @@ function PropertyDashboardPage() {
           <CardHeader><CardTitle className="text-base">Distribution by Property Type</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {d.distributionByType.length > 0 ? d.distributionByType.map((t) => (
-              <div key={t.propertyTypeId} className="flex items-center justify-between rounded-lg border border-emerald-900/10 px-3 py-2 text-sm">
+              <div key={t.propertyTypeId} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm">
                 <span>{locale === 'AR' ? t.nameAr : t.nameEn}</span>
                 <Badge variant="outline">{t.count}</Badge>
               </div>
-            )) : <p className="text-sm text-emerald-900/55">No properties registered yet.</p>}
+            )) : <p className="text-sm text-muted-foreground">No properties registered yet.</p>}
           </CardContent>
         </Card>
 
@@ -85,11 +85,11 @@ function PropertyDashboardPage() {
           <CardHeader><CardTitle className="text-base">Distribution by Lifecycle Status</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {d.distributionByStatus.length > 0 ? d.distributionByStatus.map((s) => (
-              <div key={s.status} className="flex items-center justify-between rounded-lg border border-emerald-900/10 px-3 py-2 text-sm">
+              <div key={s.status} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm">
                 <span>{s.status}</span>
                 <Badge>{s.count}</Badge>
               </div>
-            )) : <p className="text-sm text-emerald-900/55">No properties registered yet.</p>}
+            )) : <p className="text-sm text-muted-foreground">No properties registered yet.</p>}
           </CardContent>
         </Card>
       </div>
@@ -98,18 +98,18 @@ function PropertyDashboardPage() {
         <CardHeader><CardTitle className="text-base">Recent Property Activity</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {d.recentActivity.length > 0 ? d.recentActivity.map((a) => (
-            <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-900/10 py-2 text-xs last:border-0">
+            <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2 text-xs last:border-0">
               <div>
-                <span className="font-mono font-semibold text-emerald-800">{a.action}</span>
-                <span className="mx-2 text-emerald-900/40">·</span>
-                <span className="text-emerald-900/70">{a.entityType}</span>
-                {a.reason && <span className="ms-2 text-emerald-900/55">({a.reason})</span>}
+                <span className="font-mono font-semibold text-tint-teal-ink">{a.action}</span>
+                <span className="mx-2 text-ink-subtle">·</span>
+                <span className="text-muted-foreground">{a.entityType}</span>
+                {a.reason && <span className="ms-2 text-muted-foreground">({a.reason})</span>}
               </div>
-              <div className="text-emerald-900/55">
+              <div className="text-muted-foreground">
                 {a.actorEmail ?? 'system'} · {new Date(a.createdAt).toLocaleString()}
               </div>
             </div>
-          )) : <p className="text-sm text-emerald-900/55">No recent activity.</p>}
+          )) : <p className="text-sm text-muted-foreground">No recent activity.</p>}
         </CardContent>
       </Card>
     </div>

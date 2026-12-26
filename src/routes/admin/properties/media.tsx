@@ -127,7 +127,7 @@ function MediaLibraryPage() {
         {(mediaQ.data ?? []).length > 0 ? mediaQ.data?.map((m) => (
           <Card key={m.id} className="overflow-hidden">
             {m.mediaType === 'IMAGE' && m.externalUrl && (
-              <div className="aspect-[16/9] bg-emerald-50"><img src={m.externalUrl} alt={m.altText ?? m.titleEn ?? ''} className="h-full w-full object-cover" /></div>
+              <div className="aspect-[16/9] bg-surface-subtle"><img src={m.externalUrl} alt={m.altText ?? m.titleEn ?? ''} className="h-full w-full object-cover" /></div>
             )}
             <CardContent className="space-y-2 pt-4 text-xs">
               <div className="flex flex-wrap gap-1.5">
@@ -136,8 +136,8 @@ function MediaLibraryPage() {
                 <Badge variant="outline">{m.visibility}</Badge>
                 <Badge variant={m.approvalStatus === 'APPROVED' ? 'default' : 'outline'}>{m.approvalStatus}</Badge>
               </div>
-              <p className="font-medium text-emerald-950">{m.titleEn ?? 'Untitled media'}</p>
-              <p className="text-emerald-900/55">{m.property?.code ?? m.building?.code ?? m.unit?.code}</p>
+              <p className="font-medium text-foreground">{m.titleEn ?? 'Untitled media'}</p>
+              <p className="text-muted-foreground">{m.property?.code ?? m.building?.code ?? m.unit?.code}</p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {m.approvalStatus === 'PENDING_APPROVAL' && hasClientPermission(adminUser, 'properties.media.approve') && (
                   <Button size="sm" onClick={async () => { await reviewPropertyMediaFn({ data: { id: m.id, decision: 'APPROVE' } }); await refresh() }}>Approve</Button>
@@ -150,7 +150,7 @@ function MediaLibraryPage() {
               </div>
             </CardContent>
           </Card>
-        )) : <p className="text-sm text-emerald-900/55">No media items uploaded yet.</p>}
+        )) : <p className="text-sm text-muted-foreground">No media items uploaded yet.</p>}
       </div>
     </div>
   )

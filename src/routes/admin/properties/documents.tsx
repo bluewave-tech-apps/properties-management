@@ -63,13 +63,13 @@ function DocumentsPage() {
         </TabsList>
 
         <TabsContent value="types" className="pt-4">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Category</TableHead><TableHead>Expiry Req</TableHead><TableHead>Verify Req</TableHead><TableHead>Approval Req</TableHead><TableHead>Mandatory</TableHead></TableRow></TableHeader>
               <TableBody>
                 {typesQ.data?.map((dt) => (
                   <TableRow key={dt.id}>
-                    <TableCell><p className="font-medium">{dt.nameEn}</p><p className="font-mono text-[11px] text-emerald-700">{dt.code}</p></TableCell>
+                    <TableCell><p className="font-medium">{dt.nameEn}</p><p className="font-mono text-[11px] text-cobalt">{dt.code}</p></TableCell>
                     <TableCell className="text-xs">{dt.categoryEn}</TableCell>
                     <TableCell className="text-xs">{dt.requiresExpiryDate ? 'Yes' : 'No'}</TableCell>
                     <TableCell className="text-xs">{dt.requiresVerification ? 'Yes' : 'No'}</TableCell>
@@ -84,13 +84,13 @@ function DocumentsPage() {
 
         {tab !== 'types' && (
           <TabsContent value={tab} className="pt-4">
-            <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-border bg-surface">
               <Table>
                 <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Target</TableHead><TableHead>Type</TableHead><TableHead>Ver</TableHead><TableHead>Expiry</TableHead><TableHead>Verify</TableHead><TableHead>Approval</TableHead><TableHead /></TableRow></TableHeader>
                 <TableBody>
                   {(docsQ.data ?? []).length > 0 ? docsQ.data?.map((d) => (
                     <TableRow key={d.id}>
-                      <TableCell><p className="font-medium">{d.titleEn}</p><p className="text-xs text-emerald-900/55">{d.referenceNumber ?? '—'}</p></TableCell>
+                      <TableCell><p className="font-medium">{d.titleEn}</p><p className="text-xs text-muted-foreground">{d.referenceNumber ?? '—'}</p></TableCell>
                       <TableCell className="text-xs">{d.targetType}: {d.property?.code ?? d.building?.code ?? d.unit?.code ?? d.agreement?.agreementNumber ?? '—'}</TableCell>
                       <TableCell className="text-xs">{d.documentType.nameEn}</TableCell>
                       <TableCell className="text-xs">v{d.currentVersionNo}</TableCell>
@@ -106,7 +106,7 @@ function DocumentsPage() {
                         )}
                       </TableCell>
                     </TableRow>
-                  )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-emerald-900/55">No documents in this view.</TableCell></TableRow>}
+                  )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">No documents in this view.</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </div>

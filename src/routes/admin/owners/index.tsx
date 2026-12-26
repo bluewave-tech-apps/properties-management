@@ -289,9 +289,9 @@ function OwnersListPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-900/10 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute start-3 top-2.5 h-4 w-4 text-emerald-900/40" />
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-ink-subtle" />
           <Input
             className="ps-9"
             placeholder="Search by code, name, email, or phone..."
@@ -335,7 +335,7 @@ function OwnersListPage() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader>
             <TableRow>
@@ -351,7 +351,7 @@ function OwnersListPage() {
           <TableBody>
             {listQ.isLoading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">
+                <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
                   Loading owners...
                 </TableCell>
               </TableRow>
@@ -360,13 +360,13 @@ function OwnersListPage() {
                 <TableRow key={o.id}>
                   <TableCell className="font-mono text-xs">{o.code}</TableCell>
                   <TableCell>
-                    <p className="font-medium text-emerald-950">{o.nameEn}</p>
-                    <p className="text-xs text-emerald-900/55">{o.nameAr}</p>
+                    <p className="font-medium text-foreground">{o.nameEn}</p>
+                    <p className="text-xs text-muted-foreground">{o.nameAr}</p>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-1">
                       <Badge variant="outline" className="w-fit text-[10px]">{o.ownerType}</Badge>
-                      <span className="text-[11px] text-emerald-900/60">{o.classification}</span>
+                      <span className="text-[11px] text-muted-foreground">{o.classification}</span>
                     </div>
                   </TableCell>
                   <TableCell><StatusBadge status={o.status} /></TableCell>
@@ -383,7 +383,7 @@ function OwnersListPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">
+                <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
                   No owners found matching the current filters.
                 </TableCell>
               </TableRow>
@@ -393,7 +393,7 @@ function OwnersListPage() {
       </div>
 
       {listQ.data && listQ.data.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-emerald-900/70">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
             Page {listQ.data.page} of {listQ.data.totalPages} ({listQ.data.total} total)
           </span>

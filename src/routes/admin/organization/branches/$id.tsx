@@ -16,7 +16,7 @@ function BranchDetailsPage() {
   const { id } = Route.useParams()
   const query = useQuery({ queryKey: queryKeys.branch(id), queryFn: () => getBranchFn({ data: { id } }) })
   const b = query.data
-  if (query.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (query.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-surface-subtle" />
   if (!b) return <div className="text-sm text-red-700">Branch not found.</div>
 
   return (
@@ -36,10 +36,10 @@ function BranchDetailsPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">Branch Information</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-emerald-900/60">Country / City</span><span>{b.country.nameEn} {b.city ? `/ ${b.city.nameEn}` : ''}</span></div>
-            <div className="flex justify-between"><span className="text-emerald-900/60">Address</span><span>{b.addressLine1 ?? '—'}</span></div>
-            <div className="flex justify-between"><span className="text-emerald-900/60">Email / Phone</span><span>{b.email ?? '—'} / {b.phone ?? '—'}</span></div>
-            <div className="flex justify-between"><span className="text-emerald-900/60">Manager</span><span>{b.manager?.fullNameEn ?? 'Unassigned'}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Country / City</span><span>{b.country.nameEn} {b.city ? `/ ${b.city.nameEn}` : ''}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Address</span><span>{b.addressLine1 ?? '—'}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Email / Phone</span><span>{b.email ?? '—'} / {b.phone ?? '—'}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Manager</span><span>{b.manager?.fullNameEn ?? 'Unassigned'}</span></div>
           </CardContent>
         </Card>
         <Card>
@@ -50,7 +50,7 @@ function BranchDetailsPage() {
                 <span>{d.nameEn}</span>
                 <StatusBadge status={d.status} />
               </div>
-            )) : <p className="text-xs text-emerald-900/60">No branch-specific departments assigned.</p>}
+            )) : <p className="text-xs text-muted-foreground">No branch-specific departments assigned.</p>}
           </CardContent>
         </Card>
       </div>
@@ -67,14 +67,14 @@ function BranchDetailsPage() {
                 <TableRow key={e.id}>
                   <TableCell className="font-mono text-xs">{e.employeeNumber}</TableCell>
                   <TableCell>
-                    <Link to="/admin/employees/$id" params={{ id: e.id }} className="font-medium text-emerald-700 hover:underline">
+                    <Link to="/admin/employees/$id" params={{ id: e.id }} className="font-medium text-cobalt hover:underline">
                       {e.fullNameEn}
                     </Link>
                   </TableCell>
                   <TableCell className="text-xs">{e.jobTitleEn}</TableCell>
                   <TableCell><StatusBadge status={e.status} /></TableCell>
                 </TableRow>
-              )) : <TableRow><TableCell colSpan={4} className="py-8 text-center text-xs text-emerald-900/60">No employees in this branch.</TableCell></TableRow>}
+              )) : <TableRow><TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">No employees in this branch.</TableCell></TableRow>}
             </TableBody>
           </Table>
         </CardContent>

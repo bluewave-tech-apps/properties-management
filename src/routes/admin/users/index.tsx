@@ -56,7 +56,7 @@ function UsersListPage() {
               <DialogHeader><DialogTitle>Invite User Account</DialogTitle></DialogHeader>
               {inviteLink ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-emerald-900">Invitation created. Share this one-time link if email delivery is offline:</p>
+                  <p className="text-sm text-foreground">Invitation created. Share this one-time link if email delivery is offline:</p>
                   <div className="flex gap-2">
                     <Input readOnly value={inviteLink} className="font-mono text-xs" />
                     <Button size="sm" variant="outline" onClick={() => { void navigator.clipboard.writeText(inviteLink); toast.success('Copied!') }}>
@@ -82,7 +82,7 @@ function UsersListPage() {
                               )
                             }
                           />
-                          <span>{r.nameEn} <span className="text-emerald-900/50">({r.scopeType})</span></span>
+                          <span>{r.nameEn} <span className="text-ink-subtle">({r.scopeType})</span></span>
                         </label>
                       ))}
                     </div>
@@ -105,18 +105,18 @@ function UsersListPage() {
         </TabsList>
 
         <TabsContent value="users">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Roles</TableHead><TableHead>Linked Employee</TableHead><TableHead>Last Login</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {usersQ.data?.map((u) => (
                   <TableRow key={u.id}>
-                    <TableCell><div className="font-medium">{u.displayName}</div><div className="text-xs text-emerald-900/60">{u.email}</div></TableCell>
+                    <TableCell><div className="font-medium">{u.displayName}</div><div className="text-xs text-muted-foreground">{u.email}</div></TableCell>
                     <TableCell className="text-xs">{u.roleAssignments.map((ra) => ra.role.nameEn).join(', ') || '—'}</TableCell>
                     <TableCell className="text-xs">{u.employeeLinks[0]?.employee.fullNameEn ?? 'Unlinked'}</TableCell>
                     <TableCell className="text-xs">{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}</TableCell>
                     <TableCell><StatusBadge status={u.accountStatus} /></TableCell>
-                    <TableCell><Link to="/admin/users/$id" params={{ id: u.id }} className="text-xs font-medium text-emerald-700 hover:underline">Manage</Link></TableCell>
+                    <TableCell><Link to="/admin/users/$id" params={{ id: u.id }} className="text-xs font-medium text-cobalt hover:underline">Manage</Link></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -125,7 +125,7 @@ function UsersListPage() {
         </TabsContent>
 
         <TabsContent value="invitations">
-          <div className="rounded-xl border border-emerald-900/10 bg-white">
+          <div className="rounded-xl border border-border bg-surface">
             <Table>
               <TableHeader><TableRow><TableHead>Email</TableHead><TableHead>Invited By</TableHead><TableHead>Expires</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
@@ -143,7 +143,7 @@ function UsersListPage() {
                       )}
                     </TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={5} className="py-8 text-center text-xs text-emerald-900/60">No invitations yet.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={5} className="py-8 text-center text-xs text-muted-foreground">No invitations yet.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </div>

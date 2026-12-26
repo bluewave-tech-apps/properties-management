@@ -92,13 +92,13 @@ function RoleAssignmentsPage() {
         </CardContent>
       </Card>
 
-      <div className="rounded-xl border border-emerald-900/10 bg-white">
+      <div className="rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Role</TableHead><TableHead>Company</TableHead><TableHead>Scopes</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
             {assignsQ.data?.map((a) => (
               <TableRow key={a.id}>
-                <TableCell><div className="font-medium text-sm">{a.userProfile.displayName}</div><div className="text-xs text-emerald-900/60">{a.userProfile.email}</div></TableCell>
+                <TableCell><div className="font-medium text-sm">{a.userProfile.displayName}</div><div className="text-xs text-muted-foreground">{a.userProfile.email}</div></TableCell>
                 <TableCell className="text-xs font-semibold">{a.role.nameEn}</TableCell>
                 <TableCell className="text-xs">{a.company?.legalNameEn ?? 'Platform'}</TableCell>
                 <TableCell className="text-xs">{a.scopes.map((s) => s.dataScope.nameEn).join(', ') || 'Default'}</TableCell>

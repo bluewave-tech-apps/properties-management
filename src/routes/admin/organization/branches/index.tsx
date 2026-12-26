@@ -72,7 +72,7 @@ function BranchesListPage() {
                 <div className="space-y-1.5"><Label>Code *</Label><Input required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} /></div>
                 <div className="space-y-1.5">
                   <Label>Type</Label>
-                  <select className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.branchType} onChange={(e) => setForm({ ...form, branchType: e.target.value as typeof form.branchType })}>
+                  <select className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.branchType} onChange={(e) => setForm({ ...form, branchType: e.target.value as typeof form.branchType })}>
                     <option value="HEAD_OFFICE">Head Office</option>
                     <option value="REGIONAL">Regional</option>
                     <option value="SALES">Sales</option>
@@ -84,7 +84,7 @@ function BranchesListPage() {
                 <div className="space-y-1.5"><Label>Name (AR) *</Label><Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} /></div>
                 <div className="space-y-1.5">
                   <Label>Country *</Label>
-                  <select required className="h-10 w-full rounded-md border border-emerald-900/20 px-3 text-sm" value={form.countryId} onChange={(e) => setForm({ ...form, countryId: e.target.value })}>
+                  <select required className="h-10 w-full rounded-md border border-hairline-strong px-3 text-sm" value={form.countryId} onChange={(e) => setForm({ ...form, countryId: e.target.value })}>
                     <option value="">Select…</option>
                     {lookups.data?.countries.map((c) => <option key={c.id} value={c.id}>{c.nameEn}</option>)}
                   </select>
@@ -107,7 +107,7 @@ function BranchesListPage() {
       <Input placeholder="Search branches…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
 
       {query.data?.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white">
+        <div className="rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow>
@@ -128,9 +128,9 @@ function BranchesListPage() {
                   <TableCell>
                     <div className="font-medium">
                       {b.nameEn}
-                      {b.isHeadOffice && <span className="ms-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">HQ</span>}
+                      {b.isHeadOffice && <span className="ms-2 rounded bg-cobalt-soft px-1.5 py-0.5 text-[10px] font-bold text-tint-teal-ink">HQ</span>}
                     </div>
-                    <div className="text-xs text-emerald-900/60">{b.nameAr}</div>
+                    <div className="text-xs text-muted-foreground">{b.nameAr}</div>
                   </TableCell>
                   <TableCell className="text-xs">{b.branchType}</TableCell>
                   <TableCell className="text-xs">{b.country.nameEn}{b.city ? `, ${b.city.nameEn}` : ''}</TableCell>
@@ -138,7 +138,7 @@ function BranchesListPage() {
                   <TableCell className="text-xs">{b._count.primaryEmployees}</TableCell>
                   <TableCell><StatusBadge status={b.status} /></TableCell>
                   <TableCell>
-                    <Link to="/admin/organization/branches/$id" params={{ id: b.id }} className="text-xs font-medium text-emerald-700 hover:underline">
+                    <Link to="/admin/organization/branches/$id" params={{ id: b.id }} className="text-xs font-medium text-cobalt hover:underline">
                       Details
                     </Link>
                   </TableCell>

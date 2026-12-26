@@ -59,8 +59,8 @@ function RoleComparePage() {
                   onClick={() => toggleRole(r.id)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? 'border-emerald-700 bg-emerald-700 text-white'
-                      : 'border-emerald-900/15 bg-white text-emerald-900 hover:bg-emerald-50'
+                      ? 'border-cobalt bg-cobalt text-white'
+                      : 'border-border bg-surface text-foreground hover:bg-surface-hover'
                   }`}
                 >
                   {r.nameEn}
@@ -68,7 +68,7 @@ function RoleComparePage() {
               )
             })}
           </div>
-          <label className="flex items-center gap-2 text-xs text-emerald-900/70">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />
             Show only differences
           </label>
@@ -76,7 +76,7 @@ function RoleComparePage() {
       </Card>
 
       {compareQ.data && (
-        <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow>
@@ -100,15 +100,15 @@ function RoleComparePage() {
                   .map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <p className="text-xs font-medium text-emerald-950">{p.nameEn}</p>
-                        <p className="font-mono text-[11px] text-emerald-700">{p.code}</p>
+                        <p className="text-xs font-medium text-foreground">{p.nameEn}</p>
+                        <p className="font-mono text-[11px] text-cobalt">{p.code}</p>
                       </TableCell>
                       {compareQ.data!.roles.map((r) => (
                         <TableCell key={r.id} className="text-center">
                           {r.permissionIds.includes(p.id) ? (
-                            <Check className="mx-auto h-4 w-4 text-emerald-700" />
+                            <Check className="mx-auto h-4 w-4 text-cobalt" />
                           ) : (
-                            <Minus className="mx-auto h-4 w-4 text-emerald-900/20" />
+                            <Minus className="mx-auto h-4 w-4 text-border" />
                           )}
                         </TableCell>
                       ))}

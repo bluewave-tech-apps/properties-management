@@ -36,7 +36,7 @@ function OwnersReportsPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader><CardTitle className="text-base">Owners Directory Report</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm text-emerald-900/75">
+          <CardContent className="space-y-3 text-sm text-foreground/80">
             <p>Exports all active owners with bilingual names, legal type, classification, verification status, contacts, and payout policy (zero raw PII/IBAN exposed).</p>
             <Button disabled={!canExport} onClick={() => run(exportOwnersExcelFn)} className="gap-2">
               <FileSpreadsheet className="h-4 w-4" /> Export Owners (.xlsx)
@@ -45,7 +45,7 @@ function OwnersReportsPage() {
         </Card>
         <Card>
           <CardHeader><CardTitle className="text-base">Ownership Registry Report</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm text-emerald-900/75">
+          <CardContent className="space-y-3 text-sm text-foreground/80">
             <p>Exports all active legal ownership and usufruct shares across Property, Building, and Unit levels with verification statuses and effective dates.</p>
             <Button disabled={!canExport} onClick={() => run(exportOwnershipReportExcelFn)} className="gap-2">
               <FileSpreadsheet className="h-4 w-4" /> Export Ownership (.xlsx)

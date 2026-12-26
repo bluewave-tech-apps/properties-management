@@ -73,22 +73,22 @@ function AdminPropertiesListPage() {
         }
       />
 
-      <div className="grid gap-3 rounded-xl border border-emerald-900/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Input placeholder="Search code, name, deed…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
-        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={branchId} onChange={(e) => { setBranchId(e.target.value); setPage(1) }}>
+        <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={branchId} onChange={(e) => { setBranchId(e.target.value); setPage(1) }}>
           <option value="">All Branches</option>
           {branchesQ.data?.map((b) => <option key={b.id} value={b.id}>{locale === 'AR' ? b.nameAr : b.nameEn}</option>)}
         </select>
-        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={propertyTypeId} onChange={(e) => { setPropertyTypeId(e.target.value); setPage(1) }}>
+        <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={propertyTypeId} onChange={(e) => { setPropertyTypeId(e.target.value); setPage(1) }}>
           <option value="">All Types</option>
           {typesQ.data?.map((t) => <option key={t.id} value={t.id}>{locale === 'AR' ? t.nameAr : t.nameEn}</option>)}
         </select>
-        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={managementType} onChange={(e) => { setManagementType(e.target.value); setPage(1) }}>
+        <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={managementType} onChange={(e) => { setManagementType(e.target.value); setPage(1) }}>
           <option value="">All Management Types</option>
           <option value="COMPANY_OWNED">Company Owned</option>
           <option value="MANAGED_ON_BEHALF">Managed on Behalf</option>
         </select>
-        <select className="h-10 rounded-md border border-emerald-900/15 bg-white px-3 text-sm" value={lifecycleStatus} onChange={(e) => { setLifecycleStatus(e.target.value); setPage(1) }}>
+        <select className="h-10 rounded-md border border-border bg-surface px-3 text-sm" value={lifecycleStatus} onChange={(e) => { setLifecycleStatus(e.target.value); setPage(1) }}>
           <option value="">Any Lifecycle Status</option>
           {['DRAFT', 'PENDING_APPROVAL', 'ACTIVE', 'INACTIVE', 'UNDER_MAINTENANCE', 'REJECTED', 'ARCHIVED'].map((s) => (
             <option key={s} value={s}>{s}</option>
@@ -96,7 +96,7 @@ function AdminPropertiesListPage() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader>
             <TableRow>
@@ -115,10 +115,10 @@ function AdminPropertiesListPage() {
             {(listQ.data?.items ?? []).length > 0 ? (
               listQ.data?.items.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="font-mono text-xs font-semibold text-emerald-800">{p.code}</TableCell>
+                  <TableCell className="font-mono text-xs font-semibold text-tint-teal-ink">{p.code}</TableCell>
                   <TableCell>
-                    <p className="font-medium text-emerald-950">{locale === 'AR' ? p.nameAr : p.nameEn}</p>
-                    <p className="text-xs text-emerald-900/55">{p.city ? (locale === 'AR' ? p.city.nameAr : p.city.nameEn) : '—'}</p>
+                    <p className="font-medium text-foreground">{locale === 'AR' ? p.nameAr : p.nameEn}</p>
+                    <p className="text-xs text-muted-foreground">{p.city ? (locale === 'AR' ? p.city.nameAr : p.city.nameEn) : '—'}</p>
                   </TableCell>
                   <TableCell className="text-xs">{locale === 'AR' ? p.branch.nameAr : p.branch.nameEn}</TableCell>
                   <TableCell className="text-xs">{locale === 'AR' ? p.propertyType.nameAr : p.propertyType.nameEn}</TableCell>
@@ -134,14 +134,14 @@ function AdminPropertiesListPage() {
                   </TableCell>
                   <TableCell className="text-xs">{p.isPublished ? 'Yes' : 'No'}</TableCell>
                   <TableCell>
-                    <Link to="/admin/properties/$id" params={{ id: p.id }} className="text-xs font-medium text-emerald-700 hover:underline">
+                    <Link to="/admin/properties/$id" params={{ id: p.id }} className="text-xs font-medium text-cobalt hover:underline">
                       Open
                     </Link>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
-              <TableRow><TableCell colSpan={9} className="h-32 text-center text-sm text-emerald-900/55">No properties found.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={9} className="h-32 text-center text-sm text-muted-foreground">No properties found.</TableCell></TableRow>
             )}
           </TableBody>
         </Table>
@@ -149,7 +149,7 @@ function AdminPropertiesListPage() {
 
       <div className="flex items-center justify-center gap-3">
         <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-        <span className="text-sm text-emerald-900/60">Page {page} of {listQ.data?.totalPages ?? 1}</span>
+        <span className="text-sm text-muted-foreground">Page {page} of {listQ.data?.totalPages ?? 1}</span>
         <Button variant="outline" disabled={page >= (listQ.data?.totalPages ?? 1)} onClick={() => setPage((p) => p + 1)}>Next</Button>
       </div>
     </div>

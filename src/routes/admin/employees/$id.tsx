@@ -41,7 +41,7 @@ function EmployeeProfilePage() {
     reason: '',
   })
 
-  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-emerald-900/10" />
+  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
   if (!query.data) return <div className="text-sm text-red-700">Employee not found.</div>
 
   const { employee: emp, auditLogs } = query.data
@@ -132,11 +132,11 @@ function EmployeeProfilePage() {
 
         <TabsContent value="personal">
           <Card><CardContent className="grid gap-3 p-6 text-sm sm:grid-cols-2">
-            <div><span className="text-emerald-900/60">English Name</span><p className="font-medium">{emp.fullNameEn}</p></div>
-            <div><span className="text-emerald-900/60">Arabic Name</span><p className="font-medium">{emp.fullNameAr ?? '—'}</p></div>
-            <div><span className="text-emerald-900/60">Work Email</span><p className="font-medium">{emp.workEmail ?? '—'}</p></div>
-            <div><span className="text-emerald-900/60">Phone / Mobile</span><p className="font-medium">{emp.phone ?? '—'} / {emp.mobile ?? '—'}</p></div>
-            <div className="sm:col-span-2"><span className="text-emerald-900/60">Address</span><p className="font-medium">{emp.addressLine ?? '—'}</p></div>
+            <div><span className="text-muted-foreground">English Name</span><p className="font-medium">{emp.fullNameEn}</p></div>
+            <div><span className="text-muted-foreground">Arabic Name</span><p className="font-medium">{emp.fullNameAr ?? '—'}</p></div>
+            <div><span className="text-muted-foreground">Work Email</span><p className="font-medium">{emp.workEmail ?? '—'}</p></div>
+            <div><span className="text-muted-foreground">Phone / Mobile</span><p className="font-medium">{emp.phone ?? '—'} / {emp.mobile ?? '—'}</p></div>
+            <div className="sm:col-span-2"><span className="text-muted-foreground">Address</span><p className="font-medium">{emp.addressLine ?? '—'}</p></div>
           </CardContent></Card>
         </TabsContent>
 
@@ -167,7 +167,7 @@ function EmployeeProfilePage() {
             <Card><CardHeader><CardTitle className="text-base">Branch Assignments</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
               {emp.branchAssignments.map((a) => (
                 <div key={a.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                  <div><p className="font-medium">{a.branch.nameEn} {a.isPrimary && <span className="text-[10px] font-bold text-emerald-700">[PRIMARY]</span>}</p><p className="text-xs text-emerald-900/60">{new Date(a.effectiveFrom).toLocaleDateString()} → {a.effectiveTo ? new Date(a.effectiveTo).toLocaleDateString() : 'Present'}</p></div>
+                  <div><p className="font-medium">{a.branch.nameEn} {a.isPrimary && <span className="text-[10px] font-bold text-cobalt">[PRIMARY]</span>}</p><p className="text-xs text-muted-foreground">{new Date(a.effectiveFrom).toLocaleDateString()} → {a.effectiveTo ? new Date(a.effectiveTo).toLocaleDateString() : 'Present'}</p></div>
                   <StatusBadge status={a.status} />
                 </div>
               ))}
@@ -175,7 +175,7 @@ function EmployeeProfilePage() {
             <Card><CardHeader><CardTitle className="text-base">Department Assignments</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
               {emp.departmentAssignments.map((a) => (
                 <div key={a.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                  <div><p className="font-medium">{a.department.nameEn} {a.isPrimary && <span className="text-[10px] font-bold text-emerald-700">[PRIMARY]</span>}</p><p className="text-xs text-emerald-900/60">{new Date(a.effectiveFrom).toLocaleDateString()} → {a.effectiveTo ? new Date(a.effectiveTo).toLocaleDateString() : 'Present'}</p></div>
+                  <div><p className="font-medium">{a.department.nameEn} {a.isPrimary && <span className="text-[10px] font-bold text-cobalt">[PRIMARY]</span>}</p><p className="text-xs text-muted-foreground">{new Date(a.effectiveFrom).toLocaleDateString()} → {a.effectiveTo ? new Date(a.effectiveTo).toLocaleDateString() : 'Present'}</p></div>
                   <StatusBadge status={a.status} />
                 </div>
               ))}
@@ -187,10 +187,10 @@ function EmployeeProfilePage() {
           <Card><CardContent className="p-4 space-y-2 text-sm">
             {emp.teamMemberships.length ? emp.teamMemberships.map((m) => (
               <div key={m.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                <div><Link to="/admin/teams/$id" params={{ id: m.team.id }} className="font-medium text-emerald-700 hover:underline">{m.team.nameEn}</Link><p className="text-xs text-emerald-900/60">{m.roleLabel ?? 'Member'}</p></div>
+                <div><Link to="/admin/teams/$id" params={{ id: m.team.id }} className="font-medium text-cobalt hover:underline">{m.team.nameEn}</Link><p className="text-xs text-muted-foreground">{m.roleLabel ?? 'Member'}</p></div>
                 <StatusBadge status={m.status} />
               </div>
-            )) : <p className="text-xs text-emerald-900/60">Not assigned to any team.</p>}
+            )) : <p className="text-xs text-muted-foreground">Not assigned to any team.</p>}
           </CardContent></Card>
         </TabsContent>
 
@@ -198,11 +198,11 @@ function EmployeeProfilePage() {
           <Card><CardContent className="p-6 text-sm space-y-2">
             {activeLink ? (
               <>
-                <p>Email: <Link to="/admin/users/$id" params={{ id: activeLink.userProfile.id }} className="font-medium text-emerald-700 hover:underline">{activeLink.userProfile.email}</Link></p>
+                <p>Email: <Link to="/admin/users/$id" params={{ id: activeLink.userProfile.id }} className="font-medium text-cobalt hover:underline">{activeLink.userProfile.email}</Link></p>
                 <p>Status: <StatusBadge status={activeLink.userProfile.accountStatus} /></p>
                 <p>Linked At: {new Date(activeLink.linkedAt).toLocaleString()}</p>
               </>
-            ) : <p className="text-emerald-900/60">No user account linked. Link or invite a user from <Link to="/admin/users" className="text-emerald-700 underline">User Accounts</Link>.</p>}
+            ) : <p className="text-muted-foreground">No user account linked. Link or invite a user from <Link to="/admin/users" className="text-cobalt underline">User Accounts</Link>.</p>}
           </CardContent></Card>
         </TabsContent>
 
@@ -210,10 +210,10 @@ function EmployeeProfilePage() {
           <Card><CardContent className="p-4 space-y-2 text-sm">
             {activeLink?.userProfile.roleAssignments.length ? activeLink.userProfile.roleAssignments.map((ra) => (
               <div key={ra.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                <div><p className="font-medium">{ra.role.nameEn}</p><p className="font-mono text-xs text-emerald-900/60">{ra.role.code}</p></div>
+                <div><p className="font-medium">{ra.role.nameEn}</p><p className="font-mono text-xs text-muted-foreground">{ra.role.code}</p></div>
                 <StatusBadge status={ra.status} />
               </div>
-            )) : <p className="text-xs text-emerald-900/60">No active company roles assigned.</p>}
+            )) : <p className="text-xs text-muted-foreground">No active company roles assigned.</p>}
           </CardContent></Card>
         </TabsContent>
 
@@ -222,10 +222,10 @@ function EmployeeProfilePage() {
             {activeLink?.userProfile.roleAssignments.flatMap((ra) => ra.scopes).length ? (
               activeLink.userProfile.roleAssignments.flatMap((ra) => ra.scopes).map((s) => (
                 <div key={s.id} className="flex items-center justify-between border-b pb-2 last:border-0">
-                  <div><p className="font-medium">{s.dataScope.nameEn}</p><p className="text-xs text-emerald-900/60">{s.dataScope.scopeType}</p></div>
+                  <div><p className="font-medium">{s.dataScope.nameEn}</p><p className="text-xs text-muted-foreground">{s.dataScope.scopeType}</p></div>
                 </div>
               ))
-            ) : <p className="text-xs text-emerald-900/60">No explicit data scopes attached.</p>}
+            ) : <p className="text-xs text-muted-foreground">No explicit data scopes attached.</p>}
           </CardContent></Card>
         </TabsContent>
 
@@ -235,18 +235,18 @@ function EmployeeProfilePage() {
               <>
                 {emp.propertyAssignments.map((p) => (
                   <div key={p.id} className="flex items-center justify-between border-b pb-2">
-                    <div><p className="font-mono text-xs font-semibold">Property: {p.propertyId} {p.unitId ? `/ Unit: ${p.unitId}` : ''}</p><p className="text-xs text-emerald-900/60">{p.responsibility}</p></div>
+                    <div><p className="font-mono text-xs font-semibold">Property: {p.propertyId} {p.unitId ? `/ Unit: ${p.unitId}` : ''}</p><p className="text-xs text-muted-foreground">{p.responsibility}</p></div>
                     <StatusBadge status={p.status} />
                   </div>
                 ))}
                 {emp.portfolioAssignments.map((pf) => (
                   <div key={pf.id} className="flex items-center justify-between border-b pb-2">
-                    <div><p className="font-medium">Portfolio: {pf.portfolio.nameEn}</p><p className="text-xs text-emerald-900/60">{pf.responsibility}</p></div>
+                    <div><p className="font-medium">Portfolio: {pf.portfolio.nameEn}</p><p className="text-xs text-muted-foreground">{pf.responsibility}</p></div>
                     <StatusBadge status={pf.status} />
                   </div>
                 ))}
               </>
-            ) : <p className="text-xs text-emerald-900/60">No property or portfolio assignments yet.</p>}
+            ) : <p className="text-xs text-muted-foreground">No property or portfolio assignments yet.</p>}
           </CardContent></Card>
         </TabsContent>
 
@@ -262,7 +262,7 @@ function EmployeeProfilePage() {
                     <TableCell className="text-xs">{a.reason ?? '—'}</TableCell>
                     <TableCell className="text-xs">{new Date(a.createdAt).toLocaleString()}</TableCell>
                   </TableRow>
-                )) : <TableRow><TableCell colSpan={4} className="py-6 text-center text-xs text-emerald-900/60">No audit history.</TableCell></TableRow>}
+                )) : <TableRow><TableCell colSpan={4} className="py-6 text-center text-xs text-muted-foreground">No audit history.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </CardContent></Card>

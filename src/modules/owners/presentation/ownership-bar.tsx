@@ -8,7 +8,7 @@ export function OwnershipBar({
   isCompleteWithRounding?: boolean
 }) {
   const palette = [
-    'bg-emerald-600',
+    'bg-cobalt',
     'bg-teal-500',
     'bg-cyan-600',
     'bg-sky-600',
@@ -18,7 +18,7 @@ export function OwnershipBar({
   const remaining = Math.max(0, Number((100 - totalPct).toFixed(2)))
   return (
     <div className="space-y-2">
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-emerald-950/10" role="img" aria-label={`Ownership total ${totalPct}%`}>
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-ink-deep/10" role="img" aria-label={`Ownership total ${totalPct}%`}>
         {segments.map((s, idx) => (
           <div
             key={`${s.label}-${idx}`}
@@ -35,7 +35,7 @@ export function OwnershipBar({
           />
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-emerald-900/75">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-foreground/80">
         {segments.map((s, idx) => (
           <span key={`${s.label}-legend-${idx}`} className="inline-flex items-center gap-1.5">
             <span className={`h-2.5 w-2.5 rounded-sm ${palette[idx % palette.length]}`} />
@@ -43,11 +43,11 @@ export function OwnershipBar({
           </span>
         ))}
         {isCompleteWithRounding ? (
-          <span className="font-medium text-emerald-700">Complete (0.01% rounding remainder)</span>
+          <span className="font-medium text-cobalt">Complete (0.01% rounding remainder)</span>
         ) : remaining > 0 ? (
           <span className="font-medium text-amber-700">Incomplete ({remaining}% remaining)</span>
         ) : (
-          <span className="font-medium text-emerald-700">100.00% Complete</span>
+          <span className="font-medium text-cobalt">100.00% Complete</span>
         )}
       </div>
     </div>

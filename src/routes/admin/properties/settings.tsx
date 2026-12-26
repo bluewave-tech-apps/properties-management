@@ -70,7 +70,7 @@ function PropertySettingsPage() {
                 ['requireAgreementApproval', 'Require Management Agreement Approval'],
               ] as const
             ).map(([key, label]) => (
-              <div key={key} className="flex items-center justify-between rounded-lg border border-emerald-900/10 p-3">
+              <div key={key} className="flex items-center justify-between rounded-lg border border-border p-3">
                 <Label>{label}</Label>
                 <Switch checked={form[key]} onCheckedChange={(v) => setForm({ ...form, [key]: v })} />
               </div>

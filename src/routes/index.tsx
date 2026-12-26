@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Search } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight, Search, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { queryKeys } from '@/core/query/query-keys'
 import { getLandingStatsFn, listFeaturedPropertiesFn } from '@/modules/properties/interface/server-fns'
@@ -27,6 +28,13 @@ export const Route = createFileRoute('/')({
   component: Home,
 })
 
+const PILLARS = [
+  { title: 'Trusted', desc: 'Local expertise', bg: 'bg-tint-butter text-tint-butter-ink' },
+  { title: 'Transparent', desc: 'No surprises', bg: 'bg-cobalt-soft text-cobalt-ink' },
+  { title: 'Personal', desc: 'People first', bg: 'bg-tint-teal text-tint-teal-ink' },
+  { title: 'Fast', desc: 'Smooth closings', bg: 'bg-tint-rose text-tint-rose-ink' },
+]
+
 function Home() {
   const stats = useQuery({ queryKey: queryKeys.landingStats, queryFn: () => getLandingStatsFn() })
   const featured = useQuery({
@@ -36,88 +44,137 @@ function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="max-w-2xl">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-200">Properties, made simple</p>
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+      <section className="hero-canvas-glow relative overflow-hidden border-b border-border">
+        <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-3xl"
+          >
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-canary/70 bg-canary-soft px-3.5 py-1 text-xs font-semibold text-ink-deep dark:text-canary">
+              <Sparkles className="h-3.5 w-3.5 text-ember" />
+              <span>Properties, made simple</span>
+            </div>
+            <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink-deep dark:text-foreground sm:text-5xl lg:text-6xl">
               Find a place that feels like yours.
             </h1>
-            <p className="mt-6 text-lg text-emerald-100/85">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Explore curated homes for rent and sale, backed by a team that puts your needs first.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg">
-                <Link to="/properties" className="flex items-center gap-2">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link to="/properties">
                   <Search className="h-4 w-4" /> Browse properties
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10">
-                <Link to="/contact" className="flex items-center gap-2">
-                  Talk to us <ArrowRight className="h-4 w-4" />
+              <Button asChild size="lg" variant="outline">
+                <Link to="/contact">
+                  Talk to us <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
               </Button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] space-y-16 px-4 py-14 sm:space-y-20 sm:px-6 sm:py-18 lg:px-8">
         {stats.data ? (
           <LandingStats stats={stats.data} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-emerald-900/10" />)}
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-subtle" />
+            ))}
           </div>
         )}
 
         <section>
-          <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-bold text-emerald-950">Featured properties</h2>
-              <p className="mt-1 text-sm text-emerald-900/60">A selection of what is available right now.</p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                Featured properties
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                A selection of what is available right now.
+              </p>
             </div>
-            <Link to="/properties" className="hidden text-sm font-medium text-emerald-700 hover:underline sm:block">
-              View all →
+            <Link
+              to="/properties"
+              className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline"
+            >
+              View all <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
           </div>
           {featured.data && featured.data.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.data.map((p) => <PropertyCard key={p.id} property={p} />)}
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.data.map((p) => (
+                <PropertyCard key={p.id} property={p} />
+              ))}
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-emerald-900/20 p-10 text-center text-emerald-900/60">
+            <p className="rounded-2xl border border-dashed border-hairline-strong bg-surface/70 p-10 text-center text-muted-foreground">
               No featured properties yet. Check back soon.
             </p>
           )}
         </section>
 
         <section>
-          <h2 className="mb-6 text-3xl font-bold text-emerald-950">What we do</h2>
+          <div className="mb-6">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              What we do
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Comprehensive advisory for renters, buyers, and property owners.
+            </p>
+          </div>
           <ServiceCards />
         </section>
 
-        <section id="about" className="grid gap-6 rounded-2xl bg-emerald-900/5 p-8 md:grid-cols-2 md:p-12">
+        <section
+          id="about"
+          className="grid gap-8 rounded-2xl border border-border bg-surface p-6 shadow-mistral-sm md:grid-cols-2 md:p-10 lg:p-12"
+        >
           <div>
-            <h2 className="text-3xl font-bold text-emerald-950">{ABOUT.heading}</h2>
-            <p className="mt-4 text-emerald-900/70">{ABOUT.body}</p>
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-cobalt-soft px-3 py-1 text-xs font-semibold text-cobalt-ink">
+              Why work with us
+            </div>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {ABOUT.heading}
+            </h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">{ABOUT.body}</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            {[['Trusted', 'Local expertise'], ['Transparent', 'No surprises'], ['Personal', 'People first'], ['Fast', 'Smooth closings']].map(([title, desc]) => (
-              <div key={title} className="rounded-lg bg-white p-4 shadow-sm">
-                <div className="font-semibold text-emerald-900">{title}</div>
-                <div className="text-sm text-emerald-900/60">{desc}</div>
+          <div className="grid grid-cols-2 gap-3.5">
+            {PILLARS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-border bg-background p-4 transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <span className={`mb-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${item.bg}`}>
+                  {item.title}
+                </span>
+                <div className="text-sm font-medium text-foreground">{item.desc}</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl bg-emerald-900 p-8 text-center text-white md:p-12">
-          <h2 className="text-3xl font-bold">Ready to make a move?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-emerald-100/80">Tell us what you are looking for and our team will get back to you.</p>
-          <Button size="lg" variant="secondary" className="mt-6 bg-white text-emerald-900 hover:bg-emerald-50">
-            <Link to="/contact">Contact us</Link>
-          </Button>
+        <section className="relative overflow-hidden rounded-2xl bg-[#050038] p-8 text-center text-white shadow-mistral-md sm:p-12">
+          <div className="pointer-events-none absolute -end-20 -top-20 h-56 w-56 rounded-full bg-canary/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -start-16 h-60 w-60 rounded-full bg-cobalt/25 blur-3xl" />
+          <div className="relative">
+            <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-4xl">
+              Ready to make a move?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-white/75 sm:text-base">
+              Tell us what you are looking for and our team will get back to you.
+            </p>
+            <Button asChild size="lg" variant="canary" className="mt-7">
+              <Link to="/contact">
+                Contact us <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+            </Button>
+          </div>
         </section>
       </div>
     </>

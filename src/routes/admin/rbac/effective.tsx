@@ -118,7 +118,7 @@ function EffectivePermissionsPage() {
           <div className="min-w-[260px] flex-1 space-y-1.5">
             <Label>Select User</Label>
             <select
-              className="h-10 w-full rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+              className="h-10 w-full rounded-md border border-hairline-strong bg-surface px-3 text-sm"
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(e.target.value)}
             >
@@ -145,23 +145,23 @@ function EffectivePermissionsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm text-emerald-900/70">Active Roles</CardTitle></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Active Roles</CardTitle></CardHeader>
               <CardContent className="flex flex-wrap gap-1.5">
                 {effQ.data.roleCodes.length > 0 ? (
                   effQ.data.roleCodes.map((rc) => <Badge key={rc} variant="outline">{rc}</Badge>)
                 ) : (
-                  <span className="text-xs text-emerald-900/50">No active roles</span>
+                  <span className="text-xs text-ink-subtle">No active roles</span>
                 )}
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm text-emerald-900/70">Effective Permissions</CardTitle></CardHeader>
-              <CardContent><p className="text-2xl font-bold text-emerald-950">{effQ.data.permissions.length}</p></CardContent>
+              <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Effective Permissions</CardTitle></CardHeader>
+              <CardContent><p className="text-2xl font-bold text-foreground">{effQ.data.permissions.length}</p></CardContent>
             </Card>
             <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-sm text-emerald-900/70">Active Overrides</CardTitle></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Active Overrides</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-emerald-950">
+                <p className="text-2xl font-bold text-foreground">
                   {(ovQ.data ?? []).filter((o) => o.status === 'ACTIVE').length}
                 </p>
               </CardContent>
@@ -170,7 +170,7 @@ function EffectivePermissionsPage() {
 
           {canManageOverrides && (
             <Card>
-              <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ShieldAlert className="h-4 w-4 text-emerald-700" />Add Grant / Deny Override</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ShieldAlert className="h-4 w-4 text-cobalt" />Add Grant / Deny Override</CardTitle></CardHeader>
               <CardContent>
                 <form onSubmit={handleAddOverride} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                   <div className="space-y-1 lg:col-span-2">
@@ -207,7 +207,7 @@ function EffectivePermissionsPage() {
                 </form>
 
                 {(ovQ.data ?? []).length > 0 && (
-                  <div className="mt-4 rounded-lg border border-emerald-900/10">
+                  <div className="mt-4 rounded-lg border border-border">
                     <Table>
                       <TableHeader><TableRow><TableHead>Permission</TableHead><TableHead>Effect</TableHead><TableHead>Status</TableHead><TableHead>Reason</TableHead><TableHead /></TableRow></TableHeader>
                       <TableBody>
@@ -216,7 +216,7 @@ function EffectivePermissionsPage() {
                             <TableCell className="font-mono text-xs">{o.permission.code}</TableCell>
                             <TableCell><Badge variant={o.effect === 'DENY' ? 'destructive' : 'default'}>{o.effect}</Badge></TableCell>
                             <TableCell><Badge variant="outline">{o.status}</Badge></TableCell>
-                            <TableCell className="text-xs text-emerald-900/70">{o.reason}</TableCell>
+                            <TableCell className="text-xs text-muted-foreground">{o.reason}</TableCell>
                             <TableCell>
                               {o.status === 'ACTIVE' && (
                                 <Button variant="ghost" size="sm" onClick={() => handleRevoke(o.id)}><Trash2 className="h-3.5 w-3.5 text-red-600" /></Button>
@@ -246,12 +246,12 @@ function EffectivePermissionsPage() {
                     return (
                       <TableRow key={p.id}>
                         <TableCell className="text-xs">{p.moduleName}</TableCell>
-                        <TableCell><p className="text-xs font-medium">{p.nameEn}</p><p className="font-mono text-[11px] text-emerald-700">{p.code}</p></TableCell>
+                        <TableCell><p className="text-xs font-medium">{p.nameEn}</p><p className="font-mono text-[11px] text-cobalt">{p.code}</p></TableCell>
                         <TableCell>
                           {allowed ? (
                             <Badge className="gap-1"><Check className="h-3 w-3" />Allowed</Badge>
                           ) : (
-                            <Badge variant="outline" className="gap-1 text-emerald-900/50"><X className="h-3 w-3" />Denied</Badge>
+                            <Badge variant="outline" className="gap-1 text-ink-subtle"><X className="h-3 w-3" />Denied</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-xs">

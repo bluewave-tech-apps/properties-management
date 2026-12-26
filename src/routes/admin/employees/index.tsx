@@ -59,7 +59,7 @@ function EmployeesListPage() {
           className="max-w-sm"
         />
         <select
-          className="h-10 rounded-md border border-emerald-900/20 bg-white px-3 text-sm"
+          className="h-10 rounded-md border border-hairline-strong bg-surface px-3 text-sm"
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1) }}
         >
@@ -71,9 +71,9 @@ function EmployeesListPage() {
       </div>
 
       {query.isLoading ? (
-        <div className="h-48 animate-pulse rounded-xl bg-emerald-900/10" />
+        <div className="h-48 animate-pulse rounded-xl bg-surface-subtle" />
       ) : query.data?.items.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white">
+        <div className="rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow>
@@ -93,19 +93,19 @@ function EmployeesListPage() {
                   <TableRow key={emp.id}>
                     <TableCell className="font-mono text-xs font-semibold">{emp.employeeNumber}</TableCell>
                     <TableCell>
-                      <div className="font-medium text-emerald-950">{emp.fullNameEn}</div>
-                      {emp.fullNameAr && <div className="text-xs text-emerald-900/60">{emp.fullNameAr}</div>}
+                      <div className="font-medium text-foreground">{emp.fullNameEn}</div>
+                      {emp.fullNameAr && <div className="text-xs text-muted-foreground">{emp.fullNameAr}</div>}
                     </TableCell>
                     <TableCell className="text-xs">{emp.jobTitleEn}</TableCell>
                     <TableCell className="text-xs">
                       {emp.primaryBranch.nameEn}
-                      <div className="text-emerald-900/55">{emp.primaryDepartment.nameEn}</div>
+                      <div className="text-muted-foreground">{emp.primaryDepartment.nameEn}</div>
                     </TableCell>
                     <TableCell className="text-xs">
                       {linked ? (
-                        <span className="text-emerald-700">{linked.email}</span>
+                        <span className="text-cobalt">{linked.email}</span>
                       ) : (
-                        <span className="text-emerald-900/45">Unlinked</span>
+                        <span className="text-ink-subtle">Unlinked</span>
                       )}
                     </TableCell>
                     <TableCell><StatusBadge status={emp.status} /></TableCell>
@@ -113,7 +113,7 @@ function EmployeesListPage() {
                       <Link
                         to="/admin/employees/$id"
                         params={{ id: emp.id }}
-                        className="text-xs font-medium text-emerald-700 hover:underline"
+                        className="text-xs font-medium text-cobalt hover:underline"
                       >
                         Profile
                       </Link>

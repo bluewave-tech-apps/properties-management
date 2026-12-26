@@ -144,7 +144,7 @@ function UnitsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-3 rounded-xl border border-emerald-900/10 bg-white p-4">
+      <div className="flex flex-wrap gap-3 rounded-xl border border-border bg-surface p-4">
         <Input placeholder="Search unit code/number…" className="max-w-xs" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="h-10 rounded-md border px-3 text-sm" value={filterAvail} onChange={(e) => setFilterAvail(e.target.value)}>
           <option value="">Any Availability</option>
@@ -156,14 +156,14 @@ function UnitsPage() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Unit</TableHead><TableHead>Property / Bld / Floor</TableHead><TableHead>Area</TableHead><TableHead>Physical</TableHead><TableHead>Operational</TableHead><TableHead>Legal</TableHead><TableHead>Availability</TableHead></TableRow></TableHeader>
           <TableBody>
             {(unitsQ.data?.items ?? []).length > 0 ? unitsQ.data?.items.map((u) => (
               <TableRow key={u.id}>
                 <TableCell className="font-mono text-xs">{u.code}</TableCell>
-                <TableCell><p className="font-medium">{u.unitNumber}</p><p className="text-xs text-emerald-900/55">{u.unitType}</p></TableCell>
+                <TableCell><p className="font-medium">{u.unitNumber}</p><p className="text-xs text-muted-foreground">{u.unitType}</p></TableCell>
                 <TableCell className="text-xs">{u.property.code}{u.building ? ` / ${u.building.code}` : ''}{u.floor ? ` / ${u.floor.code}` : ''}</TableCell>
                 <TableCell className="text-xs">{u.totalAreaSqm} m² ({u.netAreaSqm} net)</TableCell>
                 <TableCell><Badge variant="outline" className="text-[10px]">{u.physicalCondition}</Badge></TableCell>
@@ -191,7 +191,7 @@ function UnitsPage() {
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-emerald-900/55">No units found.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">No units found.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

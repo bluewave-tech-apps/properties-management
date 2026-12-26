@@ -125,13 +125,13 @@ function DataScopesPage() {
       />
 
       {scopesQ.data?.length ? (
-        <div className="rounded-xl border border-emerald-900/10 bg-white">
+        <div className="rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead>Target</TableHead><TableHead>Inherit Children</TableHead><TableHead>Bindings</TableHead></TableRow></TableHeader>
             <TableBody>
               {scopesQ.data.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell><div className="font-medium">{s.nameEn}</div><div className="text-xs text-emerald-900/60">{s.nameAr}</div></TableCell>
+                  <TableCell><div className="font-medium">{s.nameEn}</div><div className="text-xs text-muted-foreground">{s.nameAr}</div></TableCell>
                   <TableCell><Badge variant="outline">{s.scopeType}</Badge></TableCell>
                   <TableCell className="text-xs">{s.branch?.nameEn ?? s.department?.nameEn ?? s.team?.nameEn ?? s.propertyId ?? '—'}</TableCell>
                   <TableCell className="text-xs">{s.includeChildren ? 'Yes' : 'No'}</TableCell>

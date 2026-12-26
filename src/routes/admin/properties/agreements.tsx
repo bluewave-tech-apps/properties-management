@@ -111,7 +111,7 @@ function ManagementAgreementsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Number</TableHead><TableHead>Title</TableHead><TableHead>Branch</TableHead><TableHead>Period</TableHead><TableHead>Exclusive</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
@@ -132,7 +132,7 @@ function ManagementAgreementsPage() {
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">No management agreements yet.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">No management agreements yet.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

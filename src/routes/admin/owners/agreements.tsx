@@ -159,7 +159,7 @@ function OwnerAgreementsPage() {
 
       <div className="space-y-4">
         {(agrQ.data ?? []).length === 0 ? (
-          <div className="rounded-xl border border-emerald-900/10 bg-white p-10 text-center text-sm text-emerald-900/55">
+          <div className="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">
             No owner agreements created yet.
           </div>
         ) : (
@@ -176,13 +176,13 @@ function OwnerAgreementsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
-                <p className="text-emerald-900/70">Period: <strong className="font-mono">{a.startDate} → {a.endDate}</strong> · Parties: {a.parties.map((p) => p.partyName).join(', ') || '—'}</p>
+                <p className="text-muted-foreground">Period: <strong className="font-mono">{a.startDate} → {a.endDate}</strong> · Parties: {a.parties.map((p) => p.partyName).join(', ') || '—'}</p>
                 <div className="space-y-2">
                   {a.versions.map((v) => (
-                    <div key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-900/10 bg-emerald-50/30 p-3">
+                    <div key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle/30 p-3">
                       <div>
                         <p className="font-semibold">Version v{v.versionNo} — {v.changeSummary ?? 'Snapshot'}</p>
-                        <p className="text-emerald-900/60">
+                        <p className="text-muted-foreground">
                           Rules: {v.distributionRules.map((r) => `${r.owner.nameEn} (${r.method}${r.fixedPercentage != null ? ` ${r.fixedPercentage}%` : ''})`).join(' · ') || 'Default legal share'}
                         </p>
                       </div>

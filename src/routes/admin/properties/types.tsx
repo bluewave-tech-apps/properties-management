@@ -93,13 +93,13 @@ function PropertyTypesPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Scope</TableHead><TableHead>Buildings</TableHead><TableHead>Direct Units</TableHead><TableHead>Floors Req</TableHead><TableHead>Owner Req</TableHead><TableHead>Valuation Req</TableHead></TableRow></TableHeader>
           <TableBody>
             {typesQ.data?.map((t) => (
               <TableRow key={t.id}>
-                <TableCell><p className="font-medium">{t.nameEn} / {t.nameAr}</p><p className="font-mono text-[11px] text-emerald-700">{t.code}</p></TableCell>
+                <TableCell><p className="font-medium">{t.nameEn} / {t.nameAr}</p><p className="font-mono text-[11px] text-cobalt">{t.code}</p></TableCell>
                 <TableCell><Badge variant="outline">{t.companyId ? 'Company' : 'Global'}</Badge></TableCell>
                 <TableCell className="text-xs">{t.allowsBuildings ? 'Yes' : 'No'}</TableCell>
                 <TableCell className="text-xs">{t.allowsDirectUnits ? 'Yes' : 'No'}</TableCell>

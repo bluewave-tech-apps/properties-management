@@ -106,7 +106,7 @@ function ValuationsPage() {
         }
       />
 
-      <div className="overflow-x-auto rounded-xl border border-emerald-900/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
           <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Target</TableHead><TableHead>Amount</TableHead><TableHead>Method</TableHead><TableHead>Creator</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
@@ -127,7 +127,7 @@ function ValuationsPage() {
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-emerald-900/55">No valuations recorded yet.</TableCell></TableRow>}
+            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">No valuations recorded yet.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>

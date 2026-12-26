@@ -11,7 +11,7 @@
 ## 1. Prerequisites
 
 1. Point DNS `A` records for `APP_DOMAIN` and `API_DOMAIN` to your VPS public IP.
-2. Open firewall ports `22`, `80`, and `443` only (keep `5414`, `8005`, `8025`, and `8080` blocked externally).
+2. Open firewall ports `22`, `80`, and `443` only (keep `5414`, `8014`, `8025`, and `8080` blocked externally).
 3. Populate `properties_backend/volumes/` with your Supabase self-hosting configuration files:
    - `volumes/db/{realtime,webhooks,roles,jwt,_supabase,logs,pooler}.sql`
    - `volumes/api/{kong.yml,kong-entrypoint.sh}`
@@ -51,7 +51,7 @@ The `migrate` job runs `prisma migrate deploy` first; only after it succeeds do 
 Run once against Kong's loopback port (or via SSH tunnel):
 
 ```bash
-SUPABASE_URL=http://127.0.0.1:8005 \
+SUPABASE_URL=http://127.0.0.1:8014 \
 SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY> \
 ADMIN_EMAIL=admin@yourdomain.com \
 ADMIN_PASSWORD='<12+ char strong password>' \
@@ -63,11 +63,11 @@ pnpm auth:bootstrap-admin
 Traefik Dashboard and Supabase Studio are **never exposed publicly**. Tunnel them from your workstation:
 
 ```bash
-ssh -L 8080:127.0.0.1:8080 -L 8005:127.0.0.1:8005 -L 8025:127.0.0.1:8025 user@your-vps
+ssh -L 8080:127.0.0.1:8080 -L 8014:127.0.0.1:8014 -L 8025:127.0.0.1:8025 user@your-vps
 ```
 
 - Traefik dashboard: `http://127.0.0.1:8080`
-- Supabase Studio: `http://127.0.0.1:8005`
+- Supabase Studio: `http://127.0.0.1:8014`
 - Mailpit UI: `http://127.0.0.1:8025`
 
 ## 6. Scaling & Rolling Updates

@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
  * Bootstraps or promotes an admin user in Supabase Auth with `app_metadata.role = 'admin'`.
  *
  * Usage:
- *   $env:SUPABASE_URL="http://127.0.0.1:8005"
+ *   $env:SUPABASE_URL="http://127.0.0.1:8014"
  *   $env:SUPABASE_SERVICE_ROLE_KEY="..."
  *   $env:ADMIN_EMAIL="admin@example.com"
  *   $env:ADMIN_PASSWORD="a-very-strong-password"
@@ -33,15 +33,18 @@ async function main() {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  const { data: listData, error: listError } = await supabase.auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  })
+  const { data: listData, error: listError } =
+    await supabase.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    })
   if (listError) {
     throw listError
   }
 
-  const existing = listData.users.find((u) => u.email?.toLowerCase() === email.toLowerCase())
+  const existing = listData.users.find(
+    (u) => u.email?.toLowerCase() === email.toLowerCase(),
+  )
 
   if (existing) {
     const { error } = await supabase.auth.admin.updateUserById(existing.id, {
@@ -50,7 +53,9 @@ async function main() {
       app_metadata: { ...existing.app_metadata, role: 'admin' },
     })
     if (error) throw error
-    console.log(`Updated existing user ${email} (${existing.id}) with app_metadata.role='admin'.`)
+    console.log(
+      `Updated existing user ${email} (${existing.id}) with app_metadata.role='admin'.`,
+    )
     return
   }
 
@@ -61,7 +66,9 @@ async function main() {
     app_metadata: { role: 'admin' },
   })
   if (error) throw error
-  console.log(`Created admin user ${email} (${data.user.id}) with app_metadata.role='admin'.`)
+  console.log(
+    `Created admin user ${email} (${data.user.id}) with app_metadata.role='admin'.`,
+  )
 }
 
 main().catch((err) => {

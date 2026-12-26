@@ -33,6 +33,15 @@ import {
 } from './admin-nav-config'
 import type { NavNode } from './admin-nav-config'
 
+function useNavTranslator() {
+  const { t } = useTranslation(['common', 'nav'])
+  const tNav = (labelKey: string) => {
+    const clean = labelKey.startsWith('nav.') ? labelKey.slice(4) : labelKey
+    return t(clean as never, { ns: 'nav', defaultValue: clean })
+  }
+  return { t, tNav }
+}
+
 interface AdminSidebarProps {
   navTree: NavNode[]
   unreadCount: number
@@ -53,7 +62,7 @@ function SidebarBrand({
   onCloseMobile?: () => void
   isMobile?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t } = useNavTranslator()
   return (
     <div
       className={cn(
@@ -134,7 +143,7 @@ function TreeNodeItem({
   onTogglePin: (to: string) => void
   onNavigate?: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, tNav } = useNavTranslator()
   const Icon = node.icon
   const hasChildren = Boolean(node.children && node.children.length > 0)
   const isExpanded = expandedIds.includes(node.id) || forceExpandIds.includes(node.id)
@@ -176,7 +185,7 @@ function TreeNodeItem({
             >
               <Icon className="h-3.5 w-3.5" />
             </span>
-            <span className="min-w-0 flex-1 truncate">{t(node.labelKey)}</span>
+            <span className="min-w-0 flex-1 truncate">{tNav(node.labelKey)}</span>
             <ChevronDown
               className={cn(
                 'h-3.5 w-3.5 shrink-0 text-sidebar-muted transition-transform duration-200',
@@ -233,7 +242,7 @@ function TreeNodeItem({
           )}
         >
           <Icon className={cn('h-4 w-4 shrink-0', hasActiveDescendant ? 'text-cobalt' : 'text-sidebar-muted')} />
-          <span className="min-w-0 flex-1 truncate">{t(node.labelKey)}</span>
+          <span className="min-w-0 flex-1 truncate">{tNav(node.labelKey)}</span>
           <ChevronDown
             className={cn(
               'h-3.5 w-3.5 shrink-0 text-sidebar-muted transition-transform duration-200',
@@ -296,7 +305,7 @@ function TreeNodeItem({
           />
         )}
         <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-cobalt' : 'text-sidebar-muted')} />
-        <span className="truncate">{t(node.labelKey)}</span>
+        <span className="truncate">{tNav(node.labelKey)}</span>
         {node.showUnreadBadge && unreadCount > 0 && (
           <span className="ms-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1.5 text-[10px] font-bold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -340,7 +349,7 @@ function FlyoutGroupContent({
   onTogglePin: (to: string) => void
   onClose: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, tNav } = useNavTranslator()
 
   const renderNodes = (list: NavNode[], nested = false) => (
     <div className={cn('space-y-0.5', nested && 'ms-2.5 border-s border-border ps-2')}>
@@ -351,7 +360,7 @@ function FlyoutGroupContent({
             <div key={item.id} className="pt-1.5 first:pt-0">
               <div className="mb-1 flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <Icon className="h-3 w-3" />
-                <span className="truncate">{t(item.labelKey)}</span>
+                <span className="truncate">{tNav(item.labelKey)}</span>
               </div>
               {renderNodes(item.children, true)}
             </div>
@@ -379,7 +388,7 @@ function FlyoutGroupContent({
                 />
               )}
               <Icon className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-cobalt' : 'text-muted-foreground')} />
-              <span className="truncate">{t(item.labelKey)}</span>
+              <span className="truncate">{tNav(item.labelKey)}</span>
               {item.showUnreadBadge && unreadCount > 0 && (
                 <span className="ms-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 text-[10px] font-bold text-white">
                   {unreadCount}
@@ -416,7 +425,7 @@ function FlyoutGroupContent({
         >
           <node.icon className="h-3.5 w-3.5" />
         </span>
-        <span className="font-display text-sm font-semibold text-foreground">{t(node.labelKey)}</span>
+        <span className="font-display text-sm font-semibold text-foreground">{tNav(node.labelKey)}</span>
       </div>
       <div className="scrollbar-thin max-h-[65vh] overflow-y-auto pe-0.5">
         {node.children ? renderNodes(node.children) : null}
@@ -440,7 +449,7 @@ function CollapsedRailItem({
   pinnedRoutes: string[]
   onTogglePin: (to: string) => void
 }) {
-  const { t } = useTranslation()
+  const { tNav } = useNavTranslator()
   const [open, setOpen] = useState(false)
   const Icon = node.icon
 
@@ -470,7 +479,7 @@ function CollapsedRailItem({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label={t(node.labelKey)}
+                aria-label={tNav(node.labelKey)}
                 className={cn(
                   'relative mx-auto grid h-10 w-10 place-items-center rounded-xl transition-colors',
                   hasActiveDescendant || open
@@ -492,7 +501,7 @@ function CollapsedRailItem({
             </PopoverTrigger>
           </TooltipTrigger>
           {!open && (
-            <TooltipContent side={isRtl ? 'left' : 'right'}>{t(node.labelKey)}</TooltipContent>
+            <TooltipContent side={isRtl ? 'left' : 'right'}>{tNav(node.labelKey)}</TooltipContent>
           )}
         </Tooltip>
 
@@ -522,7 +531,7 @@ function CollapsedRailItem({
       <TooltipTrigger asChild>
         <Link
           to={node.to}
-          aria-label={t(node.labelKey)}
+          aria-label={tNav(node.labelKey)}
           className={cn(
             'relative mx-auto grid h-10 w-10 place-items-center rounded-xl transition-colors',
             active
@@ -539,7 +548,7 @@ function CollapsedRailItem({
           <Icon className="h-[18px] w-[18px]" />
         </Link>
       </TooltipTrigger>
-      <TooltipContent side={isRtl ? 'left' : 'right'}>{t(node.labelKey)}</TooltipContent>
+      <TooltipContent side={isRtl ? 'left' : 'right'}>{tNav(node.labelKey)}</TooltipContent>
     </Tooltip>
   )
 }
@@ -551,7 +560,7 @@ export function AdminSidebar({
   onCloseMobile,
   userEmail,
 }: AdminSidebarProps) {
-  const { t } = useTranslation()
+  const { t, tNav } = useNavTranslator()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const locale = useAdminUiStore((s) => s.locale)
   const isRtl = locale === 'AR'
@@ -583,8 +592,8 @@ export function AdminSidebar({
   )
 
   const { filtered, expandIds: searchExpandIds } = useMemo(
-    () => filterNavByQuery(navTree, menuQuery, t),
-    [navTree, menuQuery, t],
+    () => filterNavByQuery(navTree, menuQuery, tNav),
+    [navTree, menuQuery, tNav],
   )
 
   const expandedBody = (onNavigate?: () => void) => (
@@ -620,7 +629,7 @@ export function AdminSidebar({
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
               <Star className="h-3 w-3 fill-canary text-canary-deep" />
-              <span>{t('nav.pinned', 'Pinned')}</span>
+              <span>{t('pinned', { ns: 'nav' })}</span>
             </div>
             <div className="space-y-0.5">
               {pinnedLinks.map((link) => {
@@ -639,7 +648,7 @@ export function AdminSidebar({
                       )}
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                      <span className="truncate">{t(link.labelKey)}</span>
+                      <span className="truncate">{tNav(link.labelKey)}</span>
                     </Link>
                     <button
                       type="button"

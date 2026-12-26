@@ -25,6 +25,7 @@ import { LocaleToggle } from '@/components/ui/locale-toggle'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { cn } from '@/lib/utils'
+import { formatInteger, pickLocalized } from '@/core/i18n/format'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { findActiveTrail } from './admin-nav-config'
 import type { NavNode } from './admin-nav-config'
@@ -66,10 +67,14 @@ export function AdminHeader({
   onCompanyChange,
   onSignOut,
 }: AdminHeaderProps) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'nav'])
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const locale = useAdminUiStore((s) => s.locale)
   const setCommandPaletteOpen = useAdminUiStore((s) => s.setCommandPaletteOpen)
+  const tNav = (labelKey: string) => {
+    const clean = labelKey.startsWith('nav.') ? labelKey.slice(4) : labelKey
+    return t(clean as never, { ns: 'nav', defaultValue: clean })
+  }
 
   const { breadcrumbs } = useMemo(() => findActiveTrail(navTree, pathname), [navTree, pathname])
   const activeCompany = useMemo(
@@ -113,14 +118,14 @@ export function AdminHeader({
                             : 'text-muted-foreground',
                         )}
                       >
-                        {t(crumb.labelKey)}
+                        {tNav(crumb.labelKey)}
                       </span>
                     ) : (
                       <Link
                         to={crumb.to}
                         className="truncate text-muted-foreground transition hover:text-cobalt"
                       >
-                        {t(crumb.labelKey)}
+                        {tNav(crumb.labelKey)}
                       </Link>
                     )}
                   </div>
@@ -132,7 +137,7 @@ export function AdminHeader({
           {/* Compact current page label on mobile */}
           <span className="truncate font-display text-sm font-semibold text-foreground md:hidden">
             {breadcrumbs.length > 0
-              ? t(breadcrumbs[breadcrumbs.length - 1]!.labelKey)
+              ? tNav(breadcrumbs[breadcrumbs.length - 1]!.labelKey)
               : t('app.admin')}
           </span>
         </div>
@@ -164,7 +169,7 @@ export function AdminHeader({
                 >
                   <Building2 className="h-3.5 w-3.5 shrink-0 text-cobalt" />
                   <span className="hidden truncate sm:inline">
-                    {locale === 'AR' ? activeCompany.legalNameAr : activeCompany.legalNameEn}
+                    {pickLocalized(activeCompany.legalNameEn, activeCompany.legalNameAr, locale)}
                   </span>
                   <span className="truncate sm:hidden">{activeCompany.code}</span>
                   <ChevronsUpDown className="h-3 w-3 shrink-0 text-muted-foreground" />
@@ -185,7 +190,7 @@ export function AdminHeader({
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium">
-                          {locale === 'AR' ? c.legalNameAr : c.legalNameEn}
+                          {pickLocalized(c.legalNameEn, c.legalNameAr, locale)}
                         </div>
                         <div className="text-[11px] text-muted-foreground">{c.code}</div>
                       </div>
@@ -211,7 +216,7 @@ export function AdminHeader({
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
                   <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 text-[10px] font-bold text-white shadow-xs">
-                    {unreadCount > 99 ? '99+' : unreadCount}
+                    {unreadCount > 99 ? `${formatInteger(99, locale)}+` : formatInteger(unreadCount, locale)}
                   </span>
                 )}
               </button>
@@ -223,7 +228,7 @@ export function AdminHeader({
                 </span>
                 {unreadCount > 0 && (
                   <span className="rounded-full bg-ember-soft px-2 py-0.5 text-[10px] font-semibold text-ember-ink">
-                    {unreadCount}
+                    {formatInteger(unreadCount, locale)}
                   </span>
                 )}
               </div>

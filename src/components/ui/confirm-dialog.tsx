@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import {
   Dialog,
@@ -15,8 +16,8 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   onConfirm,
   children,
@@ -31,6 +32,7 @@ export function ConfirmDialog({
   onConfirm: () => Promise<void> | void
   children?: ReactNode
 }) {
+  const { t } = useTranslation('common')
   const [loading, setLoading] = useState(false)
 
   const handleConfirm = async () => {
@@ -53,14 +55,14 @@ export function ConfirmDialog({
         {children}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? t('app.cancel')}
           </Button>
           <Button
             variant={destructive ? 'destructive' : 'default'}
             onClick={handleConfirm}
             disabled={loading}
           >
-            {loading ? 'Processing…' : confirmLabel}
+            {loading ? t('status.PROCESSING') : (confirmLabel ?? t('app.confirm'))}
           </Button>
         </DialogFooter>
       </DialogContent>

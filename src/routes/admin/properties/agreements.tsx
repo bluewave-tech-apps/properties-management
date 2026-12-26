@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/ui/page-header'
@@ -11,6 +12,13 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { hasClientPermission } from '@/components/ui/permission-gate'
+import {
+  formatDate,
+  getSiteName,
+  pickLocalized,
+  translateError,
+} from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
 import { listBranchesFn } from '@/modules/organization/interface/server-fns'
 import { listPmPropertiesFn } from '@/modules/properties/interface/pm-properties-fns'
@@ -20,6 +28,7 @@ import {
   reviewAgreementFn,
   terminateAgreementFn,
 } from '@/modules/properties/interface/pm-valuations-agreements-fns'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 
 export const Route = createFileRoute('/admin/properties/agreements')({
   component: ManagementAgreementsPage,
@@ -27,6 +36,10 @@ export const Route = createFileRoute('/admin/properties/agreements')({
 
 function ManagementAgreementsPage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['properties', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
+  useLocalizedDocumentTitle(`${t('agreements.title')} — ${getSiteName(locale, t('app.name', { ns: 'common' }))}`)
+
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({
@@ -41,8 +54,12 @@ function ManagementAgreementsPage() {
 
   const listQ = useQuery({ queryKey: queryKeys.pmAgreements(adminUser.activeCompanyId), queryFn: () => listManagementAgreementsFn({ data: {} }) })
   const branchesQ = useQuery({ queryKey: queryKeys.branches(adminUser.activeCompanyId), queryFn: () => listBranchesFn({ data: {} }) })
-  const propsQ = useQuery({ queryKey: queryKeys.pmProperties(adminUser.activeCompanyId, { pageSize: 100 }), queryFn: () => listPmPropertiesFn({ data: { pageSize: 100 } }) })
+  const propsQ = useQuery({
+    queryKey: queryKeys.pmProperties(adminUser.activeCompanyId, { pageSize: 100 }),
+    queryFn: () => listPmPropertiesFn({ data: { pageSize: 100 } }),
+  })
 
+  const statusLabels = t('enums.agreementStatus', { returnObjects: true }) as Record<string, string>
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['pm', 'agreements'] })
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -61,49 +78,84 @@ function ManagementAgreementsPage() {
       })
       await refresh()
       setOpen(false)
-      toast.success('Management agreement created.')
+      toast.success(t('agreements.createdToast'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create agreement')
+      toast.error(translateError(err, t))
     }
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Management Agreements"
-        subtitle="Manage contracts, exclusive scope conflict checks, effective-dated fee rules, approvals, and terminations."
+        title={t('agreements.title')}
+        subtitle={t('agreements.subtitle')}
         actions={
           hasClientPermission(adminUser, 'properties.agreement.create') && (
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild><Button className="gap-1.5"><Plus className="h-4 w-4" />New Agreement</Button></DialogTrigger>
+              <DialogTrigger asChild>
+                <Button className="gap-1.5"><Plus className="h-4 w-4" />{t('agreements.add')}</Button>
+              </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Create Management Agreement</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{t('agreements.dialogTitle')}</DialogTitle></DialogHeader>
                 <form onSubmit={handleCreate} className="space-y-3">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <Label>Branch *</Label>
-                      <select required className="h-10 w-full rounded-md border px-3 text-sm" value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
-                        <option value="">Select branch…</option>
-                        {branchesQ.data?.map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
+                      <Label>{t('agreements.fields.branch')} *</Label>
+                      <select
+                        required
+                        className="h-10 w-full rounded-md border px-3 text-sm"
+                        value={form.branchId}
+                        onChange={(e) => setForm({ ...form, branchId: e.target.value })}
+                      >
+                        <option value="">{t('agreements.fields.selectBranch')}</option>
+                        {branchesQ.data?.map((b) => (
+                          <option key={b.id} value={b.id}>{pickLocalized(b.nameEn, b.nameAr, locale)}</option>
+                        ))}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <Label>Scoped Property *</Label>
-                      <select required className="h-10 w-full rounded-md border px-3 text-sm" value={form.propertyId} onChange={(e) => setForm({ ...form, propertyId: e.target.value })}>
-                        <option value="">Select property…</option>
-                        {propsQ.data?.items.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.nameEn}</option>)}
+                      <Label>{t('agreements.fields.property')} *</Label>
+                      <select
+                        required
+                        className="h-10 w-full rounded-md border px-3 text-sm"
+                        value={form.propertyId}
+                        onChange={(e) => setForm({ ...form, propertyId: e.target.value })}
+                      >
+                        <option value="">{t('agreements.fields.selectProperty')}</option>
+                        {propsQ.data?.items.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.code} — {pickLocalized(p.nameEn, p.nameAr, locale)}
+                          </option>
+                        ))}
                       </select>
                     </div>
-                    <div className="space-y-1"><Label>Title (EN) *</Label><Input required value={form.titleEn} onChange={(e) => setForm({ ...form, titleEn: e.target.value })} /></div>
-                    <div className="space-y-1"><Label>Title (AR) *</Label><Input dir="rtl" required value={form.titleAr} onChange={(e) => setForm({ ...form, titleAr: e.target.value })} /></div>
-                    <div className="space-y-1"><Label>Start Date *</Label><Input type="date" required value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></div>
-                    <div className="space-y-1"><Label>End Date *</Label><Input type="date" required value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></div>
+                    <div className="space-y-1">
+                      <Label>{t('agreements.fields.titleEn')} *</Label>
+                      <Input dir="ltr" required value={form.titleEn} onChange={(e) => setForm({ ...form, titleEn: e.target.value })} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>{t('agreements.fields.titleAr')} *</Label>
+                      <Input dir="rtl" required value={form.titleAr} onChange={(e) => setForm({ ...form, titleAr: e.target.value })} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>{t('agreements.fields.startDate')} *</Label>
+                      <Input dir="ltr" type="date" required value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>{t('agreements.fields.endDate')} *</Label>
+                      <Input dir="ltr" type="date" required value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
+                    </div>
                   </div>
                   <label className="flex items-center gap-2 text-xs">
                     <input type="checkbox" checked={form.isExclusive} onChange={(e) => setForm({ ...form, isExclusive: e.target.checked })} />
-                    Exclusive agreement (prevents overlapping exclusive scope conflicts)
+                    {t('agreements.fields.exclusiveHelp')}
                   </label>
-                  <DialogFooter><Button type="submit">Create Agreement</Button></DialogFooter>
+                  <DialogFooter>
+                    <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                      {t('app.cancel', { ns: 'common' })}
+                    </Button>
+                    <Button type="submit">{t('agreements.submit')}</Button>
+                  </DialogFooter>
                 </form>
               </DialogContent>
             </Dialog>
@@ -113,26 +165,79 @@ function ManagementAgreementsPage() {
 
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <Table>
-          <TableHeader><TableRow><TableHead>Number</TableHead><TableHead>Title</TableHead><TableHead>Branch</TableHead><TableHead>Period</TableHead><TableHead>Exclusive</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('agreements.columns.number')}</TableHead>
+              <TableHead>{t('agreements.columns.title')}</TableHead>
+              <TableHead>{t('agreements.columns.branch')}</TableHead>
+              <TableHead>{t('agreements.columns.period')}</TableHead>
+              <TableHead>{t('agreements.columns.exclusive')}</TableHead>
+              <TableHead>{t('agreements.columns.status')}</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {(listQ.data ?? []).length > 0 ? listQ.data?.map((a) => (
               <TableRow key={a.id}>
-                <TableCell className="font-mono text-xs">{a.agreementNumber}</TableCell>
-                <TableCell className="font-medium">{a.titleEn}</TableCell>
-                <TableCell className="text-xs">{a.branch.nameEn}</TableCell>
-                <TableCell className="text-xs">{a.startDate} → {a.endDate}</TableCell>
-                <TableCell className="text-xs">{a.isExclusive ? 'Yes' : 'No'}</TableCell>
-                <TableCell><Badge variant={a.status === 'ACTIVE' ? 'default' : 'outline'}>{a.status}</Badge></TableCell>
+                <TableCell className="font-mono text-xs" dir="ltr">{a.agreementNumber}</TableCell>
+                <TableCell className="font-medium">{pickLocalized(a.titleEn, a.titleAr, locale)}</TableCell>
+                <TableCell className="text-xs">{pickLocalized(a.branch.nameEn, a.branch.nameAr, locale)}</TableCell>
+                <TableCell className="text-xs">
+                  {formatDate(a.startDate, locale)}
+                  {' '}<span className="inline-block rtl:rotate-180">→</span>{' '}
+                  {formatDate(a.endDate, locale)}
+                </TableCell>
+                <TableCell className="text-xs">
+                  {a.isExclusive ? t('app.yes', { ns: 'common' }) : t('app.no', { ns: 'common' })}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={a.status === 'ACTIVE' ? 'default' : 'outline'}>
+                    {statusLabels[a.status] ?? a.status}
+                  </Badge>
+                </TableCell>
                 <TableCell className="flex gap-1">
                   {a.status === 'PENDING_APPROVAL' && hasClientPermission(adminUser, 'properties.agreement.approve') && (
-                    <Button size="sm" onClick={async () => { await reviewAgreementFn({ data: { id: a.id, decision: 'APPROVE' } }); await refresh(); toast.success('Approved.') }}>Approve</Button>
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await reviewAgreementFn({ data: { id: a.id, decision: 'APPROVE' } })
+                          await refresh()
+                          toast.success(t('agreements.approvedToast'))
+                        } catch (err) {
+                          toast.error(translateError(err, t))
+                        }
+                      }}
+                    >
+                      {t('agreements.approve')}
+                    </Button>
                   )}
                   {a.status === 'ACTIVE' && hasClientPermission(adminUser, 'properties.agreement.terminate') && (
-                    <Button size="sm" variant="destructive" onClick={async () => { await terminateAgreementFn({ data: { id: a.id, reason: 'Terminated by administrator' } }); await refresh(); toast.success('Terminated.') }}>Terminate</Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={async () => {
+                        try {
+                          await terminateAgreementFn({ data: { id: a.id, reason: t('agreements.terminateReason') } })
+                          await refresh()
+                          toast.success(t('agreements.terminatedToast'))
+                        } catch (err) {
+                          toast.error(translateError(err, t))
+                        }
+                      }}
+                    >
+                      {t('agreements.terminate')}
+                    </Button>
                   )}
                 </TableCell>
               </TableRow>
-            )) : <TableRow><TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">No management agreements yet.</TableCell></TableRow>}
+            )) : (
+              <TableRow>
+                <TableCell colSpan={7} className="h-24 text-center text-sm text-muted-foreground">
+                  {t('agreements.empty')}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

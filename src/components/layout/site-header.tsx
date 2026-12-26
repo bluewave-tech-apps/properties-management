@@ -6,21 +6,24 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { LocaleToggle } from '@/components/ui/locale-toggle'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { publicEnv } from '@/core/env'
+import { getSiteName } from '@/core/i18n/format'
 import { cn } from '@/lib/utils'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home', exact: true },
-  { to: '/properties', label: 'Properties', exact: false },
-  { to: '/services', label: 'Services', exact: false },
-  { to: '/about', label: 'About', exact: false },
-  { to: '/contact', label: 'Contact', exact: false },
+  { to: '/', labelKey: 'home', exact: true },
+  { to: '/properties', labelKey: 'properties', exact: false },
+  { to: '/services', labelKey: 'services', exact: false },
+  { to: '/about', labelKey: 'about', exact: false },
+  { to: '/contact', labelKey: 'contact', exact: false },
 ] as const
 
 export function SiteHeader() {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['nav', 'common'])
+  const locale = useAdminUiStore((s) => s.locale)
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const siteName = getSiteName(locale, t('app.name', { ns: 'common' }))
 
   const isActive = (to: string, exact: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
@@ -35,10 +38,13 @@ export function SiteHeader() {
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-canary text-ink-deep shadow-mistral-xs">
             <Building2 className="h-5 w-5" />
           </span>
-          <span className="truncate">{publicEnv.PUBLIC_SITE_NAME}</span>
+          <span className="truncate">{siteName}</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-1 md:flex"
+          aria-label={t('ui.mainNavigation', { ns: 'common' })}
+        >
           {NAV_LINKS.map((link) => {
             const active = isActive(link.to, link.exact)
             return (
@@ -52,7 +58,7 @@ export function SiteHeader() {
                     : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground',
                 )}
               >
-                {link.label}
+                {t(link.labelKey)}
                 {active && (
                   <span
                     className="absolute inset-x-3.5 bottom-1 h-0.5 rounded-full bg-canary-deep"
@@ -69,13 +75,17 @@ export function SiteHeader() {
           <LocaleToggle className="hidden sm:inline-flex" />
           <Button asChild size="default" className="hidden h-9 px-4 text-xs sm:inline-flex">
             <Link to="/admin">
-              Admin <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+              {t('admin')} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
           </Button>
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? t('ui.closeMenu', 'Close menu') : t('ui.openMenu', 'Open menu')}
+            aria-label={
+              mobileOpen
+                ? t('ui.closeMenu', { ns: 'common' })
+                : t('ui.openMenu', { ns: 'common' })
+            }
             aria-expanded={mobileOpen}
             className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-surface text-foreground md:hidden"
           >
@@ -94,7 +104,10 @@ export function SiteHeader() {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden border-t border-border bg-surface md:hidden"
           >
-            <nav className="space-y-1 px-4 py-4" aria-label="Mobile navigation">
+            <nav
+              className="space-y-1 px-4 py-4"
+              aria-label={t('ui.mobileNavigation', { ns: 'common' })}
+            >
               {NAV_LINKS.map((link) => {
                 const active = isActive(link.to, link.exact)
                 return (
@@ -109,7 +122,7 @@ export function SiteHeader() {
                         : 'text-foreground/85 hover:bg-surface-hover',
                     )}
                   >
-                    <span>{link.label}</span>
+                    <span>{t(link.labelKey)}</span>
                     {active && <span className="h-2 w-2 rounded-full bg-canary-deep" />}
                   </Link>
                 )
@@ -124,7 +137,7 @@ export function SiteHeader() {
                 </div>
                 <Button asChild size="default" className="h-9 px-4 text-xs">
                   <Link to="/admin" onClick={() => setMobileOpen(false)}>
-                    Admin <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                    {t('admin')} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </Link>
                 </Button>
               </div>

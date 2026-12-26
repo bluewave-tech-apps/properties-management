@@ -1,10 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { FileSpreadsheet } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/ui/page-header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { hasClientPermission } from '@/components/ui/permission-gate'
+import { getSiteName, translateError } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { exportOwnersExcelFn } from '@/modules/owners/interface/owners-fns'
 import { exportOwnershipReportExcelFn } from '@/modules/owners/interface/financials-docs-fns'
 import { downloadBase64File } from '@/modules/owners/presentation/owner-download'
@@ -15,40 +19,46 @@ export const Route = createFileRoute('/admin/owners/reports')({
 
 function OwnersReportsPage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['owners', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
+  const siteName = getSiteName(locale, t('app.name', { ns: 'common' }))
+  useLocalizedDocumentTitle(`${t('reports.title')} | ${siteName}`)
+
   const canExport = hasClientPermission(adminUser, 'owners.report.export')
 
   const run = async (fn: () => Promise<{ base64: string; fileName: string; mimeType: string }>) => {
     try {
       const file = await fn()
       downloadBase64File(file)
-      toast.success(`Downloaded ${file.fileName}`)
+      toast.success(t('reports.downloaded', { fileName: file.fileName }))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Export failed')
+      toast.error(translateError(err, t))
     }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Owners & Ownership Reports"
-        subtitle="Permission-gated server-generated Excel (.xlsx) exports backed by live PostgreSQL RLS-scoped queries."
-      />
+      <PageHeader title={t('reports.title')} subtitle={t('reports.subtitle')} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">Owners Directory Report</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">{t('reports.directoryCardTitle')}</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-3 text-sm text-foreground/80">
-            <p>Exports all active owners with bilingual names, legal type, classification, verification status, contacts, and payout policy (zero raw PII/IBAN exposed).</p>
+            <p>{t('reports.directoryCardBody')}</p>
             <Button disabled={!canExport} onClick={() => run(exportOwnersExcelFn)} className="gap-2">
-              <FileSpreadsheet className="h-4 w-4" /> Export Owners (.xlsx)
+              <FileSpreadsheet className="h-4 w-4" /> {t('reports.exportOwners')}
             </Button>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">Ownership Registry Report</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">{t('reports.registryCardTitle')}</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-3 text-sm text-foreground/80">
-            <p>Exports all active legal ownership and usufruct shares across Property, Building, and Unit levels with verification statuses and effective dates.</p>
+            <p>{t('reports.registryCardBody')}</p>
             <Button disabled={!canExport} onClick={() => run(exportOwnershipReportExcelFn)} className="gap-2">
-              <FileSpreadsheet className="h-4 w-4" /> Export Ownership (.xlsx)
+              <FileSpreadsheet className="h-4 w-4" /> {t('reports.exportOwnership')}
             </Button>
           </CardContent>
         </Card>

@@ -9,6 +9,7 @@ import {
 } from './supabase-server'
 import type { AuthUserDTO } from './supabase-server'
 import { getPrisma } from '@/core/db/prisma'
+import { getLocaleFromCookie, setLocaleCookie } from '@/core/i18n/locale-cookie.server'
 import { invalidateUserAuthzCache } from '@/modules/rbac/infrastructure/prisma-authorization-service'
 
 export const SignInSchema = z.object({
@@ -71,6 +72,10 @@ export const signInFn = createServerFn({ method: 'POST' })
       setActiveCompanyCookie(ctx.activeCompanyId)
     }
 
+    if (!getLocaleFromCookie()) {
+      setLocaleCookie(ctx.preferredLocale)
+    }
+
     return { ok: true, user: toAuthUserDTO(ctx) }
   })
 
@@ -98,6 +103,7 @@ export const updateLocalePreferenceFn = createServerFn({ method: 'POST' })
       data: { preferredLocale: data.locale },
     })
     invalidateUserAuthzCache(ctx.userProfileId)
+    setLocaleCookie(data.locale)
     return { ok: true as const, locale: data.locale }
   })
 

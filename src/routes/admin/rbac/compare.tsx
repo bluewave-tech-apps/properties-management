@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Check, Minus } from 'lucide-react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatInteger, getSiteName, pickLocalized } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { compareRolesFn, listRolesFn } from '@/modules/rbac/interface/server-fns'
 
 export const Route = createFileRoute('/admin/rbac/compare')({
@@ -16,8 +20,12 @@ export const Route = createFileRoute('/admin/rbac/compare')({
 
 function RoleComparePage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['rbac', 'common'])
+  const locale = useAdminUiStore((s) => s.locale)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [onlyDiff, setOnlyDiff] = useState(false)
+
+  useLocalizedDocumentTitle(`${t('compare.title')} | ${getSiteName(locale, t('app.name', { ns: 'common' }))}`)
 
   const rolesQ = useQuery({
     queryKey: queryKeys.roles(adminUser.activeCompanyId),
@@ -38,11 +46,11 @@ function RoleComparePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Compare Roles"
-        subtitle="Select 2 to 4 roles to compare permissions side-by-side."
+        title={t('compare.title')}
+        subtitle={t('compare.subtitle')}
         actions={
           <Button variant="outline" size="sm" asChild>
-            <Link to="/admin/rbac">Back to Roles</Link>
+            <Link to="/admin/rbac">{t('roles.backToRoles')}</Link>
           </Button>
         }
       />
@@ -63,28 +71,36 @@ function RoleComparePage() {
                       : 'border-border bg-surface text-foreground hover:bg-surface-hover'
                   }`}
                 >
-                  {r.nameEn}
+                  {pickLocalized(r.nameEn, r.nameAr, locale)}
                 </button>
               )
             })}
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />
-            Show only differences
+            {t('compare.onlyDifferences')}
           </label>
         </CardContent>
       </Card>
+
+      {selectedIds.length < 2 && (
+        <div className="rounded-xl border border-border bg-surface px-4 py-8 text-center text-sm text-muted-foreground">
+          {t('compare.selectHint')}
+        </div>
+      )}
 
       {compareQ.data && (
         <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Permission</TableHead>
+                <TableHead>{t('compare.colPermission')}</TableHead>
                 {compareQ.data.roles.map((r) => (
                   <TableHead key={r.id} className="text-center">
-                    <div className="font-semibold">{r.nameEn}</div>
-                    <Badge variant="outline" className="mt-1 text-[10px]">Rank {r.hierarchyRank}</Badge>
+                    <div className="font-semibold">{pickLocalized(r.nameEn, r.nameAr, locale)}</div>
+                    <Badge variant="outline" className="mt-1 text-[10px]">
+                      {t('roles.rankLabel', { rank: formatInteger(r.hierarchyRank, locale) })}
+                    </Badge>
                   </TableHead>
                 ))}
               </TableRow>
@@ -100,8 +116,8 @@ function RoleComparePage() {
                   .map((p) => (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <p className="text-xs font-medium text-foreground">{p.nameEn}</p>
-                        <p className="font-mono text-[11px] text-cobalt">{p.code}</p>
+                        <p className="text-xs font-medium text-foreground">{pickLocalized(p.nameEn, p.nameAr, locale)}</p>
+                        <p dir="ltr" className="font-mono text-[11px] text-cobalt">{p.code}</p>
                       </TableCell>
                       {compareQ.data!.roles.map((r) => (
                         <TableCell key={r.id} className="text-center">

@@ -11,6 +11,8 @@ import {
   Sun,
 } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { setI18nLanguage } from '@/core/i18n/config'
+import { writeLocaleCookie } from '@/core/i18n/locale-cookie'
 import { cn } from '@/lib/utils'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { flattenNavLinks } from './admin-nav-config'
@@ -27,8 +29,13 @@ interface CommandAction {
   onTogglePin?: () => void
 }
 
+function translateNavKey(labelKey: string, tNav: (key: string) => string): string {
+  const cleanKey = labelKey.startsWith('nav.') ? labelKey.slice(4) : labelKey
+  return tNav(cleanKey)
+}
+
 export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation(['common', 'nav'])
   const navigate = useNavigate()
   const open = useAdminUiStore((s) => s.commandPaletteOpen)
   const setOpen = useAdminUiStore((s) => s.setCommandPaletteOpen)
@@ -41,6 +48,14 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
 
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+
+  const tNav = (key: string) => t(key as never, { ns: 'nav', defaultValue: key })
+  const tNavOther = (key: string): string => {
+    const otherLang = i18n.language === 'ar' ? 'en' : 'ar'
+    const fixed = i18n.getFixedT(otherLang, 'nav')
+    const cleanKey = key.startsWith('nav.') ? key.slice(4) : key
+    return String(fixed(cleanKey as never, { defaultValue: cleanKey }))
+  }
 
   // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -68,17 +83,24 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
     const navItems: CommandAction[] = allLinks
       .filter((link) => {
         if (!q) return true
-        const label = t(link.labelKey).toLowerCase()
-        const trail = link.trailKeys.map((k) => t(k).toLowerCase()).join(' ')
+        const label = translateNavKey(link.labelKey, tNav).toLowerCase()
+        const otherLabel = tNavOther(link.labelKey).toLowerCase()
+        const trail = link.trailKeys.map((k) => translateNavKey(k, tNav).toLowerCase()).join(' ')
         const kw = link.keywords?.join(' ').toLowerCase() ?? ''
-        return label.includes(q) || trail.includes(q) || kw.includes(q) || link.to.includes(q)
+        return (
+          label.includes(q) ||
+          otherLabel.includes(q) ||
+          trail.includes(q) ||
+          kw.includes(q) ||
+          link.to.includes(q)
+        )
       })
       .map((link) => ({
         id: link.id,
-        label: t(link.labelKey),
+        label: translateNavKey(link.labelKey, tNav),
         subtitle: link.trailKeys
           .slice(0, -1)
-          .map((k) => t(k))
+          .map((k) => translateNavKey(k, tNav))
           .join(' / '),
         icon: link.icon,
         pinned: pinnedRoutes.includes(link.to),
@@ -93,8 +115,8 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
     const quickActions: CommandAction[] = [
       {
         id: 'action-add-property',
-        label: t('nav.addProperty', 'Add Property'),
-        subtitle: t('ui.quickActions', 'Quick actions'),
+        label: t('addProperty', { ns: 'nav' }),
+        subtitle: t('ui.quickActions'),
         icon: Plus,
         onSelect: () => {
           setOpen(false)
@@ -103,8 +125,8 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
       },
       {
         id: 'action-toggle-theme',
-        label: `${t('ui.theme', 'Theme')}: ${theme === 'dark' ? t('ui.themeLight', 'Light') : t('ui.themeDark', 'Dark')}`,
-        subtitle: t('ui.quickActions', 'Quick actions'),
+        label: `${t('ui.theme')}: ${theme === 'dark' ? t('ui.themeLight') : t('ui.themeDark')}`,
+        subtitle: t('ui.quickActions'),
         icon: theme === 'dark' ? Sun : Moon,
         onSelect: () => {
           setTheme(theme === 'dark' ? 'light' : 'dark')
@@ -113,18 +135,21 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
       },
       {
         id: 'action-toggle-locale',
-        label: `${t('app.language', 'Language')}: ${locale === 'EN' ? 'العربية (RTL)' : 'English (LTR)'}`,
-        subtitle: t('ui.quickActions', 'Quick actions'),
+        label: `${t('app.language')}: ${locale === 'EN' ? 'العربية (RTL)' : 'English (LTR)'}`,
+        subtitle: t('ui.quickActions'),
         icon: Languages,
         onSelect: () => {
-          setLocale(locale === 'EN' ? 'AR' : 'EN')
+          const next = locale === 'EN' ? 'AR' : 'EN'
+          writeLocaleCookie(next)
+          setLocale(next)
+          setI18nLanguage(next)
           setOpen(false)
         },
       },
     ].filter((a) => !q || a.label.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q))
 
     return [...navItems, ...quickActions]
-  }, [allLinks, query, t, pinnedRoutes, togglePinnedRoute, navigate, setOpen, theme, setTheme, locale, setLocale])
+  }, [allLinks, query, t, i18n, pinnedRoutes, togglePinnedRoute, navigate, setOpen, theme, setTheme, locale, setLocale])
 
   useEffect(() => {
     setActiveIndex(0)
@@ -147,7 +172,7 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-xl gap-0 overflow-hidden p-0 [&>button]:hidden">
-        <DialogTitle className="sr-only">{t('ui.quickJump', 'Quick jump')}</DialogTitle>
+        <DialogTitle className="sr-only">{t('ui.quickJump')}</DialogTitle>
         <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
           <Search className="h-4 w-4 shrink-0 text-cobalt" />
           <input
@@ -155,7 +180,7 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={t('ui.searchPages', 'Search pages, modules, or actions…')}
+            placeholder={t('ui.searchPages')}
             className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-ink-subtle"
           />
           <kbd className="hidden rounded-md border border-border bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
@@ -166,7 +191,7 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
         <div className="scrollbar-thin max-h-[380px] overflow-y-auto p-2">
           {items.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
-              {t('ui.noCommandResults', 'No matching pages or actions.')}
+              {t('ui.noCommandResults')}
             </div>
           ) : (
             <ul className="space-y-0.5">
@@ -228,10 +253,10 @@ export function AdminCommandPalette({ navTree }: { navTree: NavNode[] }) {
 
         <div className="flex items-center justify-between border-t border-border bg-surface-subtle/60 px-4 py-2 text-[11px] text-muted-foreground">
           <div className="flex items-center gap-3">
-            <span>↑↓ {t('ui.navigation', 'Navigation')}</span>
-            <span>↵ Open</span>
+            <span>↑↓ {t('ui.navigation')}</span>
+            <span>↵ {t('app.open')}</span>
           </div>
-          <span>{t('ui.escapeToClose', 'Esc to close')}</span>
+          <span>{t('ui.escapeToClose')}</span>
         </div>
       </DialogContent>
     </Dialog>

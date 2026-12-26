@@ -1,0 +1,558 @@
+{
+  "title": "الملاك والملكية",
+  "subtitle": "إدارة الملاك وحصص الملكية والملكية المشتركة والنقل والاتفاقيات والمدفوعات.",
+  "share": "حصة الملكية",
+  "enums": {
+    "ownerType": {
+      "INDIVIDUAL": "فرد",
+      "COMPANY": "شركة",
+      "ORGANIZATION": "منظمة / جهة",
+      "LEGAL_ENTITY": "كيان قانوني آخر"
+    },
+    "classification": {
+      "RETAIL": "أفراد / تجزئة",
+      "HIGH_NET_WORTH": "كبار الملاك والثروات",
+      "CORPORATE": "شركات",
+      "INSTITUTIONAL": "مؤسسي",
+      "GOVERNMENT": "حكومي",
+      "FAMILY_OFFICE": "مكتب عائلي",
+      "DEVELOPER": "مطور عقاري",
+      "OTHER": "أخرى"
+    },
+    "scopeLevel": {
+      "PROPERTY": "عقار",
+      "BUILDING": "مبنى",
+      "UNIT": "وحدة"
+    },
+    "ownershipType": {
+      "FULL": "ملكية كاملة",
+      "JOINT": "ملكية مشتركة",
+      "FRACTIONAL": "ملكية جزئية",
+      "CORPORATE": "ملكية شركات",
+      "UNDIVIDED_SHARE": "حصة مشاعة"
+    },
+    "rightType": {
+      "LEGAL_OWNERSHIP": "ملكية قانونية",
+      "USUFRUCT": "حق انتفاع",
+      "SURFACE_RIGHT": "حق سطحية",
+      "LONG_LEASEHOLD": "إيجار طويل الأمد",
+      "OTHER_REAL_RIGHT": "حق عيني آخر"
+    },
+    "approvalPolicy": {
+      "UNANIMOUS": "موافقة بالإجماع",
+      "MAJORITY_OF_OWNERS": "أغلبية الملاك",
+      "OWNERSHIP_WEIGHTED_MAJORITY": "الأغلبية المرجّحة بحصص الملكية",
+      "AUTHORIZED_REPRESENTATIVE": "الممثل المفوّض",
+      "CONTRACT_BASED": "بموجب العقد",
+      "LEGALLY_REQUIRED": "وفق المتطلبات النظامية"
+    },
+    "transferType": {
+      "FULL_TRANSFER": "نقل ملكية كامل",
+      "PARTIAL_TRANSFER": "نقل ملكية جزئي",
+      "SALE": "بيع",
+      "INHERITANCE": "إرث / تركات",
+      "GIFT": "هبة",
+      "LEGAL_SETTLEMENT": "تسوية قانونية",
+      "OWNERSHIP_CORRECTION": "تصحيح ملكية",
+      "COMPANY_RESTRUCTURING": "إعادة هيكلة شركة"
+    },
+    "agreementType": {
+      "PROPERTY_MANAGEMENT": "إدارة أملاك",
+      "OWNER_FINANCIAL": "اتفاقية مالية للمالك",
+      "JOINT_OWNERSHIP": "اتفاقية ملكية مشتركة",
+      "SPECIAL_AUTHORIZATION": "تفويض خاص"
+    },
+    "distributionMethod": {
+      "OWNERSHIP_PERCENTAGE": "حسب نسبة الملكية",
+      "FIXED_PERCENTAGE": "نسبة ثابتة (مستقلة)",
+      "FIXED_AMOUNT": "مبلغ ثابت",
+      "CUSTOM": "مخصص",
+      "PRIORITY_BASED": "حسب الأولوية",
+      "HYBRID": "هجين"
+    },
+    "ledgerEntryType": {
+      "RENTAL_INCOME": "إيراد إيجار",
+      "OTHER_INCOME": "إيرادات أخرى",
+      "MANAGEMENT_FEE": "رسوم إدارة",
+      "MAINTENANCE_EXPENSE": "مصروفات صيانة",
+      "UTILITIES": "مرافق وخدمات",
+      "INSURANCE": "تأمين",
+      "TAXES": "ضرائب",
+      "RETENTION": "محتجز ضمان",
+      "ADJUSTMENT": "تسوية / تعديل",
+      "PAYOUT": "دفعة صرف",
+      "REVERSAL": "قيد عكسي"
+    },
+    "ledgerBasis": {
+      "COLLECTED": "محصّل (نقدي)",
+      "ACCRUED": "مستحق (استحقاق)"
+    },
+    "ledgerDirection": {
+      "CREDIT": "دائن (+)",
+      "DEBIT": "مدين (-)"
+    },
+    "paymentMethod": {
+      "CASH": "نقداً",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CHEQUE": "شيك",
+      "OTHER": "أخرى"
+    },
+    "expiryState": {
+      "EXPIRED": "منتهي الصلاحية",
+      "EXPIRING_SOON": "ينتهي قريباً",
+      "VALID": "ساري",
+      "NO_EXPIRY": "بدون تاريخ انتهاء"
+    },
+    "contactType": {
+      "MOBILE": "جوال",
+      "PHONE": "هاتف",
+      "EMAIL": "بريد إلكتروني",
+      "WHATSAPP": "واتساب",
+      "OTHER": "أخرى"
+    },
+    "channel": {
+      "EMAIL": "بريد إلكتروني",
+      "PHONE": "هاتف",
+      "SMS": "رسالة نصية",
+      "WHATSAPP": "واتساب",
+      "IN_PERSON": "حضورياً",
+      "LETTER": "خطاب رسمي",
+      "PORTAL": "البوابة الإلكترونية"
+    },
+    "authority": {
+      "sign": "توقيع",
+      "transfer": "نقل ملكية",
+      "payout": "استلام مدفوعات",
+      "general": "صلاحية عامة"
+    },
+    "voteOutcome": {
+      "APPROVED": "موافق عليه",
+      "REJECTED": "مرفوض",
+      "PENDING": "قيد الانتظار",
+      "NO_QUORUM": "عدم اكتمال النصاب"
+    }
+  },
+  "bar": {
+    "ariaTotal": "إجمالي الملكية {{percent}}",
+    "segmentVerified": "{{label}}: {{percent}} (موثق)",
+    "segmentPending": "{{label}}: {{percent}} (قيد الانتظار)",
+    "unallocated": "غير مخصّص: {{percent}}",
+    "completeRounding": "مكتملة (فرق تقريب ٠٫٠١٪)",
+    "incomplete": "غير مكتملة (المتبقي {{percent}})",
+    "complete": "مكتملة بنسبة ١٠٠٫٠٠٪"
+  },
+  "dashboard": {
+    "title": "لوحة الملاك والملكية",
+    "subtitle": "متابعة فورية لاكتمال الملكية القانونية والاتفاقيات والمستحقات المالية والمدفوعات وامتثال المستندات.",
+    "loadError": "تعذّر تحميل لوحة الملاك والملكية.",
+    "registryLink": "سجل الملكية",
+    "manageOwners": "إدارة الملاك",
+    "kpis": {
+      "totalOwners": "إجمالي الملاك",
+      "activeOwners": "الملاك النشطون",
+      "pendingVerification": "بانتظار التحقق",
+      "managedProperties": "العقارات المُدارة",
+      "verifiedOwnerships": "الملكيات الموثّقة",
+      "incompleteOwnerships": "الملكيات غير المكتملة",
+      "pendingTransfers": "طلبات النقل المعلّقة",
+      "activeAgreements": "الاتفاقيات النشطة",
+      "activeAgreementsValue": "{{active}} ({{expiring}} تقترب من الانتهاء)",
+      "outstandingEntitlements": "المستحقات القائمة",
+      "pendingFailedPayouts": "مدفوعات معلّقة / فاشلة",
+      "expiringDocuments": "مستندات تقترب من الانتهاء",
+      "openDisputes": "النزاعات المفتوحة"
+    },
+    "distributionTitle": "توزيع الملاك حسب النوع القانوني",
+    "distributionEmpty": "لا يوجد ملاك نشطون مسجلون حتى الآن.",
+    "recentActivityTitle": "أحدث أنشطة الملاك والملكية",
+    "recentActivityEmpty": "لا توجد أحداث تدقيق حديثة.",
+    "systemActor": "النظام"
+  },
+  "directory": {
+    "title": "دليل الملاك",
+    "subtitle": "إدارة الملاك الأفراد والشركات والمؤسسات مع تشفير البيانات الحساسة واكتشاف التكرار وحوكمة دورة الحياة.",
+    "excelExport": "Excel",
+    "mergeDuplicates": "دمج المكررين",
+    "mergeTitle": "دمج محكوم لسجلات الملاك",
+    "mergeWarning": "سيتم أرشفة المالك المصدر (دون حذف) وربطه بالمالك الهدف المستمر. تبقى سجلات الملكية والمالية التاريخية غير قابلة للتعديل.",
+    "mergeSourceLabel": "المالك المصدر المكرر",
+    "mergeSourcePlaceholder": "اختر المالك المصدر…",
+    "mergeTargetLabel": "المالك الهدف المستمر",
+    "mergeTargetPlaceholder": "اختر المالك الهدف…",
+    "mergeReasonLabel": "السبب *",
+    "mergeReasonPlaceholder": "تكرار رقم الهوية الوطنية بعد التحقق من الفريق القانوني",
+    "confirmMerge": "تأكيد الدمج",
+    "registerOwner": "تسجيل مالك",
+    "registerTitle": "تسجيل مالك جديد",
+    "ownerType": "نوع المالك",
+    "classification": "التصنيف",
+    "nameEn": "الاسم (بالإنجليزية) *",
+    "nameAr": "الاسم (بالعربية) *",
+    "nationalIdEncrypted": "رقم الهوية الوطنية (مشفّر)",
+    "passportEncrypted": "رقم جواز السفر (مشفّر)",
+    "taxRegEncrypted": "الرقم الضريبي (مشفّر)",
+    "commercialRegEncrypted": "السجل التجاري (مشفّر)",
+    "saveOwner": "حفظ المالك",
+    "searchPlaceholder": "ابحث بالرمز أو الاسم أو البريد الإلكتروني أو الهاتف…",
+    "allTypes": "جميع الأنواع",
+    "allStatuses": "جميع الحالات",
+    "loading": "جارٍ تحميل الملاك…",
+    "empty": "لم يتم العثور على ملاك مطابقين لمعايير التصفية الحالية.",
+    "columns": {
+      "code": "الرمز",
+      "owner": "المالك",
+      "typeClass": "النوع / التصنيف",
+      "contact": "بيانات التواصل",
+      "assetsBanksDocs": "الأصول / البنوك / المستندات"
+    },
+    "paginationSummary": "صفحة {{page}} من {{totalPages}} (الإجمالي {{total}})",
+    "toasts": {
+      "created": "تم تسجيل المالك بنجاح.",
+      "merged": "تم دمج المالك المكرر وأرشفته بأمان.",
+      "exported": "تم تصدير ملف Excel بنجاح."
+    }
+  },
+  "detail": {
+    "backToOwners": "العودة إلى الملاك",
+    "notFound": "لم يتم العثور على المالك.",
+    "submitForVerification": "إرسال للتحقق",
+    "verifyAndActivate": "توثيق وتفعيل",
+    "suspend": "إيقاف",
+    "kpi": {
+      "accruedIncome": "الإيراد المستحق",
+      "collectedIncome": "الإيراد المحصّل",
+      "totalPayouts": "إجمالي المدفوعات",
+      "netLedgerBalance": "صافي رصيد الدفتر"
+    },
+    "tabs": {
+      "overview": "نظرة عامة والبيانات الحساسة",
+      "properties": "العقارات ({{count}})",
+      "banks": "الحسابات البنكية ({{count}})",
+      "reps": "الممثلون المفوّضون ({{count}})",
+      "agreements": "الاتفاقيات ({{count}})",
+      "comms": "التواصل والتدقيق"
+    },
+    "identifiersTitle": "المعرّفات القانونية والبيانات المشفّرة",
+    "fields": {
+      "nationalId": "رقم الهوية الوطنية",
+      "passportNo": "رقم جواز السفر",
+      "taxRegistrationNo": "الرقم الضريبي",
+      "commercialRegistrationNo": "السجل التجاري"
+    },
+    "reveal": "كشف",
+    "revealReason": "مراجعة امتثال مصرح بها من ملف المالك",
+    "contactsTitle": "جهات الاتصال وإضافة سريعة",
+    "primary": "رئيسي",
+    "contactPlaceholder": "+9665…",
+    "noProperties": "لا توجد عقارات مسندة حتى الآن.",
+    "present": "حتى الآن",
+    "openEnd": "مفتوح",
+    "columns": {
+      "scope": "النطاق",
+      "target": "الأصل",
+      "rightType": "نوع الحق",
+      "sharePct": "النسبة ٪",
+      "effective": "فترة السريان",
+      "bank": "البنك",
+      "accountHolder": "اسم صاحب الحساب",
+      "ibanMasked": "الآيبان (مقنّع)",
+      "poaNumber": "رقم الوكالة",
+      "authority": "الصلاحيات",
+      "period": "الفترة",
+      "agreementNumber": "الرقم",
+      "title": "العنوان"
+    },
+    "verify": "توثيق",
+    "addBankTitle": "إضافة حساب بنكي",
+    "bankNamePlaceholder": "اسم البنك",
+    "accountHolderPlaceholder": "اسم صاحب الحساب",
+    "ibanPlaceholder": "الآيبان (مشفّر)",
+    "addRepTitle": "إضافة ممثل مفوّض",
+    "repFullNameEnPlaceholder": "الاسم الكامل (بالإنجليزية)",
+    "repPoaPlaceholder": "رقم الوكالة الشرعية",
+    "addRep": "إضافة ممثل",
+    "commsTitle": "سجل التواصل",
+    "logNote": "تسجيل ملاحظة",
+    "subjectPlaceholder": "الموضوع",
+    "detailsPlaceholder": "التفاصيل…",
+    "log": "تسجيل",
+    "auditTitle": "سجل التدقيق",
+    "toasts": {
+      "statusChanged": "تم نقل المالك إلى حالة {{status}}.",
+      "piiRevealed": "تم كشف البيانات الحساسة وتسجيل العملية في التدقيق.",
+      "contactAdded": "تمت إضافة جهة الاتصال.",
+      "bankVerified": "تم توثيق الحساب البنكي.",
+      "bankAdded": "تمت إضافة الحساب البنكي (مشفّر).",
+      "repAdded": "تمت إضافة الممثل المفوّض.",
+      "commLogged": "تم تسجيل التواصل بنجاح."
+    }
+  },
+  "registry": {
+    "title": "سجل الملكية",
+    "subtitle": "حقوق الملكية القانونية والانتفاع على مستوى العقار والمبنى والوحدة مع حماية ضد الازدواجية عبر المستويات.",
+    "showHistorical": "إظهار السجل التاريخي",
+    "addShare": "إضافة حصة ملكية",
+    "assignTitle": "تخصيص حصة ملكية قانونية",
+    "propertyLabel": "العقار *",
+    "selectProperty": "اختر العقار…",
+    "ownerLabel": "المالك *",
+    "selectOwner": "اختر المالك…",
+    "rightType": "نوع الحق",
+    "ownershipType": "نوع الملكية",
+    "sharePercentage": "نسبة الحصة (≤ ١٠٠٪)",
+    "effectiveFrom": "تاريخ السريان",
+    "saveShare": "حفظ الحصة",
+    "empty": "لا توجد حصص ملكية مسجلة حتى الآن.",
+    "incompleteBadge": "غير مكتملة ({{percent}})",
+    "columns": {
+      "owner": "المالك",
+      "sharePct": "النسبة ٪",
+      "effective": "فترة السريان"
+    },
+    "present": "حتى الآن",
+    "verify": "توثيق",
+    "approve": "اعتماد",
+    "toasts": {
+      "created": "تمت إضافة حصة الملكية (بانتظار التحقق).",
+      "verified": "تم توثيق الحصة بنجاح.",
+      "approved": "تم اعتماد الحصة وقفلها."
+    }
+  },
+  "jointGroups": {
+    "title": "مجموعات الملكية المشتركة",
+    "subtitle": "إعداد مجموعات الشركاء وسياسات التصويت وموافقات الملاك (السكوت لا يُعدّ موافقة افتراضياً) وإدارة النزاعات.",
+    "createGroup": "إنشاء مجموعة",
+    "createTitle": "إنشاء مجموعة ملكية مشتركة",
+    "nameEn": "الاسم (بالإنجليزية) *",
+    "nameAr": "الاسم (بالعربية) *",
+    "propertyLabel": "العقار *",
+    "approvalPolicy": "سياسة الموافقة",
+    "primaryMember": "الشريك الرئيسي *",
+    "secondMember": "الشريك الثاني",
+    "sharePct": "النسبة ٪",
+    "selectOwner": "اختر المالك…",
+    "empty": "لا توجد مجموعات ملكية مشتركة منشأة حتى الآن.",
+    "quorum": "النصاب {{percent}}",
+    "silenceNotApproval": "السكوت ≠ موافقة",
+    "propertyMeta": "العقار:",
+    "primaryContactMeta": "جهة الاتصال الرئيسية:",
+    "primaryContactNote": "(للتواصل فقط دون قوة تصويت إضافية).",
+    "memberShare": "حصة {{percent}}",
+    "approve": "موافقة",
+    "disputesCount": "النزاعات: {{count}}",
+    "logDispute": "تسجيل نزاع",
+    "disputePrompt": "عنوان النزاع:",
+    "disputeDescription": "مسجّل من المجموعة {{code}}",
+    "toasts": {
+      "created": "تم إنشاء مجموعة الملكية المشتركة.",
+      "voteRecorded": "تم تسجيل التصويت للمالك {{name}}.",
+      "disputeLogged": "تم تسجيل نزاع الملكية."
+    }
+  },
+  "transfers": {
+    "title": "نقل الملكية",
+    "subtitle": "سير عمل ذرّي محكوم: مسودة ← التحقق من الملكية ← مراجعة المستندات ← الاعتماد (فصل المهام) ← التنفيذ ← التسوية ← مكتمل.",
+    "newRequest": "طلب نقل جديد",
+    "createTitle": "إنشاء طلب نقل ملكية",
+    "transferType": "نوع النقل",
+    "sourceShare": "حصة الملكية المصدر",
+    "selectShare": "اختر الحصة (أو اختر العقار أدناه)",
+    "propertyLabel": "العقار *",
+    "selectProperty": "اختر العقار…",
+    "recipientLabel": "المالك الجديد (المُحال إليه) *",
+    "selectRecipient": "اختر المُحال إليه…",
+    "transferredPct": "النسبة المنقولة ٪",
+    "effectiveDate": "تاريخ السريان",
+    "transferPrice": "قيمة النقل",
+    "reasonLabel": "السبب / المرجع القانوني",
+    "createRequest": "إنشاء الطلب",
+    "empty": "لا توجد طلبات نقل ملكية حتى الآن.",
+    "effectiveMeta": "تاريخ السريان:",
+    "priceMeta": "القيمة:",
+    "activeLeasesPreserved": "الإيجارات النشطة محفوظة",
+    "leaseReview": "مراجعة العقود",
+    "priorLiabilitiesExcluded": "استبعاد الالتزامات السابقة",
+    "assumesLiabilities": "تحمّل الالتزامات",
+    "before": "قبل النقل",
+    "newIssue": "إصدار جديد",
+    "recipientMeta": "المُحال إليه (+{{percent}})",
+    "actions": {
+      "startVerification": "بدء التحقق",
+      "documentReview": "مراجعة المستندات",
+      "submitForApproval": "إرسال للاعتماد",
+      "approveTransfer": "اعتماد النقل",
+      "executeAtomically": "تنفيذ ذرّي",
+      "markCompleted": "تأكيد الإكمال",
+      "reverseTransfer": "عكس النقل"
+    },
+    "confirmExecute": "هل تريد تنفيذ نقل الملكية بشكل ذرّي؟ سيتم إنهاء الحصص السابقة وحفظها دون تعديل.",
+    "reversePrompt": "سبب العكس المحكوم لطلب النقل:",
+    "toasts": {
+      "created": "تم إنشاء طلب نقل الملكية.",
+      "statusChanged": "تم نقل طلب النقل إلى حالة {{status}}.",
+      "reversed": "تم إنشاء مسودة عكس النقل المحكوم."
+    }
+  },
+  "agreements": {
+    "title": "اتفاقيات الملاك والإصدارات غير القابلة للتعديل",
+    "subtitle": "إدارة اتفاقيات إدارة الأملاك والاتفاقيات المالية والملكية المشتركة والتفويض الخاص مع قواعد مستقلة لتوزيع الإيرادات.",
+    "newAgreement": "اتفاقية جديدة",
+    "createTitle": "إنشاء اتفاقية مالك",
+    "agreementType": "نوع الاتفاقية",
+    "branchLabel": "الفرع *",
+    "titleEn": "العنوان (بالإنجليزية) *",
+    "titleAr": "العنوان (بالعربية) *",
+    "startDate": "تاريخ البدء",
+    "endDate": "تاريخ الانتهاء",
+    "ownerParty": "طرف المالك *",
+    "selectOwner": "اختر المالك…",
+    "propertyScope": "نطاق العقار",
+    "distributionMethod": "طريقة التوزيع",
+    "distributionPct": "نسبة التوزيع ٪",
+    "createAgreement": "إنشاء الاتفاقية",
+    "empty": "لا توجد اتفاقيات ملاك منشأة حتى الآن.",
+    "periodMeta": "الفترة:",
+    "partiesMeta": "الأطراف:",
+    "versionLabel": "الإصدار v{{version}} — {{summary}}",
+    "snapshotFallback": "لقطة إصدار",
+    "rulesMeta": "القواعد:",
+    "defaultLegalShare": "الحصة القانونية الافتراضية",
+    "approve": "اعتماد",
+    "createNewVersion": "إنشاء إصدار جديد",
+    "terminate": "إنهاء",
+    "versionPrompt": "وصف التعديل في الإصدار الجديد:",
+    "terminatePrompt": "سبب الإنهاء (تبقى الالتزامات المالية محفوظة):",
+    "toasts": {
+      "selectBranch": "يرجى اختيار الفرع أولاً.",
+      "created": "تم إنشاء الاتفاقية والإصدار الأول بنجاح.",
+      "versionApproved": "تم اعتماد الإصدار v{{version}} وقفله.",
+      "versionCreated": "تم إنشاء إصدار جديد للاتفاقية.",
+      "terminated": "تم إنهاء الاتفاقية."
+    }
+  },
+  "financials": {
+    "title": "مالية الملاك ودفتر الأستاذ وكشوف الحساب",
+    "subtitle": "دفتر أستاذ فرعي غير قابل للتعديل يميّز بين المستحق والمحصّل نقدياً والمستحق للصرف والمدفوع والمحتجز والمتنازع عليه.",
+    "kpi": {
+      "accrued": "المستحق (بانتظار التحصيل)",
+      "collected": "المحصّل (نقدي)",
+      "payable": "الرصيد المستحق للصرف",
+      "paid": "المدفوع",
+      "fees": "رسوم الإدارة",
+      "expenses": "المصروفات",
+      "retained": "المحتجزات",
+      "disputed": "المبلغ المتنازع عليه"
+    },
+    "tabs": {
+      "ledger": "دفتر أستاذ الملاك غير القابل للتعديل",
+      "statements": "كشوف حساب الملاك ({{count}})"
+    },
+    "postEntryTitle": "ترحيل قيد في الدفتر (متكرر الأمان وغير قابل للتعديل)",
+    "selectOwner": "اختر المالك…",
+    "amountPlaceholder": "المبلغ",
+    "descriptionPlaceholder": "الوصف",
+    "columns": {
+      "entryNo": "رقم القيد",
+      "owner": "المالك",
+      "category": "الفئة",
+      "basis": "الأساس",
+      "debit": "مدين",
+      "credit": "دائن",
+      "statementNo": "رقم الكشف",
+      "period": "الفترة",
+      "collected": "المحصّل",
+      "closing": "الرصيد الختامي",
+      "exportActions": "التصدير / الإجراءات"
+    },
+    "generateTitle": "إصدار كشف حساب من دفتر الأستاذ",
+    "startDate": "من تاريخ",
+    "endDate": "إلى تاريخ",
+    "generateStatement": "إصدار كشف حساب",
+    "pdf": "PDF",
+    "excel": "Excel",
+    "finalize": "اعتماد وإقفال",
+    "toasts": {
+      "entryPosted": "تم ترحيل القيد في الدفتر بنجاح.",
+      "statementGenerated": "تم إصدار كشف الحساب من دفتر الأستاذ.",
+      "statementFinalized": "تم اعتماد كشف الحساب وقفله.",
+      "exported": "تم تصدير كشف الحساب بصيغة {{format}}."
+    }
+  },
+  "payouts": {
+    "title": "مدفوعات الملاك",
+    "subtitle": "يطبق حدود الرصيد القابل للصرف والحسابات البنكية الموثّقة وفصل المهام والاعتماد المزدوج وتفادي التكرار والعكس المحكوم.",
+    "requestPayout": "طلب صرف",
+    "createTitle": "إنشاء طلب صرف للمالك",
+    "ownerLabel": "المالك *",
+    "selectOwner": "اختر المالك…",
+    "methodLabel": "طريقة الدفع",
+    "requestedAmount": "المبلغ المطلوب",
+    "deductions": "الاستقطاعات",
+    "retentions": "المحتجزات",
+    "submitRequest": "إرسال الطلب",
+    "empty": "لا توجد طلبات صرف حتى الآن.",
+    "columns": {
+      "payoutNo": "رقم الصرف",
+      "owner": "المالك",
+      "methodBank": "الطريقة / البنك",
+      "netPayable": "صافي المستحق",
+      "paid": "المدفوع"
+    },
+    "actions": {
+      "approve": "اعتماد",
+      "process": "تنفيذ",
+      "confirmPaid": "تأكيد الدفع",
+      "reverse": "عكس الصرف"
+    },
+    "externalRefPrompt": "أدخل مرجع التحويل البنكي أو عملية الدفع:",
+    "reversePrompt": "سبب العكس المحكوم لعملية الصرف:",
+    "toasts": {
+      "created": "تم إنشاء طلب الصرف (بانتظار الاعتماد).",
+      "statusChanged": "تم نقل عملية الصرف إلى حالة {{status}}."
+    }
+  },
+  "documents": {
+    "title": "خزنة مستندات الملاك",
+    "subtitle": "تخزين خاص ومشفّر لوثائق الهوية وصكوك الملكية والوكالات وإثباتات البنوك والأحكام القضائية مع تنزيلات موقّعة ومدقّقة.",
+    "expiringOnly": "المنتهية / قريبة الانتهاء فقط",
+    "uploadDocument": "رفع مستند",
+    "uploadTitle": "رفع مستند خاص للمالك",
+    "ownerLabel": "المالك *",
+    "selectOwner": "اختر المالك…",
+    "categoryLabel": "فئة المستند *",
+    "titleEn": "العنوان (بالإنجليزية) *",
+    "titleAr": "العنوان (بالعربية) *",
+    "referenceNumber": "رقم المرجع",
+    "expiryDate": "تاريخ الانتهاء",
+    "fileLabel": "الملف (PDF أو صورة أو DOC أو XLS ≤ ٢٥ ميجابايت) *",
+    "uploading": "جارٍ الرفع…",
+    "empty": "لا توجد مستندات ملاك مطابقة.",
+    "columns": {
+      "document": "المستند",
+      "category": "الفئة",
+      "linkedEntity": "السجل المرتبط",
+      "expiry": "تاريخ الانتهاء",
+      "verification": "حالة التحقق"
+    },
+    "verify": "توثيق",
+    "archivePrompt": "سبب الأرشفة:",
+    "uploadFailed": "تعذّر رفع الملف.",
+    "toasts": {
+      "selectFile": "يرجى اختيار ملف أولاً.",
+      "uploaded": "تم رفع مستند المالك الخاص بنجاح.",
+      "verified": "تم توثيق المستند بنجاح.",
+      "archived": "تمت الأرشفة."
+    }
+  },
+  "reports": {
+    "title": "تقارير الملاك والملكية",
+    "subtitle": "تصدير ملفات Excel (.xlsx) عبر الخادم حسب الصلاحيات وبالاعتماد على استعلامات PostgreSQL الحية المحمية بسياسات RLS.",
+    "directoryCardTitle": "تقرير دليل الملاك",
+    "directoryCardBody": "يصدّر جميع الملاك النشطين مع الأسماء باللغتين والنوع القانوني والتصنيف وحالة التحقق وبيانات التواصل وسياسة الصرف (دون كشف البيانات السرية أو الآيبان).",
+    "exportOwners": "تصدير الملاك (.xlsx)",
+    "registryCardTitle": "تقرير سجل الملكية",
+    "registryCardBody": "يصدّر جميع حصص الملكية القانونية وحقوق الانتفاع النشطة على مستوى العقار والمبنى والوحدة مع حالات التحقق وتواريخ السريان.",
+    "exportOwnership": "تصدير الملكية (.xlsx)",
+    "downloaded": "تم تنزيل {{fileName}}"
+  }
+}

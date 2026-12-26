@@ -1,0 +1,38 @@
+{
+  "approvals": {
+    "title": "Workflow Approvals",
+    "subtitle": "Review pending employee creation, transfer, termination, and role assignment requests.",
+    "type": "Type",
+    "requestedBy": "Requested By",
+    "date": "Date",
+    "status": "Status",
+    "actions": "Actions",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approvedToast": "Request approved",
+    "rejectedToast": "Request rejected",
+    "actionFailed": "Action failed",
+    "emptyTitle": "No approval requests",
+    "emptyDescription": "Enable approval requirements in Company Settings to route actions here."
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "subtitle": "Immutable append-only security and business event ledger protected by PostgreSQL trigger.",
+    "searchPlaceholder": "Search action, actor email, entity, or reason…",
+    "timestamp": "Timestamp",
+    "action": "Action",
+    "actor": "Actor",
+    "entity": "Entity",
+    "reason": "Reason",
+    "system": "system",
+    "empty": "No audit entries found."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Stay updated on approvals, assignments, and important system alerts.",
+    "open": "Open",
+    "markRead": "Mark read",
+    "emptyTitle": "All caught up",
+    "emptyDescription": "You have no notifications."
+  }
+}

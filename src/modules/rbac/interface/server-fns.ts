@@ -93,7 +93,7 @@ export const getRoleFn = createServerFn({ method: 'GET' })
         const role = await tx.role.findUnique({
           where: { id: data.id },
           include: {
-            company: { select: { id: true, code: true, legalNameEn: true } },
+            company: { select: { id: true, code: true, legalNameEn: true, legalNameAr: true } },
             rolePermissions: { include: { permission: true } },
             roleAssignments: {
               where: { status: 'ACTIVE' },
@@ -268,7 +268,7 @@ export const listRoleAssignmentsFn = createServerFn({ method: 'GET' })
           include: {
             userProfile: { select: { id: true, email: true, displayName: true, accountStatus: true } },
             role: { select: { id: true, code: true, nameEn: true, nameAr: true, scopeType: true, hierarchyRank: true } },
-            company: { select: { id: true, code: true, legalNameEn: true } },
+            company: { select: { id: true, code: true, legalNameEn: true, legalNameAr: true } },
             scopes: { include: { dataScope: true } },
           },
           orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],

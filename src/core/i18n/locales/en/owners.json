@@ -1,0 +1,558 @@
+{
+  "title": "Owners & Ownership",
+  "subtitle": "Manage owners, ownership stakes, joint groups, transfers, agreements, and payouts.",
+  "share": "Ownership share",
+  "enums": {
+    "ownerType": {
+      "INDIVIDUAL": "Individual",
+      "COMPANY": "Company",
+      "ORGANIZATION": "Organization",
+      "LEGAL_ENTITY": "Other Legal Entity"
+    },
+    "classification": {
+      "RETAIL": "Retail",
+      "HIGH_NET_WORTH": "High Net Worth",
+      "CORPORATE": "Corporate",
+      "INSTITUTIONAL": "Institutional",
+      "GOVERNMENT": "Government",
+      "FAMILY_OFFICE": "Family Office",
+      "DEVELOPER": "Developer",
+      "OTHER": "Other"
+    },
+    "scopeLevel": {
+      "PROPERTY": "Property",
+      "BUILDING": "Building",
+      "UNIT": "Unit"
+    },
+    "ownershipType": {
+      "FULL": "Full Ownership",
+      "JOINT": "Joint Ownership",
+      "FRACTIONAL": "Fractional",
+      "CORPORATE": "Corporate",
+      "UNDIVIDED_SHARE": "Undivided Share"
+    },
+    "rightType": {
+      "LEGAL_OWNERSHIP": "Legal Ownership",
+      "USUFRUCT": "Usufruct",
+      "SURFACE_RIGHT": "Surface Right",
+      "LONG_LEASEHOLD": "Long Leasehold",
+      "OTHER_REAL_RIGHT": "Other Real Right"
+    },
+    "approvalPolicy": {
+      "UNANIMOUS": "Unanimous Approval",
+      "MAJORITY_OF_OWNERS": "Majority of Owners",
+      "OWNERSHIP_WEIGHTED_MAJORITY": "Ownership-Weighted Majority",
+      "AUTHORIZED_REPRESENTATIVE": "Authorized Representative",
+      "CONTRACT_BASED": "Contract-Based",
+      "LEGALLY_REQUIRED": "Legally Required"
+    },
+    "transferType": {
+      "FULL_TRANSFER": "Full Transfer",
+      "PARTIAL_TRANSFER": "Partial Transfer",
+      "SALE": "Sale",
+      "INHERITANCE": "Inheritance",
+      "GIFT": "Gift",
+      "LEGAL_SETTLEMENT": "Legal Settlement",
+      "OWNERSHIP_CORRECTION": "Ownership Correction",
+      "COMPANY_RESTRUCTURING": "Company Restructuring"
+    },
+    "agreementType": {
+      "PROPERTY_MANAGEMENT": "Property Management",
+      "OWNER_FINANCIAL": "Owner Financial",
+      "JOINT_OWNERSHIP": "Joint Ownership",
+      "SPECIAL_AUTHORIZATION": "Special Authorization"
+    },
+    "distributionMethod": {
+      "OWNERSHIP_PERCENTAGE": "Ownership %",
+      "FIXED_PERCENTAGE": "Fixed % (Independent)",
+      "FIXED_AMOUNT": "Fixed Amount",
+      "CUSTOM": "Custom",
+      "PRIORITY_BASED": "Priority-Based",
+      "HYBRID": "Hybrid"
+    },
+    "ledgerEntryType": {
+      "RENTAL_INCOME": "Rental Income",
+      "OTHER_INCOME": "Other Income",
+      "MANAGEMENT_FEE": "Management Fee",
+      "MAINTENANCE_EXPENSE": "Maintenance Expense",
+      "UTILITIES": "Utilities",
+      "INSURANCE": "Insurance",
+      "TAXES": "Taxes",
+      "RETENTION": "Retention",
+      "ADJUSTMENT": "Adjustment",
+      "PAYOUT": "Payout",
+      "REVERSAL": "Reversal"
+    },
+    "ledgerBasis": {
+      "COLLECTED": "Collected (Cash)",
+      "ACCRUED": "Accrued"
+    },
+    "ledgerDirection": {
+      "CREDIT": "Credit (+)",
+      "DEBIT": "Debit (-)"
+    },
+    "paymentMethod": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank Transfer",
+      "CHEQUE": "Cheque",
+      "OTHER": "Other"
+    },
+    "expiryState": {
+      "EXPIRED": "Expired",
+      "EXPIRING_SOON": "Expiring Soon",
+      "VALID": "Valid",
+      "NO_EXPIRY": "No Expiry"
+    },
+    "contactType": {
+      "MOBILE": "Mobile",
+      "PHONE": "Phone",
+      "EMAIL": "Email",
+      "WHATSAPP": "WhatsApp",
+      "OTHER": "Other"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "PHONE": "Phone",
+      "SMS": "SMS",
+      "WHATSAPP": "WhatsApp",
+      "IN_PERSON": "In Person",
+      "LETTER": "Letter",
+      "PORTAL": "Portal"
+    },
+    "authority": {
+      "sign": "Sign",
+      "transfer": "Transfer",
+      "payout": "Payout",
+      "general": "General"
+    },
+    "voteOutcome": {
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PENDING": "Pending",
+      "NO_QUORUM": "No Quorum"
+    }
+  },
+  "bar": {
+    "ariaTotal": "Ownership total {{percent}}",
+    "segmentVerified": "{{label}}: {{percent}} (Verified)",
+    "segmentPending": "{{label}}: {{percent}} (Pending)",
+    "unallocated": "Unallocated: {{percent}}",
+    "completeRounding": "Complete (0.01% rounding remainder)",
+    "incomplete": "Incomplete ({{percent}} remaining)",
+    "complete": "100.00% Complete"
+  },
+  "dashboard": {
+    "title": "Owners & Ownership Dashboard",
+    "subtitle": "Real-time legal ownership completeness, agreements, financial entitlements, payouts, and document compliance.",
+    "loadError": "Failed to load owners dashboard.",
+    "registryLink": "Ownership Registry",
+    "manageOwners": "Manage Owners",
+    "kpis": {
+      "totalOwners": "Total Owners",
+      "activeOwners": "Active Owners",
+      "pendingVerification": "Pending Verification",
+      "managedProperties": "Managed Properties",
+      "verifiedOwnerships": "Verified Ownerships",
+      "incompleteOwnerships": "Incomplete Ownerships",
+      "pendingTransfers": "Pending Transfers",
+      "activeAgreements": "Active Agreements",
+      "activeAgreementsValue": "{{active}} ({{expiring}} expiring)",
+      "outstandingEntitlements": "Outstanding Entitlements",
+      "pendingFailedPayouts": "Pending / Failed Payouts",
+      "expiringDocuments": "Expiring Documents",
+      "openDisputes": "Open Disputes"
+    },
+    "distributionTitle": "Owners Distribution by Legal Type",
+    "distributionEmpty": "No active owners registered yet.",
+    "recentActivityTitle": "Recent Owners & Ownership Activity",
+    "recentActivityEmpty": "No recent audit events recorded.",
+    "systemActor": "System"
+  },
+  "directory": {
+    "title": "Owners Directory",
+    "subtitle": "Manage individual, corporate, and institutional owners with encrypted PII, duplicate detection, and lifecycle governance.",
+    "excelExport": "Excel",
+    "mergeDuplicates": "Merge Duplicates",
+    "mergeTitle": "Controlled Owner Merge",
+    "mergeWarning": "Source owner will be archived (never deleted) and linked to the surviving target owner. Historical ownership & financial records remain immutable.",
+    "mergeSourceLabel": "Duplicate Source Owner",
+    "mergeSourcePlaceholder": "Select source owner…",
+    "mergeTargetLabel": "Surviving Target Owner",
+    "mergeTargetPlaceholder": "Select target owner…",
+    "mergeReasonLabel": "Reason *",
+    "mergeReasonPlaceholder": "Duplicate national ID verified by legal team",
+    "confirmMerge": "Confirm Merge",
+    "registerOwner": "Register Owner",
+    "registerTitle": "Register New Owner",
+    "ownerType": "Owner Type",
+    "classification": "Classification",
+    "nameEn": "Name (EN) *",
+    "nameAr": "Name (AR) *",
+    "nationalIdEncrypted": "National ID (encrypted)",
+    "passportEncrypted": "Passport No (encrypted)",
+    "taxRegEncrypted": "Tax Reg No (encrypted)",
+    "commercialRegEncrypted": "Commercial Reg (encrypted)",
+    "saveOwner": "Save Owner",
+    "searchPlaceholder": "Search by code, name, email, or phone…",
+    "allTypes": "All Types",
+    "allStatuses": "All Statuses",
+    "loading": "Loading owners…",
+    "empty": "No owners found matching the current filters.",
+    "columns": {
+      "code": "Code",
+      "owner": "Owner",
+      "typeClass": "Type / Class",
+      "contact": "Contact",
+      "assetsBanksDocs": "Assets / Banks / Docs"
+    },
+    "paginationSummary": "Page {{page}} of {{totalPages}} ({{total}} total)",
+    "toasts": {
+      "created": "Owner registered.",
+      "merged": "Duplicate owner merged and archived safely.",
+      "exported": "Excel exported."
+    }
+  },
+  "detail": {
+    "backToOwners": "Back to Owners",
+    "notFound": "Owner not found.",
+    "submitForVerification": "Submit for Verification",
+    "verifyAndActivate": "Verify & Activate",
+    "suspend": "Suspend",
+    "kpi": {
+      "accruedIncome": "Accrued Income",
+      "collectedIncome": "Collected Income",
+      "totalPayouts": "Total Payouts",
+      "netLedgerBalance": "Net Ledger Balance"
+    },
+    "tabs": {
+      "overview": "Overview & PII",
+      "properties": "Properties ({{count}})",
+      "banks": "Bank Accounts ({{count}})",
+      "reps": "Representatives ({{count}})",
+      "agreements": "Agreements ({{count}})",
+      "comms": "Comms & Audit"
+    },
+    "identifiersTitle": "Legal & Encrypted Identifiers",
+    "fields": {
+      "nationalId": "National ID",
+      "passportNo": "Passport No",
+      "taxRegistrationNo": "Tax Registration",
+      "commercialRegistrationNo": "Commercial Reg"
+    },
+    "reveal": "Reveal",
+    "revealReason": "Authorized compliance review from Owner Profile",
+    "contactsTitle": "Contacts & Quick Add",
+    "primary": "Primary",
+    "contactPlaceholder": "+9665…",
+    "noProperties": "No properties assigned yet.",
+    "present": "Present",
+    "openEnd": "Open",
+    "columns": {
+      "scope": "Scope",
+      "target": "Target",
+      "rightType": "Right Type",
+      "sharePct": "Share %",
+      "effective": "Effective",
+      "bank": "Bank",
+      "accountHolder": "Account Holder",
+      "ibanMasked": "IBAN (Masked)",
+      "poaNumber": "POA #",
+      "authority": "Authority",
+      "period": "Period",
+      "agreementNumber": "Number",
+      "title": "Title"
+    },
+    "verify": "Verify",
+    "addBankTitle": "Add Bank Account",
+    "bankNamePlaceholder": "Bank Name",
+    "accountHolderPlaceholder": "Account Holder",
+    "ibanPlaceholder": "IBAN (encrypted)",
+    "addRepTitle": "Add Authorized Representative",
+    "repFullNameEnPlaceholder": "Full Name (EN)",
+    "repPoaPlaceholder": "POA Number",
+    "addRep": "Add Rep",
+    "commsTitle": "Communication History",
+    "logNote": "Log Note",
+    "subjectPlaceholder": "Subject",
+    "detailsPlaceholder": "Details…",
+    "log": "Log",
+    "auditTitle": "Audit Activity",
+    "toasts": {
+      "statusChanged": "Owner moved to {{status}}.",
+      "piiRevealed": "Sensitive field revealed & audited.",
+      "contactAdded": "Contact added.",
+      "bankVerified": "Bank verified.",
+      "bankAdded": "Bank account added (encrypted).",
+      "repAdded": "Representative added.",
+      "commLogged": "Communication logged."
+    }
+  },
+  "registry": {
+    "title": "Ownership Registry",
+    "subtitle": "Legal ownership & usufruct rights at Property, Building, and Unit levels with cross-level double-count protection.",
+    "showHistorical": "Show Historical",
+    "addShare": "Add Ownership Share",
+    "assignTitle": "Assign Legal Ownership Share",
+    "propertyLabel": "Property *",
+    "selectProperty": "Select property…",
+    "ownerLabel": "Owner *",
+    "selectOwner": "Select owner…",
+    "rightType": "Right Type",
+    "ownershipType": "Ownership Type",
+    "sharePercentage": "Share Percentage (≤ 100%)",
+    "effectiveFrom": "Effective From",
+    "saveShare": "Save Share",
+    "empty": "No ownership shares recorded yet.",
+    "incompleteBadge": "Incomplete ({{percent}})",
+    "columns": {
+      "owner": "Owner",
+      "sharePct": "Share %",
+      "effective": "Effective"
+    },
+    "present": "Present",
+    "verify": "Verify",
+    "approve": "Approve",
+    "toasts": {
+      "created": "Ownership share added (pending verification).",
+      "verified": "Share verified.",
+      "approved": "Share approved & locked."
+    }
+  },
+  "jointGroups": {
+    "title": "Joint Ownership Groups",
+    "subtitle": "Configure co-owner groups, voting policies, owner approvals (silence never equals approval by default), and disputes.",
+    "createGroup": "Create Group",
+    "createTitle": "Create Joint Ownership Group",
+    "nameEn": "Name (EN) *",
+    "nameAr": "Name (AR) *",
+    "propertyLabel": "Property *",
+    "approvalPolicy": "Approval Policy",
+    "primaryMember": "Primary Member *",
+    "secondMember": "Second Member",
+    "sharePct": "Share %",
+    "selectOwner": "Select owner…",
+    "empty": "No joint ownership groups created yet.",
+    "quorum": "Quorum {{percent}}",
+    "silenceNotApproval": "Silence ≠ Approval",
+    "propertyMeta": "Property:",
+    "primaryContactMeta": "Primary contact:",
+    "primaryContactNote": "(communication only, not extra voting power).",
+    "memberShare": "{{percent}} share",
+    "approve": "Approve",
+    "disputesCount": "Disputes: {{count}}",
+    "logDispute": "Log Dispute",
+    "disputePrompt": "Dispute title:",
+    "disputeDescription": "Logged from group {{code}}",
+    "toasts": {
+      "created": "Joint ownership group created.",
+      "voteRecorded": "Vote recorded for {{name}}.",
+      "disputeLogged": "Ownership dispute logged."
+    }
+  },
+  "transfers": {
+    "title": "Ownership Transfers",
+    "subtitle": "Controlled atomic workflow: Draft → Ownership Verification → Document Review → Approval (SoD) → Execution → Reconciliation → Completed.",
+    "newRequest": "New Transfer Request",
+    "createTitle": "Create Ownership Transfer",
+    "transferType": "Transfer Type",
+    "sourceShare": "Source Ownership Share",
+    "selectShare": "Select share (or pick property below)",
+    "propertyLabel": "Property *",
+    "selectProperty": "Select property…",
+    "recipientLabel": "New Owner (Recipient) *",
+    "selectRecipient": "Select recipient…",
+    "transferredPct": "Transferred %",
+    "effectiveDate": "Effective Date",
+    "transferPrice": "Transfer Price",
+    "reasonLabel": "Reason / Legal Reference",
+    "createRequest": "Create Request",
+    "empty": "No ownership transfer requests yet.",
+    "effectiveMeta": "Effective:",
+    "priceMeta": "Price:",
+    "activeLeasesPreserved": "Active Leases Preserved",
+    "leaseReview": "Lease Review",
+    "priorLiabilitiesExcluded": "Prior Liabilities Excluded",
+    "assumesLiabilities": "Assumes Liabilities",
+    "before": "Before",
+    "newIssue": "New Issue",
+    "recipientMeta": "Recipient (+{{percent}})",
+    "actions": {
+      "startVerification": "Start Verification",
+      "documentReview": "Document Review",
+      "submitForApproval": "Submit for Approval",
+      "approveTransfer": "Approve Transfer",
+      "executeAtomically": "Execute Atomically",
+      "markCompleted": "Mark Completed",
+      "reverseTransfer": "Reverse Transfer"
+    },
+    "confirmExecute": "Execute ownership transfer atomically? Prior shares will be ended immutably.",
+    "reversePrompt": "Reason for controlled reversal:",
+    "toasts": {
+      "created": "Ownership transfer request created.",
+      "statusChanged": "Transfer moved to {{status}}.",
+      "reversed": "Controlled reversal transfer drafted."
+    }
+  },
+  "agreements": {
+    "title": "Owner Agreements & Immutable Versions",
+    "subtitle": "Manage Property Management, Financial, Joint Ownership, and Special Authorization agreements with independent revenue distribution rules.",
+    "newAgreement": "New Agreement",
+    "createTitle": "Create Owner Agreement",
+    "agreementType": "Agreement Type",
+    "branchLabel": "Branch *",
+    "titleEn": "Title (EN) *",
+    "titleAr": "Title (AR) *",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "ownerParty": "Owner Party *",
+    "selectOwner": "Select owner…",
+    "propertyScope": "Property Scope",
+    "distributionMethod": "Distribution Method",
+    "distributionPct": "Distribution %",
+    "createAgreement": "Create Agreement",
+    "empty": "No owner agreements created yet.",
+    "periodMeta": "Period:",
+    "partiesMeta": "Parties:",
+    "versionLabel": "Version v{{version}} — {{summary}}",
+    "snapshotFallback": "Snapshot",
+    "rulesMeta": "Rules:",
+    "defaultLegalShare": "Default legal share",
+    "approve": "Approve",
+    "createNewVersion": "Create New Version",
+    "terminate": "Terminate",
+    "versionPrompt": "Describe change for new version:",
+    "terminatePrompt": "Termination reason (financial obligations preserved):",
+    "toasts": {
+      "selectBranch": "Select a branch first.",
+      "created": "Owner agreement & v1 created.",
+      "versionApproved": "Version v{{version}} approved & locked.",
+      "versionCreated": "New agreement version created.",
+      "terminated": "Agreement terminated."
+    }
+  },
+  "financials": {
+    "title": "Owner Financials, Ledger & Statements",
+    "subtitle": "Immutable owner financial sub-ledger distinguishing Accrued vs Collected cash, Payable, Paid, Retained, and Disputed balances.",
+    "kpi": {
+      "accrued": "Accrued (Pending Collection)",
+      "collected": "Collected (Cash In)",
+      "payable": "Payable Balance",
+      "paid": "Paid Out",
+      "fees": "Management Fees",
+      "expenses": "Expenses",
+      "retained": "Retentions Held",
+      "disputed": "Disputed Amount"
+    },
+    "tabs": {
+      "ledger": "Immutable Owner Ledger",
+      "statements": "Owner Statements ({{count}})"
+    },
+    "postEntryTitle": "Post Ledger Entry (Idempotent & Immutable)",
+    "selectOwner": "Select owner…",
+    "amountPlaceholder": "Amount",
+    "descriptionPlaceholder": "Description",
+    "columns": {
+      "entryNo": "Entry #",
+      "owner": "Owner",
+      "category": "Category",
+      "basis": "Basis",
+      "debit": "Debit",
+      "credit": "Credit",
+      "statementNo": "Statement #",
+      "period": "Period",
+      "collected": "Collected",
+      "closing": "Closing",
+      "exportActions": "Export / Actions"
+    },
+    "generateTitle": "Generate Statement from Ledger",
+    "startDate": "Start",
+    "endDate": "End",
+    "generateStatement": "Generate Statement",
+    "pdf": "PDF",
+    "excel": "Excel",
+    "finalize": "Finalize",
+    "toasts": {
+      "entryPosted": "Ledger entry posted immutably.",
+      "statementGenerated": "Statement generated from ledger.",
+      "statementFinalized": "Statement finalized & locked.",
+      "exported": "Statement exported as {{format}}."
+    }
+  },
+  "payouts": {
+    "title": "Owner Payouts",
+    "subtitle": "Enforces payable balance limits, verified bank accounts, separation of duties (SoD), dual-approval thresholds, idempotency, and controlled reversals.",
+    "requestPayout": "Request Payout",
+    "createTitle": "Create Payout Request",
+    "ownerLabel": "Owner *",
+    "selectOwner": "Select owner…",
+    "methodLabel": "Method",
+    "requestedAmount": "Requested Amount",
+    "deductions": "Deductions",
+    "retentions": "Retentions",
+    "submitRequest": "Submit Request",
+    "empty": "No payout requests yet.",
+    "columns": {
+      "payoutNo": "Payout #",
+      "owner": "Owner",
+      "methodBank": "Method / Bank",
+      "netPayable": "Net Payable",
+      "paid": "Paid"
+    },
+    "actions": {
+      "approve": "Approve",
+      "process": "Process",
+      "confirmPaid": "Confirm Paid",
+      "reverse": "Reverse"
+    },
+    "externalRefPrompt": "Enter bank/payment execution reference:",
+    "reversePrompt": "Reason for controlled payout reversal:",
+    "toasts": {
+      "created": "Payout request created (pending approval).",
+      "statusChanged": "Payout moved to {{status}}."
+    }
+  },
+  "documents": {
+    "title": "Owner Documents Vault",
+    "subtitle": "Private encrypted-bucket storage for IDs, title deeds, POAs, bank proofs, and court orders with audited signed downloads.",
+    "expiringOnly": "Expiring / Expired Only",
+    "uploadDocument": "Upload Document",
+    "uploadTitle": "Upload Private Owner Document",
+    "ownerLabel": "Owner *",
+    "selectOwner": "Select owner…",
+    "categoryLabel": "Document Category *",
+    "titleEn": "Title (EN) *",
+    "titleAr": "Title (AR) *",
+    "referenceNumber": "Reference #",
+    "expiryDate": "Expiry Date",
+    "fileLabel": "File (PDF, Image, DOC, XLS ≤ 25 MB) *",
+    "uploading": "Uploading…",
+    "empty": "No owner documents found.",
+    "columns": {
+      "document": "Document",
+      "category": "Category",
+      "linkedEntity": "Linked Entity",
+      "expiry": "Expiry",
+      "verification": "Verification"
+    },
+    "verify": "Verify",
+    "archivePrompt": "Archive reason:",
+    "uploadFailed": "File upload failed.",
+    "toasts": {
+      "selectFile": "Select a file first.",
+      "uploaded": "Private owner document uploaded.",
+      "verified": "Document verified.",
+      "archived": "Archived."
+    }
+  },
+  "reports": {
+    "title": "Owners & Ownership Reports",
+    "subtitle": "Permission-gated server-generated Excel (.xlsx) exports backed by live PostgreSQL RLS-scoped queries.",
+    "directoryCardTitle": "Owners Directory Report",
+    "directoryCardBody": "Exports all active owners with bilingual names, legal type, classification, verification status, contacts, and payout policy (zero raw PII/IBAN exposed).",
+    "exportOwners": "Export Owners (.xlsx)",
+    "registryCardTitle": "Ownership Registry Report",
+    "registryCardBody": "Exports all active legal ownership and usufruct shares across Property, Building, and Unit levels with verification statuses and effective dates.",
+    "exportOwnership": "Export Ownership (.xlsx)",
+    "downloaded": "Downloaded {{fileName}}"
+  }
+}

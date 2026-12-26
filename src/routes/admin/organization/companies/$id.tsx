@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,10 @@ import { PageHeader } from '@/components/ui/page-header'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatInteger, getSiteName, pickLocalized, translateError } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import {
   changeCompanyStatusFn,
   getCompanyFn,
@@ -25,6 +29,8 @@ export const Route = createFileRoute('/admin/organization/companies/$id')({
 
 function CompanyDetailsPage() {
   const { id } = Route.useParams()
+  const { t } = useTranslation(['org', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
   const queryClient = useQueryClient()
   const [suspendOpen, setSuspendOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -35,8 +41,14 @@ function CompanyDetailsPage() {
   })
 
   const company = query.data
+  const pageTitle = company
+    ? `${pickLocalized(company.legalNameEn, company.legalNameAr, locale)} | ${getSiteName(locale, t('app.name', { ns: 'common' }))}`
+    : `${t('companies.details.pageTitle')} | ${getSiteName(locale, t('app.name', { ns: 'common' }))}`
+
+  useLocalizedDocumentTitle(pageTitle)
+
   if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
-  if (!company) return <div className="text-sm text-red-700">Company not found.</div>
+  if (!company) return <div className="text-sm text-red-700">{t('companies.notFound')}</div>
 
   const s = company.settings
 
@@ -57,9 +69,9 @@ function CompanyDetailsPage() {
         },
       })
       await queryClient.invalidateQueries({ queryKey: queryKeys.company(id) })
-      toast.success('Settings updated')
+      toast.success(t('companies.settingsUpdated'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update settings')
+      toast.error(translateError(err, t))
     }
   }
 
@@ -67,31 +79,64 @@ function CompanyDetailsPage() {
     try {
       await changeCompanyStatusFn({ data: { id: company.id, status, reason } })
       await queryClient.invalidateQueries({ queryKey: queryKeys.company(id) })
-      toast.success(`Company status set to ${status}`)
+      toast.success(
+        t('companies.statusUpdated', {
+          status: t(`status.${status}`, { ns: 'common' }),
+        }),
+      )
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Status update failed')
+      toast.error(translateError(err, t))
     }
   }
+
+  const primaryName = pickLocalized(company.legalNameEn, company.legalNameAr, locale)
+  const secondaryName = locale === 'AR' ? company.legalNameEn : company.legalNameAr
+  const typeLabel = t(`companyTypes.${company.companyType}` as never, {
+    defaultValue: company.companyType.replace('_', ' '),
+  })
+
+  const settingItems = [
+    {
+      key: 'allowMultipleHeadOffices',
+      title: t('companies.details.allowMultipleHeadOfficesTitle'),
+      desc: t('companies.details.allowMultipleHeadOfficesDesc'),
+    },
+    {
+      key: 'requireEmployeeApproval',
+      title: t('companies.details.requireEmployeeApprovalTitle'),
+      desc: t('companies.details.requireEmployeeApprovalDesc'),
+    },
+    {
+      key: 'requireTransferApproval',
+      title: t('companies.details.requireTransferApprovalTitle'),
+      desc: t('companies.details.requireTransferApprovalDesc'),
+    },
+    {
+      key: 'autoRevokeAccessOnTermination',
+      title: t('companies.details.autoRevokeAccessOnTerminationTitle'),
+      desc: t('companies.details.autoRevokeAccessOnTerminationDesc'),
+    },
+  ] as const
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${company.legalNameEn} (${company.code})`}
-        subtitle={`${company.legalNameAr} · ${company.companyType.replace('_', ' ')}`}
+        title={`${primaryName} (${company.code})`}
+        subtitle={`${secondaryName && secondaryName !== primaryName ? `${secondaryName} · ` : ''}${typeLabel}`}
         actions={
           <>
             <StatusBadge status={company.status} />
             {company.status === 'ACTIVE' ? (
               <Button variant="destructive" size="sm" onClick={() => setSuspendOpen(true)}>
-                Suspend Company
+                {t('companies.suspendCompany')}
               </Button>
             ) : (
               <Button size="sm" onClick={() => handleStatusChange('ACTIVE')}>
-                Activate Company
+                {t('companies.activateCompany')}
               </Button>
             )}
             <Button variant="outline" size="sm" asChild>
-              <Link to="/admin/organization/companies">Back</Link>
+              <Link to="/admin/organization/companies">{t('app.back', { ns: 'common' })}</Link>
             </Button>
           </>
         }
@@ -99,29 +144,68 @@ function CompanyDetailsPage() {
 
       <Tabs defaultValue="overview">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="branches">Branches ({company._count.branches})</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="overview">{t('companies.details.tabOverview')}</TabsTrigger>
+          <TabsTrigger value="branches">
+            {t('companies.details.tabBranches', {
+              count: formatInteger(company._count.branches, locale),
+            })}
+          </TabsTrigger>
+          <TabsTrigger value="settings">{t('companies.details.tabSettings')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle className="text-base">Legal & Registration</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle className="text-base">{t('companies.details.legalRegistration')}</CardTitle>
+              </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Code (Immutable)</span><span className="font-mono font-semibold">{company.code}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Tax Reg. No</span><span>{company.taxRegistrationNo ?? '—'}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Commercial Reg.</span><span>{company.commercialRegistrationNo ?? '—'}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Subscription Ref</span><span>{company.subscriptionRef ?? '—'}</span></div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('companies.details.codeImmutable')}</span>
+                  <span className="font-mono font-semibold" dir="ltr">{company.code}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('taxNo')}</span>
+                  <span dir="ltr">{company.taxRegistrationNo ?? '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('crNo')}</span>
+                  <span dir="ltr">{company.commercialRegistrationNo ?? '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('companies.details.subscriptionRef')}</span>
+                  <span dir="ltr">{company.subscriptionRef ?? '—'}</span>
+                </div>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle className="text-base">Localization & Contact</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle className="text-base">{t('companies.details.localizationContact')}</CardTitle>
+              </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Country / City</span><span>{company.country.nameEn} {company.city ? `/ ${company.city.nameEn}` : ''}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Currency</span><span className="font-medium">{company.currency.code} ({company.currency.symbol})</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Timezone</span><span>{company.timezone.ianaName}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Email / Phone</span><span>{company.email ?? '—'} / {company.phone ?? '—'}</span></div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('companies.details.countryCity')}</span>
+                  <span>
+                    {pickLocalized(company.country.nameEn, company.country.nameAr, locale)}
+                    {company.city ? ` / ${pickLocalized(company.city.nameEn, company.city.nameAr, locale)}` : ''}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('currency')}</span>
+                  <span className="font-medium" dir="ltr">
+                    {company.currency.code} ({company.currency.symbol})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('timezone')}</span>
+                  <span dir="ltr">{company.timezone.ianaName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t('companies.details.emailPhone')}</span>
+                  <span dir="ltr">
+                    {company.email ?? '—'} / {company.phone ?? '—'}
+                  </span>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -133,23 +217,40 @@ function CompanyDetailsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Branch Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>{t('app.code', { ns: 'common' })}</TableHead>
+                    <TableHead>{t('companies.details.branchName')}</TableHead>
+                    <TableHead>{t('app.type', { ns: 'common' })}</TableHead>
+                    <TableHead>{t('app.status', { ns: 'common' })}</TableHead>
+                    <TableHead>{t('app.actions', { ns: 'common' })}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {company.branches.map((b) => (
                     <TableRow key={b.id}>
-                      <TableCell className="font-mono text-xs">{b.code}</TableCell>
-                      <TableCell className="font-medium">{b.nameEn} {b.isHeadOffice && <span className="ms-2 rounded bg-cobalt-soft px-1.5 py-0.5 text-[10px] font-bold text-tint-teal-ink">HQ</span>}</TableCell>
-                      <TableCell className="text-xs">{b.branchType}</TableCell>
-                      <TableCell><StatusBadge status={b.status} /></TableCell>
+                      <TableCell className="font-mono text-xs" dir="ltr">{b.code}</TableCell>
+                      <TableCell className="font-medium">
+                        {pickLocalized(b.nameEn, b.nameAr, locale)}
+                        {b.isHeadOffice && (
+                          <span className="ms-2 rounded bg-cobalt-soft px-1.5 py-0.5 text-[10px] font-bold text-tint-teal-ink">
+                            {t('orgChart.hqBadge')}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {t(`branchTypes.${b.branchType}` as never, {
+                          defaultValue: b.branchType,
+                        })}
+                      </TableCell>
                       <TableCell>
-                        <Link to="/admin/organization/branches/$id" params={{ id: b.id }} className="text-xs text-cobalt hover:underline">
-                          View
+                        <StatusBadge status={b.status} />
+                      </TableCell>
+                      <TableCell>
+                        <Link
+                          to="/admin/organization/branches/$id"
+                          params={{ id: b.id }}
+                          className="text-xs text-cobalt hover:underline"
+                        >
+                          {t('app.view', { ns: 'common' })}
                         </Link>
                       </TableCell>
                     </TableRow>
@@ -163,21 +264,21 @@ function CompanyDetailsPage() {
         <TabsContent value="settings">
           {s && (
             <Card>
-              <CardHeader><CardTitle className="text-base">Company Governance & Security Settings</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle className="text-base">{t('companies.details.settingsTitle')}</CardTitle>
+              </CardHeader>
               <CardContent className="space-y-4">
-                {[
-                  { key: 'allowMultipleHeadOffices', title: 'Allow Multiple Active Head Offices', desc: 'Disable to enforce a strict single active head office via DB trigger.' },
-                  { key: 'requireEmployeeApproval', title: 'Require Approval on Employee Creation', desc: 'New employees enter PENDING_APPROVAL until reviewed.' },
-                  { key: 'requireTransferApproval', title: 'Require Approval on Employee Transfers', desc: 'Transfers route through the Approvals queue.' },
-                  { key: 'autoRevokeAccessOnTermination', title: 'Auto-Revoke Access on Termination', desc: 'Immediately deny permissions for terminated/suspended employees.' },
-                ].map((item) => (
-                  <div key={item.key} className="flex items-center justify-between rounded-lg border border-border p-3">
+                {settingItems.map((item) => (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between rounded-lg border border-border p-3"
+                  >
                     <div>
                       <p className="text-sm font-medium text-foreground">{item.title}</p>
                       <p className="text-xs text-muted-foreground">{item.desc}</p>
                     </div>
                     <Switch
-                      checked={Boolean((s as unknown as Record<string, unknown>)[item.key])}
+                      checked={Boolean(s[item.key])}
                       onCheckedChange={(v) => handleToggleSetting(item.key, v)}
                     />
                   </div>
@@ -191,15 +292,20 @@ function CompanyDetailsPage() {
       <ConfirmDialog
         open={suspendOpen}
         onOpenChange={setSuspendOpen}
-        title="Suspend Company"
-        description="Suspending preserves all historical records while blocking operational access."
+        title={t('companies.suspendTitle')}
+        description={t('companies.suspendDescription')}
         destructive
-        confirmLabel="Suspend"
+        confirmLabel={t('companies.suspendConfirm')}
         onConfirm={() => handleStatusChange('SUSPENDED')}
       >
         <div className="space-y-1.5">
-          <Label htmlFor="suspendReason">Reason</Label>
-          <Input id="suspendReason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Compliance hold, restructuring..." />
+          <Label htmlFor="suspendReason">{t('companies.suspendReasonLabel')}</Label>
+          <Input
+            id="suspendReason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={t('companies.suspendReasonPlaceholder')}
+          />
         </div>
       </ConfirmDialog>
     </div>

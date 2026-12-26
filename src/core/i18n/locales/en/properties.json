@@ -1,0 +1,788 @@
+{
+  "title": "Property Management",
+  "subtitle": "Manage portfolio properties, structures, units, valuations, documents, and agreements.",
+  "form": {
+    "title": "Title",
+    "description": "Description",
+    "type": "Property Type",
+    "listingType": "Listing Type",
+    "status": "Status",
+    "priceCents": "Price (minor units / cents)",
+    "currency": "Currency",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "areaSqm": "Area (m²)",
+    "city": "City",
+    "address": "Address",
+    "images": "Image URLs (one per line)",
+    "featured": "Featured listing",
+    "published": "Published on public site",
+    "saveProperty": "Save property",
+    "saving": "Saving…",
+    "forSale": "For sale",
+    "forRent": "For rent",
+    "invalidUrls": "Enter valid URLs only."
+  },
+  "units": {
+    "sqm": "m²",
+    "netSuffix": "({{value}} net)",
+    "version": "v{{version}}",
+    "tolerance": "(tol {{value}}%)"
+  },
+  "enums": {
+    "propertyType": {
+      "APARTMENT": "Apartment",
+      "HOUSE": "House",
+      "VILLA": "Villa",
+      "LAND": "Land",
+      "COMMERCIAL": "Commercial",
+      "OTHER": "Other"
+    },
+    "listingType": {
+      "RENT": "Rent",
+      "SALE": "Sale"
+    },
+    "propertyStatus": {
+      "AVAILABLE": "Available",
+      "RENTED": "Rented",
+      "SOLD": "Sold",
+      "RESERVED": "Reserved"
+    },
+    "managementType": {
+      "COMPANY_OWNED": "Company Owned",
+      "MANAGED_ON_BEHALF": "Managed on Behalf"
+    },
+    "lifecycleStatus": {
+      "DRAFT": "Draft",
+      "PENDING_APPROVAL": "Pending Approval",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "UNDER_MAINTENANCE": "Under Maintenance",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Archived"
+    },
+    "approvalStatus": {
+      "DRAFT": "Draft",
+      "PENDING_APPROVAL": "Pending Approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "verificationStatus": {
+      "PENDING": "Pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    },
+    "buildingStatus": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "UNDER_MAINTENANCE": "Under Maintenance",
+      "UNDER_CONSTRUCTION": "Under Construction",
+      "ARCHIVED": "Archived"
+    },
+    "floorType": {
+      "BASEMENT": "Basement",
+      "GROUND": "Ground",
+      "MEZZANINE": "Mezzanine",
+      "REGULAR": "Regular",
+      "ROOF": "Roof",
+      "PENTHOUSE": "Penthouse"
+    },
+    "unitType": {
+      "APARTMENT": "Apartment",
+      "VILLA": "Villa",
+      "OFFICE": "Office",
+      "SHOP": "Shop",
+      "WAREHOUSE": "Warehouse",
+      "STUDIO": "Studio",
+      "PENTHOUSE": "Penthouse",
+      "LAND_PLOT": "Land Plot",
+      "PARKING": "Parking",
+      "OTHER": "Other"
+    },
+    "unitAvailability": {
+      "AVAILABLE": "Available",
+      "RESERVED": "Reserved",
+      "OCCUPIED": "Occupied",
+      "RENTED": "Rented",
+      "SOLD": "Sold",
+      "OFF_MARKET": "Off Market",
+      "BLOCKED": "Blocked"
+    },
+    "unitOperational": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "UNDER_MAINTENANCE": "Under Maintenance",
+      "TRANSFORMED": "Transformed",
+      "ARCHIVED": "Archived"
+    },
+    "unitCondition": {
+      "EXCELLENT": "Excellent",
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor",
+      "NEEDS_REPAIR": "Needs Repair",
+      "UNDER_RENOVATION": "Under Renovation",
+      "SHELL_AND_CORE": "Shell & Core",
+      "NEW": "New"
+    },
+    "unitLegal": {
+      "CLEAR": "Clear",
+      "DISPUTED": "Disputed",
+      "LIEN": "Lien",
+      "FROZEN": "Frozen",
+      "RESTRICTED": "Restricted",
+      "PENDING_VERIFICATION": "Pending Verification"
+    },
+    "transformationType": {
+      "SPLIT": "Split (1 → many)",
+      "MERGE": "Merge (many → 1)"
+    },
+    "transformationTypeShort": {
+      "SPLIT": "Split",
+      "MERGE": "Merge"
+    },
+    "transformationStatus": {
+      "DRAFT": "Draft",
+      "PENDING_APPROVAL": "Pending Approval",
+      "APPROVED": "Approved",
+      "EXECUTED": "Executed",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Failed"
+    },
+    "featureDataType": {
+      "TEXT": "Text",
+      "NUMBER": "Number",
+      "BOOLEAN": "Boolean",
+      "DATE": "Date"
+    },
+    "targetType": {
+      "PROPERTY": "Property",
+      "BUILDING": "Building",
+      "UNIT": "Unit",
+      "AGREEMENT": "Agreement"
+    },
+    "mediaType": {
+      "IMAGE": "Image",
+      "VIDEO": "Video",
+      "FLOOR_PLAN": "Floor Plan",
+      "VIRTUAL_TOUR": "Virtual Tour",
+      "OTHER": "Other"
+    },
+    "visibility": {
+      "INTERNAL": "Internal",
+      "PUBLIC": "Public"
+    },
+    "valuationMethod": {
+      "MARKET_VALUE": "Market Value",
+      "COMPARATIVE_MARKET_ANALYSIS": "Comparative Market Analysis",
+      "INCOME_BASED": "Income-Based",
+      "COST_BASED": "Cost-Based",
+      "MANUAL": "Manual"
+    },
+    "valuationPurpose": {
+      "PURCHASE": "Purchase",
+      "SALE": "Sale",
+      "RENTAL": "Rental",
+      "INSURANCE": "Insurance",
+      "FINANCING": "Financing",
+      "TAX": "Tax",
+      "INTERNAL_REVIEW": "Internal Review",
+      "OTHER": "Other"
+    },
+    "agreementStatus": {
+      "DRAFT": "Draft",
+      "PENDING_APPROVAL": "Pending Approval",
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "TERMINATED": "Terminated",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "scope": {
+      "company": "Company",
+      "global": "Global"
+    },
+    "systemActor": "System"
+  },
+  "dashboard": {
+    "title": "Property Management Dashboard",
+    "subtitle": "Portfolio KPIs, lifecycle distribution, expiring documents, and recent activity.",
+    "noCompany": "Select an active company to view the Property Dashboard.",
+    "registerProperty": "Register Property",
+    "splitMerge": "Split / Merge",
+    "kpis": {
+      "totalProperties": "Total Properties",
+      "totalPropertiesSub": "{{owned}} owned · {{managed}} managed",
+      "activeProperties": "Active Properties",
+      "activePropertiesSub": "{{pending}} pending approval",
+      "buildings": "Buildings",
+      "buildingsSub": "Non-archived structures",
+      "totalUnits": "Total Units",
+      "totalUnitsSub": "{{available}} available · {{occupied}} occupied",
+      "expiringDocs": "Expiring Docs",
+      "expiringDocsSub": "Within warning window",
+      "pendingApprovals": "Pending Approvals",
+      "pendingApprovalsSub": "Awaiting review"
+    },
+    "distributionByType": "Distribution by Property Type",
+    "distributionByStatus": "Distribution by Lifecycle Status",
+    "emptyProperties": "No properties registered yet.",
+    "recentActivity": "Recent Property Activity",
+    "emptyActivity": "No recent activity."
+  },
+  "list": {
+    "title": "Properties",
+    "subtitle": "{{count}} total properties in active company scope.",
+    "registerProperty": "Register Property",
+    "searchPlaceholder": "Search code, name, deed…",
+    "allBranches": "All Branches",
+    "allTypes": "All Types",
+    "allManagementTypes": "All Management Types",
+    "anyLifecycleStatus": "Any Lifecycle Status",
+    "columns": {
+      "code": "Code",
+      "property": "Property",
+      "branch": "Branch",
+      "type": "Type",
+      "management": "Management",
+      "structure": "Structure",
+      "status": "Status",
+      "published": "Published"
+    },
+    "structureCount": "{{buildings}} bld · {{units}} unit",
+    "empty": "No properties found."
+  },
+  "new": {
+    "title": "Register Property",
+    "subtitle": "Property code is auto-generated from your company prefix settings.",
+    "coreInfo": "Core Information",
+    "locationLegal": "Location, Areas & Legal Identifiers",
+    "publicListing": "Optional Public Listing Fields",
+    "fields": {
+      "branch": "Branch",
+      "propertyType": "Property Type",
+      "managementType": "Management Type",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "yearBuilt": "Year Built",
+      "descriptionEn": "Description (EN)",
+      "descriptionAr": "Description (AR)",
+      "country": "Country",
+      "city": "City",
+      "district": "District",
+      "addressLine1": "Address Line 1",
+      "deedNumber": "Deed Number",
+      "landAreaSqm": "Land Area (m²)",
+      "builtUpAreaSqm": "Built-Up Area (m²)",
+      "parcelNumber": "Parcel Number",
+      "listingType": "Listing Type",
+      "askingPrice": "Asking Price",
+      "currency": "Currency",
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms"
+    },
+    "placeholders": {
+      "selectBranch": "Select branch…",
+      "selectType": "Select type…",
+      "selectCountry": "Select country…",
+      "selectCity": "Select city…",
+      "select": "Select…",
+      "notListed": "Not Listed"
+    },
+    "managementOnBehalfFull": "Managed on Behalf of Others",
+    "submit": "Register Property",
+    "createdToast": "Property {{code}} created ({{status}}).",
+    "failedToast": "Failed to register property"
+  },
+  "detail": {
+    "notFound": "Property not found.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "archive": "Archive",
+    "archiveReason": "Archived via Property Details",
+    "approvedToast": "Property approved.",
+    "rejectedToast": "Property rejected.",
+    "publishedToast": "Property published.",
+    "unpublishedToast": "Property unpublished.",
+    "archivedToast": "Property archived.",
+    "tabs": {
+      "overview": "Overview",
+      "buildings": "Buildings ({{count}})",
+      "units": "Units ({{count}})",
+      "ownership": "Ownership ({{count}})",
+      "agreements": "Agreements ({{count}})",
+      "classification": "Classification",
+      "features": "Features ({{count}})",
+      "amenities": "Amenities ({{count}})",
+      "documents": "Documents ({{count}})",
+      "media": "Media ({{count}})",
+      "valuations": "Valuations ({{count}})",
+      "history": "History ({{count}})"
+    },
+    "overview": {
+      "generalDetails": "General Details",
+      "managementType": "Management Type",
+      "landArea": "Land Area",
+      "builtUpArea": "Built-Up Area",
+      "deedNo": "Deed #",
+      "parcelNo": "Parcel #",
+      "yearBuilt": "Year Built",
+      "locationListing": "Location & Listing",
+      "country": "Country",
+      "city": "City",
+      "district": "District",
+      "published": "Published",
+      "listingType": "Listing Type",
+      "askingPrice": "Asking Price"
+    },
+    "buildings": {
+      "code": "Code",
+      "name": "Name",
+      "floors": "Floors",
+      "units": "Units",
+      "status": "Status",
+      "empty": "No buildings yet.",
+      "manage": "Manage Buildings"
+    },
+    "unitsTab": {
+      "code": "Code",
+      "unitNo": "Unit #",
+      "type": "Type",
+      "area": "Area",
+      "availability": "Availability",
+      "operational": "Operational",
+      "empty": "No units yet.",
+      "manage": "Manage Units",
+      "splitMerge": "Split / Merge"
+    },
+    "ownership": {
+      "assignTitle": "Assign Owner Share (Total active ≤ 100%)",
+      "owner": "Owner",
+      "selectOwner": "Select owner…",
+      "sharePct": "Share %",
+      "effectiveFrom": "Effective From",
+      "addShare": "Add Share",
+      "end": "End",
+      "empty": "No owners assigned yet.",
+      "assignedToast": "Ownership share assigned."
+    },
+    "agreements": {
+      "number": "Agreement #",
+      "title": "Title",
+      "status": "Status",
+      "exclusive": "Exclusive",
+      "empty": "No management agreements."
+    },
+    "classification": {
+      "assignPlaceholder": "Assign classification…",
+      "assign": "Assign",
+      "assignedToast": "Classification assigned."
+    },
+    "features": {
+      "feature": "Feature",
+      "type": "Type",
+      "value": "Value",
+      "empty": "No features assigned."
+    },
+    "amenities": {
+      "assignPlaceholder": "Assign amenity…",
+      "assign": "Assign",
+      "assignedToast": "Amenity assigned."
+    },
+    "documents": {
+      "title": "Title",
+      "type": "Type",
+      "expiry": "Expiry",
+      "verification": "Verification",
+      "approval": "Approval",
+      "empty": "No documents uploaded.",
+      "openCenter": "Open Documents Center"
+    },
+    "media": {
+      "primary": "Primary",
+      "published": "Published",
+      "draft": "Draft",
+      "empty": "No media uploaded."
+    },
+    "valuations": {
+      "date": "Date",
+      "amount": "Amount",
+      "method": "Method",
+      "purpose": "Purpose",
+      "status": "Status",
+      "empty": "No valuations recorded."
+    },
+    "history": {
+      "when": "When",
+      "lifecycle": "Lifecycle",
+      "approval": "Approval",
+      "by": "By",
+      "reason": "Reason"
+    }
+  },
+  "types": {
+    "title": "Property Types Configuration",
+    "subtitle": "Configurable rules driving building/unit/floor structure, owner registration, and valuation requirements.",
+    "add": "Add Type",
+    "dialogTitle": "Create Company Property Type",
+    "savedToast": "Property type saved.",
+    "fields": {
+      "code": "Code",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "allowsBuildings": "Allows Buildings",
+      "allowsDirectUnits": "Allows Direct Units",
+      "requiresFloors": "Requires Floors",
+      "requiresOwnerRegistration": "Requires Owner Registration",
+      "requiresValuation": "Requires Valuation"
+    },
+    "columns": {
+      "type": "Type",
+      "scope": "Scope",
+      "buildings": "Buildings",
+      "directUnits": "Direct Units",
+      "floorsReq": "Floors Req",
+      "ownerReq": "Owner Req",
+      "valuationReq": "Valuation Req"
+    }
+  },
+  "buildings": {
+    "title": "Buildings",
+    "subtitle": "Manage buildings under properties enforcing property-type structural rules.",
+    "add": "Add Building",
+    "dialogTitle": "Create Building",
+    "createdToast": "Building created.",
+    "archivedToast": "Building archived.",
+    "archiveReason": "Archived via Buildings list",
+    "archive": "Archive",
+    "empty": "No buildings yet.",
+    "fields": {
+      "property": "Parent Property",
+      "selectProperty": "Select property…",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "totalAreaSqm": "Total Area (m²)",
+      "plannedFloors": "Planned Floors"
+    },
+    "columns": {
+      "code": "Code",
+      "building": "Building",
+      "property": "Property",
+      "floors": "Floors",
+      "units": "Units",
+      "area": "Area",
+      "status": "Status"
+    }
+  },
+  "floors": {
+    "title": "Building Floors",
+    "subtitle": "Basement, ground, mezzanine, regular, roof, and penthouse floors with duplicate prevention.",
+    "add": "Add Floor",
+    "dialogTitle": "Create Floor",
+    "createdToast": "Floor created.",
+    "empty": "No floors yet.",
+    "defaultNameEn": "Floor 1",
+    "defaultNameAr": "الطابق 1",
+    "fields": {
+      "building": "Building",
+      "selectBuilding": "Select building…",
+      "floorNumber": "Floor #",
+      "code": "Code",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "floorType": "Floor Type",
+      "totalAreaSqm": "Total Area (m²)"
+    },
+    "columns": {
+      "propertyBuilding": "Property / Building",
+      "number": "#",
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "units": "Units"
+    }
+  },
+  "unitManager": {
+    "title": "Units",
+    "subtitle": "Manage direct and building/floor units with 4 independent status dimensions.",
+    "add": "Add Unit",
+    "dialogTitle": "Create Unit",
+    "createdToast": "Unit created.",
+    "statusUpdatedToast": "Availability updated.",
+    "statusChangeReason": "Updated from Units table",
+    "searchPlaceholder": "Search unit code/number…",
+    "anyAvailability": "Any Availability",
+    "anyOperational": "Any Operational",
+    "empty": "No units found.",
+    "fields": {
+      "property": "Property",
+      "selectProperty": "Select property…",
+      "building": "Building (optional)",
+      "directUnit": "Direct Unit",
+      "floor": "Floor (optional)",
+      "unitNumber": "Unit #",
+      "unitType": "Unit Type",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "totalAreaSqm": "Total Area (m²)",
+      "netAreaSqm": "Net Area (m²)"
+    },
+    "columns": {
+      "code": "Code",
+      "unit": "Unit",
+      "hierarchy": "Property / Bld / Floor",
+      "area": "Area",
+      "physical": "Physical",
+      "operational": "Operational",
+      "legal": "Legal",
+      "availability": "Availability"
+    }
+  },
+  "transformations": {
+    "title": "Unit Splitting & Merging",
+    "subtitle": "Transactional, idempotent unit transformations preserving full historical lineage and checking contractual obligations.",
+    "wizardTitle": "Guided Transformation Wizard",
+    "stepOperation": "1. Operation",
+    "stepProperty": "2. Property",
+    "selectProperty": "Select property…",
+    "stepReason": "3. Reason",
+    "reasonPlaceholder": "Reason for transformation",
+    "stepSources": "4. Select Source Unit(s) ({{count}} selected · Total: {{area}} m²)",
+    "locked": "[Locked]",
+    "stepResults": "5. Define Resulting Unit(s) (Total: {{total}} m² · Diff: {{diff}} m² / {{pct}}%)",
+    "addResultUnit": "Add Unit",
+    "unitNumberPlaceholder": "Unit #",
+    "nameEnPlaceholder": "Name EN",
+    "nameArPlaceholder": "Name AR",
+    "totalSqmPlaceholder": "Total m²",
+    "netSqmPlaceholder": "Net m²",
+    "submit": "Submit Transformation",
+    "createdToast": "Transformation recorded ({{status}}).",
+    "executedToast": "Transformation executed.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "empty": "No transformations recorded yet.",
+    "columns": {
+      "date": "Date",
+      "type": "Type",
+      "property": "Property",
+      "areas": "Areas (Src → Res)",
+      "diff": "Diff %",
+      "status": "Status"
+    }
+  },
+  "classifications": {
+    "title": "Property Classifications",
+    "subtitle": "Global base and company-specific hierarchical classification trees.",
+    "add": "Add Classification",
+    "dialogTitle": "Create Classification",
+    "createdToast": "Classification created.",
+    "fields": {
+      "parent": "Parent (optional)",
+      "rootNode": "Root node",
+      "code": "Code",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)"
+    },
+    "columns": {
+      "name": "Name",
+      "code": "Code",
+      "depth": "Depth",
+      "scope": "Scope"
+    }
+  },
+  "features": {
+    "title": "Property Feature Definitions",
+    "subtitle": "Strongly-typed attributes (TEXT, NUMBER, BOOLEAN, DATE) enforced by PostgreSQL triggers.",
+    "add": "Add Feature",
+    "dialogTitle": "Create Feature Definition",
+    "createdToast": "Feature definition created.",
+    "fields": {
+      "code": "Code",
+      "dataType": "Data Type",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)",
+      "categoryEn": "Category (EN)",
+      "unitLabel": "Unit Label (optional)",
+      "unitLabelPlaceholder": "m², kW"
+    },
+    "columns": {
+      "feature": "Feature",
+      "category": "Category",
+      "type": "Type",
+      "unit": "Unit",
+      "targets": "Targets",
+      "scope": "Scope"
+    }
+  },
+  "amenities": {
+    "title": "Amenities Catalog",
+    "subtitle": "Global and company facilities assignable to properties, buildings, and units.",
+    "add": "Add Amenity",
+    "dialogTitle": "Create Amenity",
+    "createdToast": "Amenity added.",
+    "fields": {
+      "category": "Category",
+      "selectCategory": "Select category…",
+      "code": "Code",
+      "nameEn": "Name (EN)",
+      "nameAr": "Name (AR)"
+    },
+    "columns": {
+      "amenity": "Amenity",
+      "category": "Category",
+      "code": "Code",
+      "scope": "Scope"
+    }
+  },
+  "documents": {
+    "title": "Property Documents Center",
+    "subtitle": "Document tracking, verification queue, approval queue, expiring document alerts, and version history.",
+    "tabs": {
+      "all": "All Documents",
+      "verify": "Verification Queue",
+      "approve": "Approval Queue",
+      "expiring": "Expiring (30d)",
+      "types": "Document Types"
+    },
+    "typeColumns": {
+      "type": "Type",
+      "category": "Category",
+      "expiryReq": "Expiry Req",
+      "verifyReq": "Verify Req",
+      "approvalReq": "Approval Req",
+      "mandatory": "Mandatory"
+    },
+    "columns": {
+      "title": "Title",
+      "target": "Target",
+      "type": "Type",
+      "version": "Ver",
+      "expiry": "Expiry",
+      "verify": "Verify",
+      "approval": "Approval"
+    },
+    "verify": "Verify",
+    "approve": "Approve",
+    "verifiedToast": "Document verified.",
+    "approvedToast": "Document approved.",
+    "empty": "No documents in this view."
+  },
+  "media": {
+    "title": "Property Media Library",
+    "subtitle": "Manage images, videos, floor plans, virtual tours, primary selection, approval, and publishing.",
+    "add": "Add Media",
+    "dialogTitle": "Add Media Item",
+    "save": "Save Media",
+    "createdToast": "Media item added.",
+    "primary": "Primary",
+    "primaryImage": "Primary Image",
+    "untitled": "Untitled media",
+    "approve": "Approve",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "empty": "No media items uploaded yet.",
+    "fields": {
+      "property": "Property",
+      "selectProperty": "Select property…",
+      "category": "Category",
+      "type": "Type",
+      "title": "Title",
+      "url": "Media URL",
+      "urlPlaceholder": "https://…"
+    }
+  },
+  "valuations": {
+    "title": "Property Valuations",
+    "subtitle": "Approved valuations are immutable at database trigger level with creator != approver Separation of Duties.",
+    "add": "New Valuation",
+    "dialogTitle": "Record Property Valuation",
+    "submit": "Submit Valuation",
+    "createdToast": "Valuation recorded.",
+    "approvedToast": "Valuation approved & locked.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "empty": "No valuations recorded yet.",
+    "fields": {
+      "property": "Property",
+      "selectProperty": "Select property…",
+      "amount": "Amount",
+      "currency": "Currency",
+      "select": "Select…",
+      "date": "Date",
+      "method": "Method",
+      "appraiserName": "Appraiser Name"
+    },
+    "columns": {
+      "date": "Date",
+      "target": "Target",
+      "amount": "Amount",
+      "method": "Method",
+      "creator": "Creator",
+      "status": "Status"
+    }
+  },
+  "agreements": {
+    "title": "Management Agreements",
+    "subtitle": "Manage contracts, exclusive scope conflict checks, effective-dated fee rules, approvals, and terminations.",
+    "add": "New Agreement",
+    "dialogTitle": "Create Management Agreement",
+    "submit": "Create Agreement",
+    "createdToast": "Management agreement created.",
+    "approvedToast": "Agreement approved.",
+    "terminatedToast": "Agreement terminated.",
+    "terminateReason": "Terminated by administrator",
+    "approve": "Approve",
+    "terminate": "Terminate",
+    "empty": "No management agreements yet.",
+    "fields": {
+      "branch": "Branch",
+      "selectBranch": "Select branch…",
+      "property": "Scoped Property",
+      "selectProperty": "Select property…",
+      "titleEn": "Title (EN)",
+      "titleAr": "Title (AR)",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "exclusiveHelp": "Exclusive agreement (prevents overlapping exclusive scope conflicts)"
+    },
+    "columns": {
+      "number": "Number",
+      "title": "Title",
+      "branch": "Branch",
+      "period": "Period",
+      "exclusive": "Exclusive",
+      "status": "Status"
+    }
+  },
+  "settings": {
+    "title": "Property Management Settings",
+    "subtitle": "Approval toggles, transformation area tolerance, code prefixes, and expiry alert windows.",
+    "approvalToggles": "Approval Workflow Toggles",
+    "tolerancePrefixes": "Tolerance, Prefixes & Expiry Alerts",
+    "save": "Save Settings",
+    "savedToast": "Property Management settings saved.",
+    "toggles": {
+      "requirePropertyApproval": "Require Property Registration Approval",
+      "requireDocumentApproval": "Require Document Approval",
+      "requireMediaApproval": "Require Media Approval Before Publish",
+      "requireTransformationApproval": "Require Unit Split/Merge Approval",
+      "requireValuationApproval": "Require Valuation Approval",
+      "requireAgreementApproval": "Require Management Agreement Approval"
+    },
+    "fields": {
+      "unitAreaTolerancePercent": "Unit Area Tolerance (%)",
+      "documentExpiryWarningDays": "Document Expiry Warning (days)",
+      "agreementExpiryWarningDays": "Agreement Expiry Warning (days)",
+      "propertyCodePrefix": "Property Code Prefix",
+      "buildingCodePrefix": "Building Code Prefix",
+      "unitCodePrefix": "Unit Code Prefix",
+      "agreementCodePrefix": "Agreement Code Prefix"
+    }
+  }
+}

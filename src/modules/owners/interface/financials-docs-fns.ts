@@ -671,7 +671,7 @@ export const listOwnerDocumentsFn = createServerFn({ method: 'GET' })
           documentType: { select: { id: true, code: true, nameEn: true, nameAr: true, categoryEn: true } },
           owner: { select: { id: true, code: true, nameEn: true, nameAr: true } },
           ownershipTransfer: { select: { id: true, transferNumber: true } },
-          ownershipGroup: { select: { id: true, code: true, nameEn: true } },
+          ownershipGroup: { select: { id: true, code: true, nameEn: true, nameAr: true } },
           versions: {
             orderBy: { versionNo: 'desc' },
             take: 3,

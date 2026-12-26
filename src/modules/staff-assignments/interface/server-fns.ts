@@ -270,8 +270,9 @@ export const getEmployeeWorkloadFn = createServerFn({ method: 'GET' }).handler(a
           fullNameEn: true,
           fullNameAr: true,
           jobTitleEn: true,
-          primaryBranch: { select: { nameEn: true } },
-          primaryDepartment: { select: { nameEn: true } },
+          jobTitleAr: true,
+          primaryBranch: { select: { nameEn: true, nameAr: true } },
+          primaryDepartment: { select: { nameEn: true, nameAr: true } },
           _count: {
             select: {
               propertyAssignments: { where: { status: 'ACTIVE' } },

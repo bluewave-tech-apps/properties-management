@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Plus, Vote } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/ui/page-header'
@@ -11,7 +12,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { hasClientPermission } from '@/components/ui/permission-gate'
+import { formatInteger, formatPercent, getSiteName, pickLocalized, translateError } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { listPmPropertiesFn } from '@/modules/properties/interface/pm-properties-fns'
 import { listOwnersDirectoryFn } from '@/modules/owners/interface/owners-fns'
 import {
@@ -27,6 +31,11 @@ export const Route = createFileRoute('/admin/owners/joint-groups')({
 
 function JointOwnershipPage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['owners', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
+  const siteName = getSiteName(locale, t('app.name', { ns: 'common' }))
+  useLocalizedDocumentTitle(`${t('jointGroups.title')} | ${siteName}`)
+
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({
@@ -48,9 +57,18 @@ function JointOwnershipPage() {
     pct2: 50,
   })
 
-  const groupsQ = useQuery({ queryKey: queryKeys.jointGroups(adminUser.activeCompanyId), queryFn: () => listJointGroupsFn() })
-  const propsQ = useQuery({ queryKey: queryKeys.pmProperties(adminUser.activeCompanyId), queryFn: () => listPmPropertiesFn({ data: { page: 1, pageSize: 100 } }) })
-  const ownersQ = useQuery({ queryKey: queryKeys.ownersList(adminUser.activeCompanyId, { page: 1, pageSize: 100 }), queryFn: () => listOwnersDirectoryFn({ data: { page: 1, pageSize: 100 } }) })
+  const groupsQ = useQuery({
+    queryKey: queryKeys.jointGroups(adminUser.activeCompanyId),
+    queryFn: () => listJointGroupsFn(),
+  })
+  const propsQ = useQuery({
+    queryKey: queryKeys.pmProperties(adminUser.activeCompanyId),
+    queryFn: () => listPmPropertiesFn({ data: { page: 1, pageSize: 100 } }),
+  })
+  const ownersQ = useQuery({
+    queryKey: queryKeys.ownersList(adminUser.activeCompanyId, { page: 1, pageSize: 100 }),
+    queryFn: () => listOwnersDirectoryFn({ data: { page: 1, pageSize: 100 } }),
+  })
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,7 +76,9 @@ function JointOwnershipPage() {
       const today = new Date().toISOString().slice(0, 10)
       const members = [
         { ownerId: form.ownerId1, ownershipPercentage: Number(form.pct1), isPrimaryContact: true, effectiveFrom: today },
-        ...(form.ownerId2 ? [{ ownerId: form.ownerId2, ownershipPercentage: Number(form.pct2), isPrimaryContact: false, effectiveFrom: today }] : []),
+        ...(form.ownerId2
+          ? [{ ownerId: form.ownerId2, ownershipPercentage: Number(form.pct2), isPrimaryContact: false, effectiveFrom: today }]
+          : []),
       ]
       await createJointGroupFn({
         data: {
@@ -73,65 +93,143 @@ function JointOwnershipPage() {
       })
       await qc.invalidateQueries({ queryKey: ['owners'] })
       setOpen(false)
-      toast.success('Joint ownership group created.')
+      toast.success(t('jointGroups.toasts.created'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create group')
+      toast.error(translateError(err, t))
     }
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Joint Ownership Groups"
-        subtitle="Configure co-owner groups, voting policies, owner approvals (silence never equals approval by default), and disputes."
+        title={t('jointGroups.title')}
+        subtitle={t('jointGroups.subtitle')}
         actions={
           hasClientPermission(adminUser, 'owners.joint_group.create') && (
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild><Button size="sm" className="gap-1.5"><Plus className="h-4 w-4" /> Create Group</Button></DialogTrigger>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-1.5">
+                  <Plus className="h-4 w-4" /> {t('jointGroups.createGroup')}
+                </Button>
+              </DialogTrigger>
               <DialogContent className="max-w-lg">
-                <DialogHeader><DialogTitle>Create Joint Ownership Group</DialogTitle></DialogHeader>
+                <DialogHeader>
+                  <DialogTitle>{t('jointGroups.createTitle')}</DialogTitle>
+                </DialogHeader>
                 <form onSubmit={handleCreate} className="space-y-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div><Label>Name (EN) *</Label><Input required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} /></div>
-                    <div><Label>Name (AR) *</Label><Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} /></div>
                     <div>
-                      <Label>Property *</Label>
-                      <select required className="h-10 w-full rounded-md border px-2 text-sm" value={form.propertyId} onChange={(e) => setForm({ ...form, propertyId: e.target.value })}>
-                        <option value="">Select...</option>
-                        {(propsQ.data?.items ?? []).map((p) => <option key={p.id} value={p.id}>{p.nameEn}</option>)}
+                      <Label>{t('jointGroups.nameEn')}</Label>
+                      <Input
+                        dir="ltr"
+                        required
+                        value={form.nameEn}
+                        onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('jointGroups.nameAr')}</Label>
+                      <Input
+                        dir="rtl"
+                        required
+                        value={form.nameAr}
+                        onChange={(e) => setForm({ ...form, nameAr: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('jointGroups.propertyLabel')}</Label>
+                      <select
+                        required
+                        className="h-10 w-full rounded-md border px-2 text-sm"
+                        value={form.propertyId}
+                        onChange={(e) => setForm({ ...form, propertyId: e.target.value })}
+                      >
+                        <option value="">{t('app.selectOption', { ns: 'common' })}</option>
+                        {(propsQ.data?.items ?? []).map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {pickLocalized(p.nameEn, p.nameAr, locale)}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div>
-                      <Label>Approval Policy</Label>
-                      <select className="h-10 w-full rounded-md border px-2 text-sm" value={form.approvalPolicy} onChange={(e) => setForm({ ...form, approvalPolicy: e.target.value as typeof form.approvalPolicy })}>
-                        <option value="UNANIMOUS">Unanimous Approval</option>
-                        <option value="MAJORITY_OF_OWNERS">Majority of Owners</option>
-                        <option value="OWNERSHIP_WEIGHTED_MAJORITY">Ownership-Weighted Majority</option>
-                        <option value="AUTHORIZED_REPRESENTATIVE">Authorized Representative</option>
-                        <option value="CONTRACT_BASED">Contract-Based</option>
-                        <option value="LEGALLY_REQUIRED">Legally Required</option>
+                      <Label>{t('jointGroups.approvalPolicy')}</Label>
+                      <select
+                        className="h-10 w-full rounded-md border px-2 text-sm"
+                        value={form.approvalPolicy}
+                        onChange={(e) =>
+                          setForm({ ...form, approvalPolicy: e.target.value as typeof form.approvalPolicy })
+                        }
+                      >
+                        <option value="UNANIMOUS">{t('enums.approvalPolicy.UNANIMOUS')}</option>
+                        <option value="MAJORITY_OF_OWNERS">{t('enums.approvalPolicy.MAJORITY_OF_OWNERS')}</option>
+                        <option value="OWNERSHIP_WEIGHTED_MAJORITY">{t('enums.approvalPolicy.OWNERSHIP_WEIGHTED_MAJORITY')}</option>
+                        <option value="AUTHORIZED_REPRESENTATIVE">{t('enums.approvalPolicy.AUTHORIZED_REPRESENTATIVE')}</option>
+                        <option value="CONTRACT_BASED">{t('enums.approvalPolicy.CONTRACT_BASED')}</option>
+                        <option value="LEGALLY_REQUIRED">{t('enums.approvalPolicy.LEGALLY_REQUIRED')}</option>
                       </select>
                     </div>
                     <div>
-                      <Label>Primary Member *</Label>
-                      <select required className="h-10 w-full rounded-md border px-2 text-sm" value={form.ownerId1} onChange={(e) => setForm({ ...form, ownerId1: e.target.value })}>
-                        <option value="">Select owner...</option>
-                        {(ownersQ.data?.items ?? []).map((o) => <option key={o.id} value={o.id}>{o.nameEn}</option>)}
+                      <Label>{t('jointGroups.primaryMember')}</Label>
+                      <select
+                        required
+                        className="h-10 w-full rounded-md border px-2 text-sm"
+                        value={form.ownerId1}
+                        onChange={(e) => setForm({ ...form, ownerId1: e.target.value })}
+                      >
+                        <option value="">{t('jointGroups.selectOwner')}</option>
+                        {(ownersQ.data?.items ?? []).map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {pickLocalized(o.nameEn, o.nameAr, locale)}
+                          </option>
+                        ))}
                       </select>
                     </div>
-                    <div><Label>Share %</Label><Input type="number" step="0.01" min="0.01" max="100" value={form.pct1} onChange={(e) => setForm({ ...form, pct1: Number(e.target.value) })} /></div>
                     <div>
-                      <Label>Second Member</Label>
-                      <select className="h-10 w-full rounded-md border px-2 text-sm" value={form.ownerId2} onChange={(e) => setForm({ ...form, ownerId2: e.target.value })}>
-                        <option value="">Optional...</option>
-                        {(ownersQ.data?.items ?? []).map((o) => <option key={o.id} value={o.id}>{o.nameEn}</option>)}
+                      <Label>{t('jointGroups.sharePct')}</Label>
+                      <Input
+                        dir="ltr"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        max="100"
+                        value={form.pct1}
+                        onChange={(e) => setForm({ ...form, pct1: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div>
+                      <Label>{t('jointGroups.secondMember')}</Label>
+                      <select
+                        className="h-10 w-full rounded-md border px-2 text-sm"
+                        value={form.ownerId2}
+                        onChange={(e) => setForm({ ...form, ownerId2: e.target.value })}
+                      >
+                        <option value="">{t('app.optional', { ns: 'common' })}</option>
+                        {(ownersQ.data?.items ?? []).map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {pickLocalized(o.nameEn, o.nameAr, locale)}
+                          </option>
+                        ))}
                       </select>
                     </div>
-                    <div><Label>Share %</Label><Input type="number" step="0.01" min="0.01" max="100" value={form.pct2} onChange={(e) => setForm({ ...form, pct2: Number(e.target.value) })} /></div>
+                    <div>
+                      <Label>{t('jointGroups.sharePct')}</Label>
+                      <Input
+                        dir="ltr"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        max="100"
+                        value={form.pct2}
+                        onChange={(e) => setForm({ ...form, pct2: Number(e.target.value) })}
+                      />
+                    </div>
                   </div>
                   <DialogFooter>
-                    <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                    <Button type="submit">Create Group</Button>
+                    <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                      {t('app.cancel', { ns: 'common' })}
+                    </Button>
+                    <Button type="submit">{t('jointGroups.createGroup')}</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -143,69 +241,110 @@ function JointOwnershipPage() {
       <div className="space-y-4">
         {(groupsQ.data ?? []).length === 0 ? (
           <div className="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">
-            No joint ownership groups created yet.
+            {t('jointGroups.empty')}
           </div>
         ) : (
           groupsQ.data?.map((g) => (
             <Card key={g.id}>
               <CardHeader className="pb-3">
                 <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
-                  <span>{g.nameEn} <span className="font-mono text-xs text-muted-foreground">({g.code})</span></span>
+                  <span>
+                    {pickLocalized(g.nameEn, g.nameAr, locale)}{' '}
+                    <span className="font-mono text-xs text-muted-foreground" dir="ltr">
+                      ({g.code})
+                    </span>
+                  </span>
                   <div className="flex flex-wrap gap-1.5">
-                    <Badge variant="outline">{g.approvalPolicy}</Badge>
-                    <Badge variant="outline">Quorum {g.quorumPercent}%</Badge>
-                    {!g.silenceCountsAsApproval && <Badge className="bg-cobalt-soft text-foreground">Silence ≠ Approval</Badge>}
-                    {g.voteOutcome && <Badge>{g.voteOutcome.outcome}</Badge>}
+                    <Badge variant="outline">
+                      {t(`enums.approvalPolicy.${g.approvalPolicy}`, { defaultValue: g.approvalPolicy })}
+                    </Badge>
+                    <Badge variant="outline">
+                      {t('jointGroups.quorum', { percent: formatPercent(g.quorumPercent, locale, 2) })}
+                    </Badge>
+                    {!g.silenceCountsAsApproval && (
+                      <Badge className="bg-cobalt-soft text-foreground">{t('jointGroups.silenceNotApproval')}</Badge>
+                    )}
+                    {g.voteOutcome && (
+                      <Badge>{t(`enums.voteOutcome.${g.voteOutcome.outcome}`, { defaultValue: g.voteOutcome.outcome })}</Badge>
+                    )}
                   </div>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-xs text-muted-foreground">Property: <strong>{g.property.nameEn}</strong> · Primary contact: <strong>{g.primaryOwner?.nameEn ?? '—'}</strong> (communication only, not extra voting power).</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('jointGroups.propertyMeta')}{' '}
+                  <strong>{pickLocalized(g.property.nameEn, g.property.nameAr, locale)}</strong> ·{' '}
+                  {t('jointGroups.primaryContactMeta')}{' '}
+                  <strong>
+                    {g.primaryOwner ? pickLocalized(g.primaryOwner.nameEn, g.primaryOwner.nameAr, locale) : '—'}
+                  </strong>{' '}
+                  {t('jointGroups.primaryContactNote')}
+                </p>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.members.map((m) => (
-                    <div key={m.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
-                      <div>
-                        <p className="font-semibold">{m.owner.nameEn}</p>
-                        <p className="font-mono text-muted-foreground">{m.ownershipPercentage}% share</p>
+                  {g.members.map((m) => {
+                    const memberName = pickLocalized(m.owner.nameEn, m.owner.nameAr, locale)
+                    return (
+                      <div key={m.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
+                        <div>
+                          <p className="font-semibold">{memberName}</p>
+                          <p className="font-mono text-muted-foreground">
+                            {t('jointGroups.memberShare', {
+                              percent: formatPercent(m.ownershipPercentage, locale, 2),
+                            })}
+                          </p>
+                        </div>
+                        {hasClientPermission(adminUser, 'owners.joint_group.approve') && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              try {
+                                await recordOwnerVoteFn({
+                                  data: { groupId: g.id, entityId: g.id, ownerId: m.ownerId, decision: 'APPROVED' },
+                                })
+                                await qc.invalidateQueries({ queryKey: ['owners'] })
+                                toast.success(t('jointGroups.toasts.voteRecorded', { name: memberName }))
+                              } catch (err) {
+                                toast.error(translateError(err, t))
+                              }
+                            }}
+                          >
+                            <Vote className="me-1 h-3.5 w-3.5" /> {t('jointGroups.approve')}
+                          </Button>
+                        )}
                       </div>
-                      {hasClientPermission(adminUser, 'owners.joint_group.approve') && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            await recordOwnerVoteFn({
-                              data: { groupId: g.id, entityId: g.id, ownerId: m.ownerId, decision: 'APPROVED' },
-                            })
-                            await qc.invalidateQueries({ queryKey: ['owners'] })
-                            toast.success(`Vote recorded for ${m.owner.nameEn}.`)
-                          }}
-                        >
-                          <Vote className="me-1 h-3.5 w-3.5" /> Approve
-                        </Button>
-                      )}
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                    Disputes: {g.disputes.length}
+                    {t('jointGroups.disputesCount', { count: formatInteger(g.disputes.length, locale) })}
                   </span>
                   {hasClientPermission(adminUser, 'owners.joint_group.disputes_manage') && (
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={async () => {
-                        const title = window.prompt('Dispute title:')
+                        const title = window.prompt(t('jointGroups.disputePrompt'))
                         if (!title) return
-                        await createOwnershipDisputeFn({
-                          data: { groupId: g.id, propertyId: g.propertyId, title, description: `Logged from group ${g.code}` },
-                        })
-                        await qc.invalidateQueries({ queryKey: ['owners'] })
-                        toast.success('Ownership dispute logged.')
+                        try {
+                          await createOwnershipDisputeFn({
+                            data: {
+                              groupId: g.id,
+                              propertyId: g.propertyId,
+                              title,
+                              description: t('jointGroups.disputeDescription', { code: g.code }),
+                            },
+                          })
+                          await qc.invalidateQueries({ queryKey: ['owners'] })
+                          toast.success(t('jointGroups.toasts.disputeLogged'))
+                        } catch (err) {
+                          toast.error(translateError(err, t))
+                        }
                       }}
                     >
-                      Log Dispute
+                      {t('jointGroups.logDispute')}
                     </Button>
                   )}
                 </div>

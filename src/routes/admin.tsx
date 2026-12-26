@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute, Outlet, redirect, useNavigate, useRouter } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AdminBottomNav } from '@/components/layout/admin-bottom-nav'
 import { AdminCommandPalette } from '@/components/layout/admin-command-palette'
@@ -9,6 +10,9 @@ import { ADMIN_NAV_TREE, filterNavByPermission } from '@/components/layout/admin
 import { AdminSidebar } from '@/components/layout/admin-sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { getCurrentUserFn, signOutFn, switchActiveCompanyFn } from '@/core/auth/auth-fns'
+import { setI18nLanguage } from '@/core/i18n/config'
+import { translateError } from '@/core/i18n/format'
+import { readLocaleCookie, writeLocaleCookie } from '@/core/i18n/locale-cookie'
 import { queryKeys } from '@/core/query/query-keys'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { listMyNotificationsFn } from '@/modules/audit/interface/server-fns'
@@ -28,12 +32,22 @@ export const Route = createFileRoute('/admin')({
 })
 
 function AdminLayout() {
+  const { t } = useTranslation(['admin', 'errors'])
   const { adminUser } = Route.useRouteContext()
   const navigate = useNavigate()
   const router = useRouter()
   const queryClient = useQueryClient()
-  const locale = useAdminUiStore((s) => s.locale)
+  const setLocale = useAdminUiStore((s) => s.setLocale)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Adopt user's saved profile locale if no explicit pm_locale cookie exists
+  useEffect(() => {
+    if (!readLocaleCookie() && adminUser.preferredLocale) {
+      writeLocaleCookie(adminUser.preferredLocale)
+      setLocale(adminUser.preferredLocale)
+      setI18nLanguage(adminUser.preferredLocale)
+    }
+  }, [adminUser.preferredLocale, setLocale])
 
   const navTree = useMemo(
     () => filterNavByPermission(ADMIN_NAV_TREE, adminUser),
@@ -63,9 +77,9 @@ function AdminLayout() {
       await switchActiveCompanyFn({ data: { companyId } })
       await queryClient.invalidateQueries()
       await router.invalidate()
-      toast.success(locale === 'AR' ? 'تم تغيير الشركة النشطة' : 'Active company switched')
+      toast.success(t('companySwitched'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to switch company')
+      toast.error(translateError(err, t))
     }
   }
 

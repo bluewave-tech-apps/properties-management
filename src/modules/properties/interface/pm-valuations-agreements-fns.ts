@@ -221,7 +221,7 @@ export const listManagementAgreementsFn = createServerFn({ method: 'GET' })
       const rows = await tx.managementAgreement.findMany({
         where: { companyId, ...(data?.status ? { status: data.status } : {}) },
         include: {
-          branch: { select: { id: true, code: true, nameEn: true } },
+          branch: { select: { id: true, code: true, nameEn: true, nameAr: true } },
           _count: { select: { parties: true, scopes: true, feeRules: true } },
         },
         orderBy: { createdAt: 'desc' },

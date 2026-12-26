@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
@@ -8,10 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { getSiteName, pickLocalized, translateError } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
 import { getLookupsFn, listBranchesFn } from '@/modules/organization/interface/server-fns'
 import { listPropertyTypesFn } from '@/modules/properties/interface/pm-catalog-fns'
 import { createPmPropertyFn } from '@/modules/properties/interface/pm-properties-fns'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 
 export const Route = createFileRoute('/admin/properties/new')({
   component: NewPropertyPage,
@@ -19,6 +23,10 @@ export const Route = createFileRoute('/admin/properties/new')({
 
 function NewPropertyPage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['properties', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
+  useLocalizedDocumentTitle(`${t('new.title')} — ${getSiteName(locale, t('app.name', { ns: 'common' }))}`)
+
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [submitting, setSubmitting] = useState(false)
@@ -51,6 +59,7 @@ function NewPropertyPage() {
   const typesQ = useQuery({ queryKey: queryKeys.pmTypes(adminUser.activeCompanyId), queryFn: () => listPropertyTypesFn() })
 
   const cities = (lookupsQ.data?.cities ?? []).filter((c) => !form.countryId || c.countryId === form.countryId)
+  const lifecycleLabels = t('enums.lifecycleStatus', { returnObjects: true }) as Record<string, string>
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -82,10 +91,15 @@ function NewPropertyPage() {
         },
       })
       await queryClient.invalidateQueries({ queryKey: ['pm'] })
-      toast.success(`Property ${res.code} created (${res.lifecycleStatus}).`)
+      toast.success(
+        t('new.createdToast', {
+          code: res.code,
+          status: lifecycleLabels[res.lifecycleStatus] ?? res.lifecycleStatus,
+        }),
+      )
       await navigate({ to: '/admin/properties/$id', params: { id: res.id } })
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to register property')
+      toast.error(translateError(err, t))
     } finally {
       setSubmitting(false)
     }
@@ -94,96 +108,191 @@ function NewPropertyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Register Property"
-        subtitle="Property code is auto-generated from your company prefix settings."
-        actions={<Button variant="outline" size="sm" asChild><Link to="/admin/properties">Back</Link></Button>}
+        title={t('new.title')}
+        subtitle={t('new.subtitle')}
+        actions={
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/admin/properties">{t('app.back', { ns: 'common' })}</Link>
+          </Button>
+        }
       />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card>
-          <CardHeader><CardTitle className="text-base">Core Information</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t('new.coreInfo')}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>Branch *</Label>
-              <select required className="h-10 w-full rounded-md border px-3 text-sm" value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
-                <option value="">Select branch…</option>
-                {branchesQ.data?.map((b) => <option key={b.id} value={b.id}>{b.nameEn} ({b.code})</option>)}
+              <Label>{t('new.fields.branch')} *</Label>
+              <select
+                required
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.branchId}
+                onChange={(e) => setForm({ ...form, branchId: e.target.value })}
+              >
+                <option value="">{t('new.placeholders.selectBranch')}</option>
+                {branchesQ.data?.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {pickLocalized(b.nameEn, b.nameAr, locale)} ({b.code})
+                  </option>
+                ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Property Type *</Label>
-              <select required className="h-10 w-full rounded-md border px-3 text-sm" value={form.propertyTypeId} onChange={(e) => setForm({ ...form, propertyTypeId: e.target.value })}>
-                <option value="">Select type…</option>
-                {typesQ.data?.map((t) => <option key={t.id} value={t.id}>{t.nameEn} ({t.nameAr})</option>)}
+              <Label>{t('new.fields.propertyType')} *</Label>
+              <select
+                required
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.propertyTypeId}
+                onChange={(e) => setForm({ ...form, propertyTypeId: e.target.value })}
+              >
+                <option value="">{t('new.placeholders.selectType')}</option>
+                {typesQ.data?.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {pickLocalized(item.nameEn, item.nameAr, locale)}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Management Type *</Label>
-              <select className="h-10 w-full rounded-md border px-3 text-sm" value={form.managementType} onChange={(e) => setForm({ ...form, managementType: e.target.value as 'COMPANY_OWNED' | 'MANAGED_ON_BEHALF' })}>
-                <option value="COMPANY_OWNED">Company Owned</option>
-                <option value="MANAGED_ON_BEHALF">Managed on Behalf of Others</option>
+              <Label>{t('new.fields.managementType')} *</Label>
+              <select
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.managementType}
+                onChange={(e) => setForm({ ...form, managementType: e.target.value as 'COMPANY_OWNED' | 'MANAGED_ON_BEHALF' })}
+              >
+                <option value="COMPANY_OWNED">{t('enums.managementType.COMPANY_OWNED')}</option>
+                <option value="MANAGED_ON_BEHALF">{t('new.managementOnBehalfFull')}</option>
               </select>
             </div>
-            <div className="space-y-1.5"><Label>Name (EN) *</Label><Input required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Name (AR) *</Label><Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Year Built</Label><Input type="number" min={1800} max={2200} value={form.yearBuilt} onChange={(e) => setForm({ ...form, yearBuilt: e.target.value })} /></div>
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3"><Label>Description (EN)</Label><Textarea value={form.descriptionEn} onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })} /></div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.nameEn')} *</Label>
+              <Input dir="ltr" required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.nameAr')} *</Label>
+              <Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.yearBuilt')}</Label>
+              <Input dir="ltr" type="number" min={1800} max={2200} value={form.yearBuilt} onChange={(e) => setForm({ ...form, yearBuilt: e.target.value })} />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+              <Label>{t('new.fields.descriptionEn')}</Label>
+              <Textarea dir="ltr" value={form.descriptionEn} onChange={(e) => setForm({ ...form, descriptionEn: e.target.value })} />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+              <Label>{t('new.fields.descriptionAr')}</Label>
+              <Textarea dir="rtl" value={form.descriptionAr} onChange={(e) => setForm({ ...form, descriptionAr: e.target.value })} />
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Location, Areas & Legal Identifiers</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t('new.locationLegal')}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>Country *</Label>
-              <select required className="h-10 w-full rounded-md border px-3 text-sm" value={form.countryId} onChange={(e) => setForm({ ...form, countryId: e.target.value, cityId: '' })}>
-                <option value="">Select country…</option>
-                {lookupsQ.data?.countries.map((c) => <option key={c.id} value={c.id}>{c.nameEn}</option>)}
+              <Label>{t('new.fields.country')} *</Label>
+              <select
+                required
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.countryId}
+                onChange={(e) => setForm({ ...form, countryId: e.target.value, cityId: '' })}
+              >
+                <option value="">{t('new.placeholders.selectCountry')}</option>
+                {lookupsQ.data?.countries.map((c) => (
+                  <option key={c.id} value={c.id}>{pickLocalized(c.nameEn, c.nameAr, locale)}</option>
+                ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>City</Label>
-              <select className="h-10 w-full rounded-md border px-3 text-sm" value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value })}>
-                <option value="">Select city…</option>
-                {cities.map((c) => <option key={c.id} value={c.id}>{c.nameEn}</option>)}
+              <Label>{t('new.fields.city')}</Label>
+              <select
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.cityId}
+                onChange={(e) => setForm({ ...form, cityId: e.target.value })}
+              >
+                <option value="">{t('new.placeholders.selectCity')}</option>
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>{pickLocalized(c.nameEn, c.nameAr, locale)}</option>
+                ))}
               </select>
             </div>
-            <div className="space-y-1.5"><Label>District</Label><Input value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} /></div>
-            <div className="space-y-1.5 sm:col-span-2"><Label>Address Line 1</Label><Input value={form.addressLine1} onChange={(e) => setForm({ ...form, addressLine1: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Deed Number</Label><Input value={form.deedNumber} onChange={(e) => setForm({ ...form, deedNumber: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Land Area (m²)</Label><Input type="number" step="0.01" min="0.01" value={form.landAreaSqm} onChange={(e) => setForm({ ...form, landAreaSqm: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Built-Up Area (m²)</Label><Input type="number" step="0.01" min="0.01" value={form.builtUpAreaSqm} onChange={(e) => setForm({ ...form, builtUpAreaSqm: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Parcel Number</Label><Input value={form.parcelNumber} onChange={(e) => setForm({ ...form, parcelNumber: e.target.value })} /></div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.district')}</Label>
+              <Input value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>{t('new.fields.addressLine1')}</Label>
+              <Input value={form.addressLine1} onChange={(e) => setForm({ ...form, addressLine1: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.deedNumber')}</Label>
+              <Input dir="ltr" value={form.deedNumber} onChange={(e) => setForm({ ...form, deedNumber: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.landAreaSqm')}</Label>
+              <Input dir="ltr" type="number" step="0.01" min="0.01" value={form.landAreaSqm} onChange={(e) => setForm({ ...form, landAreaSqm: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.builtUpAreaSqm')}</Label>
+              <Input dir="ltr" type="number" step="0.01" min="0.01" value={form.builtUpAreaSqm} onChange={(e) => setForm({ ...form, builtUpAreaSqm: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.parcelNumber')}</Label>
+              <Input dir="ltr" value={form.parcelNumber} onChange={(e) => setForm({ ...form, parcelNumber: e.target.value })} />
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Optional Public Listing Fields</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t('new.publicListing')}</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1.5">
-              <Label>Listing Type</Label>
-              <select className="h-10 w-full rounded-md border px-3 text-sm" value={form.listingType} onChange={(e) => setForm({ ...form, listingType: e.target.value as '' | 'RENT' | 'SALE' })}>
-                <option value="">Not Listed</option>
-                <option value="SALE">Sale</option>
-                <option value="RENT">Rent</option>
+              <Label>{t('new.fields.listingType')}</Label>
+              <select
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.listingType}
+                onChange={(e) => setForm({ ...form, listingType: e.target.value as '' | 'RENT' | 'SALE' })}
+              >
+                <option value="">{t('new.placeholders.notListed')}</option>
+                <option value="SALE">{t('enums.listingType.SALE')}</option>
+                <option value="RENT">{t('enums.listingType.RENT')}</option>
               </select>
             </div>
-            <div className="space-y-1.5"><Label>Asking Price</Label><Input type="number" step="0.01" min="0.01" value={form.askingPrice} onChange={(e) => setForm({ ...form, askingPrice: e.target.value })} /></div>
             <div className="space-y-1.5">
-              <Label>Currency</Label>
-              <select className="h-10 w-full rounded-md border px-3 text-sm" value={form.currencyId} onChange={(e) => setForm({ ...form, currencyId: e.target.value })}>
-                <option value="">Select…</option>
+              <Label>{t('new.fields.askingPrice')}</Label>
+              <Input dir="ltr" type="number" step="0.01" min="0.01" value={form.askingPrice} onChange={(e) => setForm({ ...form, askingPrice: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.currency')}</Label>
+              <select
+                dir="ltr"
+                className="h-10 w-full rounded-md border px-3 text-sm"
+                value={form.currencyId}
+                onChange={(e) => setForm({ ...form, currencyId: e.target.value })}
+              >
+                <option value="">{t('new.placeholders.select')}</option>
                 {lookupsQ.data?.currencies.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
               </select>
             </div>
-            <div className="space-y-1.5"><Label>Bedrooms</Label><Input type="number" min={0} value={form.bedrooms} onChange={(e) => setForm({ ...form, bedrooms: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Bathrooms</Label><Input type="number" min={0} value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: e.target.value })} /></div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.bedrooms')}</Label>
+              <Input dir="ltr" type="number" min={0} value={form.bedrooms} onChange={(e) => setForm({ ...form, bedrooms: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('new.fields.bathrooms')}</Label>
+              <Input dir="ltr" type="number" min={0} value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: e.target.value })} />
+            </div>
           </CardContent>
         </Card>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" asChild><Link to="/admin/properties">Cancel</Link></Button>
-          <Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Register Property'}</Button>
+          <Button variant="outline" asChild>
+            <Link to="/admin/properties">{t('app.cancel', { ns: 'common' })}</Link>
+          </Button>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? t('app.saving', { ns: 'common' }) : t('new.submit')}
+          </Button>
         </div>
       </form>
     </div>

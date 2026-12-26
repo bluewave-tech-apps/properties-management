@@ -1,0 +1,61 @@
+{
+  "companySwitched": "Active company switched",
+  "companySwitchFailed": "Failed to switch company",
+  "dashboard": {
+    "eyebrow": "Workspace overview",
+    "title": "Dashboard",
+    "subtitle": "Overview of your properties, ownership portfolio, and team operations.",
+    "quickJump": "Quick jump (⌘K)",
+    "addProperty": "Add property",
+    "shortcuts": {
+      "properties": {
+        "title": "Manage properties",
+        "desc": "Create, edit, structure buildings & units, and track your listings.",
+        "action": "Go to properties"
+      },
+      "customers": {
+        "title": "Manage customers",
+        "desc": "See who you are working with and follow up on active inquiries.",
+        "action": "Go to customers"
+      },
+      "owners": {
+        "title": "Owners & shares",
+        "desc": "Track ownership registries, joint groups, agreements, and payouts.",
+        "action": "Open owners hub"
+      },
+      "organization": {
+        "title": "Organization setup",
+        "desc": "Configure companies, branches, departments, teams, and org charts.",
+        "action": "Open organization"
+      },
+      "approvals": {
+        "title": "Approvals & governance",
+        "desc": "Review pending requests, audit logs, and system compliance records.",
+        "action": "View approvals"
+      }
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "count": "{{count}} customers",
+    "subtitle": "Manage leads, buyers, tenants, and client contacts.",
+    "searchPlaceholder": "Search customers…",
+    "empty": "No customers found.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "type": "Type",
+      "city": "City",
+      "joined": "Joined"
+    },
+    "types": {
+      "BUYER": "Buyer",
+      "TENANT": "Tenant",
+      "SELLER": "Seller",
+      "LANDLORD": "Landlord",
+      "LEAD": "Lead",
+      "OTHER": "Other"
+    }
+  }
+}

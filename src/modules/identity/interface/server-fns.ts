@@ -43,7 +43,7 @@ export const listUsersFn = createServerFn({ method: 'GET' })
           include: {
             employeeLinks: {
               where: { isActive: true },
-              include: { employee: { select: { id: true, employeeNumber: true, fullNameEn: true, status: true } } },
+              include: { employee: { select: { id: true, employeeNumber: true, fullNameEn: true, fullNameAr: true, status: true } } },
             },
             roleAssignments: {
               where: { status: 'ACTIVE' },
@@ -71,15 +71,15 @@ export const getUserProfileFn = createServerFn({ method: 'GET' })
           include: {
             employeeLinks: {
               include: {
-                company: { select: { legalNameEn: true, code: true } },
-                employee: { select: { id: true, employeeNumber: true, fullNameEn: true, jobTitleEn: true, status: true } },
+                company: { select: { legalNameEn: true, legalNameAr: true, code: true } },
+                employee: { select: { id: true, employeeNumber: true, fullNameEn: true, fullNameAr: true, jobTitleEn: true, jobTitleAr: true, status: true } },
               },
               orderBy: { linkedAt: 'desc' },
             },
             roleAssignments: {
               include: {
                 role: true,
-                company: { select: { legalNameEn: true, code: true } },
+                company: { select: { legalNameEn: true, legalNameAr: true, code: true } },
                 scopes: { include: { dataScope: true } },
               },
               orderBy: { createdAt: 'desc' },

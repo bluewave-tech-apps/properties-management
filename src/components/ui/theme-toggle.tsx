@@ -12,7 +12,7 @@ import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui
 import type { ThemeMode } from '@/modules/admin/presentation/store/use-admin-ui-store'
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('common')
   const theme = useAdminUiStore((s) => s.theme)
   const setTheme = useAdminUiStore((s) => s.setTheme)
 

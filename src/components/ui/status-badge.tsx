@@ -42,15 +42,16 @@ const STATUS_STYLES: Record<string, { badge: string; dot: string }> = {
 }
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('common')
   const style = STATUS_STYLES[status] ?? {
     badge: 'border-border bg-surface text-foreground',
     dot: 'bg-muted-foreground',
   }
+  const label = t(`status.${status}` as never, { defaultValue: status })
   return (
     <Badge variant="outline" className={cn('font-medium', style.badge, className)}>
       <span className={cn('h-1.5 w-1.5 rounded-full', style.dot)} aria-hidden="true" />
-      {t(`status.${status}`, status)}
+      {label}
     </Badge>
   )
 }

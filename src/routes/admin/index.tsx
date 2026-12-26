@@ -10,9 +10,12 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page-header'
+import { getSiteName } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { getLandingStatsFn } from '@/modules/properties/interface/server-fns'
@@ -27,59 +30,64 @@ export const Route = createFileRoute('/admin/')({
   component: AdminDashboard,
 })
 
-const WORKSPACE_SHORTCUTS = [
-  {
-    to: '/admin/properties',
-    title: 'Manage properties',
-    desc: 'Create, edit, structure buildings & units, and track your listings.',
-    action: 'Go to properties',
-    Icon: Home,
-    iconBg: 'bg-cobalt-soft text-cobalt',
-  },
-  {
-    to: '/admin/customers',
-    title: 'Manage customers',
-    desc: 'See who you are working with and follow up on active inquiries.',
-    action: 'Go to customers',
-    Icon: Users,
-    iconBg: 'bg-canary-soft text-tint-butter-ink dark:text-canary',
-  },
-  {
-    to: '/admin/owners',
-    title: 'Owners & shares',
-    desc: 'Track ownership registries, joint groups, agreements, and payouts.',
-    action: 'Open owners hub',
-    Icon: UserCheck,
-    iconBg: 'bg-tint-teal text-tint-teal-ink',
-  },
-  {
-    to: '/admin/organization',
-    title: 'Organization setup',
-    desc: 'Configure companies, branches, departments, teams, and org charts.',
-    action: 'Open organization',
-    Icon: Building2,
-    iconBg: 'bg-tint-rose text-tint-rose-ink',
-  },
-  {
-    to: '/admin/approvals',
-    title: 'Approvals & governance',
-    desc: 'Review pending requests, audit logs, and system compliance records.',
-    action: 'View approvals',
-    Icon: ClipboardCheck,
-    iconBg: 'bg-ember-soft text-ember-ink',
-  },
-] as const
-
 function AdminDashboard() {
+  const { t } = useTranslation(['admin', 'common'])
+  const locale = useAdminUiStore((s) => s.locale)
+  const siteName = getSiteName(locale, t('app.name', { ns: 'common' }))
+  useLocalizedDocumentTitle(`${t('dashboard.title')} — ${siteName}`)
+
   const { data } = useQuery({ queryKey: queryKeys.landingStats, queryFn: () => getLandingStatsFn() })
   const setCommandPaletteOpen = useAdminUiStore((s) => s.setCommandPaletteOpen)
+
+  const shortcuts = [
+    {
+      to: '/admin/properties',
+      title: t('dashboard.shortcuts.properties.title'),
+      desc: t('dashboard.shortcuts.properties.desc'),
+      action: t('dashboard.shortcuts.properties.action'),
+      Icon: Home,
+      iconBg: 'bg-cobalt-soft text-cobalt',
+    },
+    {
+      to: '/admin/customers',
+      title: t('dashboard.shortcuts.customers.title'),
+      desc: t('dashboard.shortcuts.customers.desc'),
+      action: t('dashboard.shortcuts.customers.action'),
+      Icon: Users,
+      iconBg: 'bg-canary-soft text-tint-butter-ink dark:text-canary',
+    },
+    {
+      to: '/admin/owners',
+      title: t('dashboard.shortcuts.owners.title'),
+      desc: t('dashboard.shortcuts.owners.desc'),
+      action: t('dashboard.shortcuts.owners.action'),
+      Icon: UserCheck,
+      iconBg: 'bg-tint-teal text-tint-teal-ink',
+    },
+    {
+      to: '/admin/organization',
+      title: t('dashboard.shortcuts.organization.title'),
+      desc: t('dashboard.shortcuts.organization.desc'),
+      action: t('dashboard.shortcuts.organization.action'),
+      Icon: Building2,
+      iconBg: 'bg-tint-rose text-tint-rose-ink',
+    },
+    {
+      to: '/admin/approvals',
+      title: t('dashboard.shortcuts.approvals.title'),
+      desc: t('dashboard.shortcuts.approvals.desc'),
+      action: t('dashboard.shortcuts.approvals.action'),
+      Icon: ClipboardCheck,
+      iconBg: 'bg-ember-soft text-ember-ink',
+    },
+  ] as const
 
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Workspace overview"
-        title="Dashboard"
-        subtitle="Overview of your properties, ownership portfolio, and team operations."
+        eyebrow={t('dashboard.eyebrow')}
+        title={t('dashboard.title')}
+        subtitle={t('dashboard.subtitle')}
         actions={
           <>
             <Button
@@ -88,11 +96,11 @@ function AdminDashboard() {
               onClick={() => setCommandPaletteOpen(true)}
               className="hidden sm:inline-flex"
             >
-              <Search className="h-4 w-4 text-cobalt" /> Quick jump (⌘K)
+              <Search className="h-4 w-4 text-cobalt" /> {t('dashboard.quickJump')}
             </Button>
             <Button asChild>
               <Link to="/admin/properties/new">
-                <Plus className="h-4 w-4" /> Add property
+                <Plus className="h-4 w-4" /> {t('dashboard.addProperty')}
               </Link>
             </Button>
           </>
@@ -110,7 +118,7 @@ function AdminDashboard() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {WORKSPACE_SHORTCUTS.map(({ to, title, desc, action, Icon, iconBg }) => (
+        {shortcuts.map(({ to, title, desc, action, Icon, iconBg }) => (
           <Card
             key={to}
             className="group flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-cobalt/35 hover:shadow-mistral-md"

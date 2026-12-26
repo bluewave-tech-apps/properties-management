@@ -1,0 +1,18 @@
+{
+  "generic": "An unexpected error occurred. Please try again.",
+  "codes": {
+    "UNAUTHORIZED": "You must be signed in to perform this action.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "SCOPE_OUTSIDE_COMPANY": "You do not have access to this company.",
+    "VALIDATION": "Please check your input and try again.",
+    "NOT_FOUND": "The requested record was not found.",
+    "CONFLICT": "A conflicting record already exists.",
+    "RATE_LIMITED": "Too many requests. Please try again shortly.",
+    "DUPLICATE": "This record already exists.",
+    "INVALID_CREDENTIALS": "Invalid email or password.",
+    "ACCOUNT_INACTIVE": "This account is not active or has no profile assigned.",
+    "NO_ROLE_ASSIGNED": "This account does not have an assigned role.",
+    "INVALID_TOKEN": "This link or token is invalid.",
+    "EXPIRED_TOKEN": "This link or token has expired."
+  }
+}

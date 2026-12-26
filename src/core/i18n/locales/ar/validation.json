@@ -1,0 +1,19 @@
+{
+  "required": "هذا الحقل مطلوب",
+  "titleRequired": "العنوان مطلوب",
+  "nameRequired": "الاسم مطلوب",
+  "emailInvalid": "أدخل بريداً إلكترونياً صالحاً",
+  "emailRequired": "البريد الإلكتروني الصالح مطلوب",
+  "passwordRequired": "كلمة المرور مطلوبة",
+  "passwordMin": "يجب أن تتكون كلمة المرور من {{min}} أحرف على الأقل",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين",
+  "messageRequired": "الرسالة مطلوبة",
+  "priceNonNegative": "يجب أن يكون السعر رقماً صحيحاً غير سالب",
+  "currencyLength": "يجب أن يكون رمز العملة مكوناً من ٣ أحرف (ISO)",
+  "invalidUrl": "أدخل رابطاً صالحاً",
+  "codeRequired": "الرمز مطلوب",
+  "invalidNumber": "أدخل رقماً صالحاً",
+  "minLength": "يجب ألا يقل عن {{min}} أحرف",
+  "maxLength": "يجب ألا يتجاوز {{max}} حرفاً",
+  "invalidForm": "يرجى مراجعة الحقول المحددة."
+}

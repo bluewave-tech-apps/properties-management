@@ -6,19 +6,19 @@ import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui
 import { isRouteActive } from './admin-nav-config'
 
 export function AdminBottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['nav', 'common'])
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const setCommandPaletteOpen = useAdminUiStore((s) => s.setCommandPaletteOpen)
 
   const links = [
-    { to: '/admin', labelKey: 'nav.dashboard', icon: LayoutDashboard, exact: true },
-    { to: '/admin/properties', labelKey: 'nav.properties', icon: Home, exact: false },
-    { to: '/admin/owners', labelKey: 'nav.ownersList', icon: UserCheck, exact: false },
-  ]
+    { to: '/admin', labelKey: 'dashboard', icon: LayoutDashboard, exact: true },
+    { to: '/admin/properties', labelKey: 'properties', icon: Home, exact: false },
+    { to: '/admin/owners', labelKey: 'ownersList', icon: UserCheck, exact: false },
+  ] as const
 
   return (
     <nav
-      aria-label="Mobile quick navigation"
+      aria-label={t('ui.mobileNavigation', { ns: 'common' })}
       className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
     >
       <div className="grid h-15 grid-cols-5 items-center px-1">
@@ -35,7 +35,10 @@ export function AdminBottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
               )}
             >
               {active && (
-                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-canary-deep" aria-hidden="true" />
+                <span
+                  className="absolute top-0 h-0.5 w-8 rounded-full bg-canary-deep"
+                  aria-hidden="true"
+                />
               )}
               <Icon className={cn('h-4.5 w-4.5', active && 'text-cobalt')} />
               <span className="max-w-[68px] truncate">{t(item.labelKey)}</span>
@@ -49,7 +52,7 @@ export function AdminBottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
           className="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <Search className="h-4.5 w-4.5" />
-          <span>{t('app.search', 'Search').replace(/…|\.\.\./g, '')}</span>
+          <span>{t('app.search', { ns: 'common' }).replace(/…|\.\.\./g, '')}</span>
         </button>
 
         <button
@@ -58,7 +61,7 @@ export function AdminBottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
           className="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <Menu className="h-4.5 w-4.5" />
-          <span>{t('ui.menu', 'Menu')}</span>
+          <span>{t('ui.menu', { ns: 'common' })}</span>
         </button>
       </div>
     </nav>

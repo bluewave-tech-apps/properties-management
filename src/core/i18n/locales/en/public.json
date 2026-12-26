@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "defaultTitle": "{{siteName}} — Properties",
+    "defaultDescription": "Find your next home. Rent, buy, or sell with our expert team.",
+    "propertiesTitle": "Properties — {{siteName}}",
+    "propertyDetailTitle": "{{title}} — {{siteName}}",
+    "servicesTitle": "Services — {{siteName}}",
+    "aboutTitle": "About Us — {{siteName}}",
+    "contactTitle": "Contact Us — {{siteName}}",
+    "adminLoginTitle": "Admin Sign In — {{siteName}}",
+    "acceptInviteTitle": "Accept Invitation — {{siteName}}"
+  },
+  "footer": {
+    "tagline": "Helping you find, manage, and grow real estate portfolios with clarity and speed.",
+    "explore": "Explore",
+    "platform": "Platform",
+    "getInTouch": "Get in touch",
+    "aboutUs": "About us",
+    "contactUs": "Contact us"
+  },
+  "home": {
+    "badge": "Properties, made simple",
+    "heroTitle": "Find a place that feels like yours.",
+    "heroSubtitle": "Explore curated homes for rent and sale, backed by a team that puts your needs first.",
+    "browseProperties": "Browse properties",
+    "contactTeam": "Talk to us",
+    "featuredTitle": "Featured properties",
+    "featuredSubtitle": "A selection of what is available right now.",
+    "viewAll": "View all",
+    "noFeatured": "No featured properties yet. Check back soon.",
+    "servicesTitle": "What we do",
+    "servicesSubtitle": "Comprehensive advisory for renters, buyers, and property owners.",
+    "whyWorkWithUs": "Why work with us",
+    "pillars": {
+      "trustedTitle": "Trusted",
+      "trustedDesc": "Local expertise",
+      "transparentTitle": "Transparent",
+      "transparentDesc": "No surprises",
+      "personalTitle": "Personal",
+      "personalDesc": "People first",
+      "fastTitle": "Fast",
+      "fastDesc": "Smooth closings"
+    },
+    "ctaTitle": "Ready to make a move?",
+    "ctaSubtitle": "Tell us what you are looking for and our team will get back to you.",
+    "ctaButton": "Contact us"
+  },
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Comprehensive solutions for renting, selling, and buying real estate.",
+    "items": {
+      "rent": {
+        "title": "Rent",
+        "description": "Find your next home from our verified rental listings — flexible terms and trusted landlords."
+      },
+      "sell": {
+        "title": "Sell",
+        "description": "Sell with confidence. We price, market, and close so you get the best value for your property."
+      },
+      "buy": {
+        "title": "Buy",
+        "description": "Browse curated homes and get expert guidance from first viewing to final signature."
+      }
+    }
+  },
+  "about": {
+    "heading": "About us",
+    "body": "We connect people with places they love. With years of local expertise and a client-first approach, our team makes renting, buying, and selling straightforward and transparent."
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "Have a question about a property or our services? Send us a message and we will get back to you.",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "websiteLabel": "Website",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Your full name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "phoneLabel": "Phone (optional)",
+      "phonePlaceholder": "+1 555 0100",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Tell us how we can help…",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "successTitle": "Message sent",
+      "successBody": "Thanks! We will be in touch shortly.",
+      "sendAnother": "Send another message",
+      "errorFallback": "Could not send your message. Please try again."
+    }
+  },
+  "stats": {
+    "sectionLabel": "Company statistics",
+    "total": "Total listings",
+    "available": "Available properties",
+    "forSale": "For sale",
+    "forRent": "For rent",
+    "happyCustomers": "Happy customers",
+    "soldOrRented": "Closed deals",
+    "cities": "Cities covered"
+  },
+  "properties": {
+    "title": "Properties",
+    "subtitle": "Browse available homes and investment opportunities.",
+    "searchPlaceholder": "Search",
+    "cityPlaceholder": "City",
+    "allListingTypes": "All listings",
+    "anyStatus": "Any status",
+    "allPropertyTypes": "All types",
+    "filter": "Filter",
+    "clear": "Reset",
+    "noImage": "No image available",
+    "perMonth": "/ month",
+    "resultsCount": "{{count}} properties found",
+    "emptyTitle": "No properties match your filters.",
+    "emptyBody": "Try clearing your search or choosing different filters.",
+    "backToList": "Back to properties",
+    "notFoundTitle": "Property not found",
+    "notFoundBody": "This property may have been removed or is no longer available.",
+    "featured": "Featured",
+    "bedrooms": "Bedrooms",
+    "bathrooms": "Bathrooms",
+    "area": "Area",
+    "areaSqm": "{{area}} m²",
+    "location": "Location",
+    "description": "Description",
+    "noDescription": "No description provided.",
+    "inquireCta": "Enquire about this property",
+    "bedsShort": "Beds",
+    "bathsShort": "Baths",
+    "listingTypes": {
+      "SALE": "For Sale",
+      "RENT": "For Rent"
+    },
+    "propertyTypes": {
+      "APARTMENT": "Apartment",
+      "VILLA": "Villa",
+      "HOUSE": "House",
+      "OFFICE": "Office",
+      "LAND": "Land",
+      "COMMERCIAL": "Commercial",
+      "OTHER": "Other"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Admin Sign In",
+      "subtitle": "Sign in to manage properties, owners, organization, and access control.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "admin@company.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "••••••••",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "backToSite": "Back to website"
+    },
+    "invite": {
+      "title": "Accept Invitation",
+      "subtitle": "Set your display name and a strong password (12+ characters) to activate your account.",
+      "missingToken": "Missing invitation token.",
+      "noTokenBanner": "No invitation token provided in the URL.",
+      "displayNameLabel": "Full Name",
+      "passwordLabel": "Password (min 12 characters)",
+      "confirmPasswordLabel": "Confirm Password",
+      "submit": "Activate Account",
+      "submitting": "Activating…",
+      "successTitle": "Account Activated",
+      "successBody": "Your account is ready. You can now sign in with your email and password.",
+      "goToLogin": "Go to Sign In",
+      "alreadyHaveAccount": "Already have an account? Sign in",
+      "errorFallback": "Failed to accept invitation."
+    }
+  }
+}

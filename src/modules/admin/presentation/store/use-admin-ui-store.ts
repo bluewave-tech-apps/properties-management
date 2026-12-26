@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { writeLocaleCookie } from '@/core/i18n/locale-cookie'
+import { DEFAULT_LOCALE } from '@/core/i18n/types'
+import type { AppLocale } from '@/core/i18n/types'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -13,7 +16,7 @@ export interface AdminUiState {
   sidebarOpen: boolean
 
   // Persisted design system & navigation preferences
-  locale: 'EN' | 'AR'
+  locale: AppLocale
   theme: ThemeMode
   sidebarCollapsed: boolean
   expandedMenuIds: string[]
@@ -29,7 +32,7 @@ export interface AdminUiState {
   setCustomerPage: (v: number) => void
   setCustomerSearch: (v: string) => void
   setSidebarOpen: (v: boolean) => void
-  setLocale: (v: 'EN' | 'AR') => void
+  setLocale: (v: AppLocale) => void
   setTheme: (v: ThemeMode) => void
   cycleTheme: () => void
   setSidebarCollapsed: (v: boolean) => void
@@ -67,7 +70,7 @@ export const useAdminUiStore = create<AdminUiState>()(
       customerSearch: '',
       sidebarOpen: false,
 
-      locale: 'EN',
+      locale: DEFAULT_LOCALE,
       theme: 'light',
       sidebarCollapsed: false,
       expandedMenuIds: DEFAULT_EXPANDED_IDS,
@@ -81,7 +84,10 @@ export const useAdminUiStore = create<AdminUiState>()(
       setCustomerPage: (customerPage) => set({ customerPage }),
       setCustomerSearch: (customerSearch) => set({ customerSearch, customerPage: 1 }),
       setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
-      setLocale: (locale) => set({ locale }),
+      setLocale: (locale) => {
+        writeLocaleCookie(locale)
+        set({ locale })
+      },
 
       setTheme: (theme) => set({ theme }),
       cycleTheme: () => {

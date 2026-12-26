@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Plus, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { PageHeader } from '@/components/ui/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatInteger, getSiteName, pickLocalized, translateError } from '@/core/i18n/format'
+import { useLocalizedDocumentTitle } from '@/core/i18n/use-localized-title'
 import { queryKeys } from '@/core/query/query-keys'
+import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import { createRoleFn, listRolesFn } from '@/modules/rbac/interface/server-fns'
 
 export const Route = createFileRoute('/admin/rbac/')({
@@ -19,11 +23,18 @@ export const Route = createFileRoute('/admin/rbac/')({
 
 function RbacRolesPage() {
   const { adminUser } = Route.useRouteContext()
+  const { t } = useTranslation(['rbac', 'common', 'errors'])
+  const locale = useAdminUiStore((s) => s.locale)
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '', scopeType: 'COMPANY' as 'COMPANY' | 'PLATFORM', hierarchyRank: 60 })
 
+  useLocalizedDocumentTitle(`${t('roles.pageTitle')} | ${getSiteName(locale, t('app.name', { ns: 'common' }))}`)
+
   const rolesQ = useQuery({ queryKey: queryKeys.roles(adminUser.activeCompanyId), queryFn: () => listRolesFn({ data: {} }) })
+
+  const scopeLabel = (scopeType: string) =>
+    scopeType === 'PLATFORM' ? t('scopeType.PLATFORM') : scopeType === 'COMPANY' ? t('scopeType.COMPANY') : scopeType
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,41 +43,59 @@ function RbacRolesPage() {
       await queryClient.invalidateQueries({ queryKey: ['rbac'] })
       setOpen(false)
       setForm({ code: '', nameEn: '', nameAr: '', scopeType: 'COMPANY', hierarchyRank: 60 })
-      toast.success('Role created')
+      toast.success(t('roles.createdToast'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create role')
+      toast.error(translateError(err, t))
     }
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Roles & Permissions Matrix"
-        subtitle="Platform roles and company-scoped custom/template roles with hierarchy anti-escalation."
+        title={t('roles.pageTitle')}
+        subtitle={t('roles.pageSubtitle')}
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button className="gap-1.5"><Plus className="h-4 w-4" />Create Role</Button></DialogTrigger>
+            <DialogTrigger asChild><Button className="gap-1.5"><Plus className="h-4 w-4" />{t('createRole')}</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Create Custom Role</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{t('roles.createDialogTitle')}</DialogTitle></DialogHeader>
               <form onSubmit={handleCreate} className="space-y-4">
-                <div className="space-y-1.5"><Label>Role Code *</Label><Input required placeholder="regional_sales_lead" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })} /></div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5"><Label>Name (EN) *</Label><Input required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} /></div>
-                  <div className="space-y-1.5"><Label>Name (AR) *</Label><Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} /></div>
+                <div className="space-y-1.5">
+                  <Label>{t('roles.roleCode')} *</Label>
+                  <Input
+                    dir="ltr"
+                    required
+                    placeholder={t('roles.roleCodePlaceholder')}
+                    value={form.code}
+                    onChange={(e) => setForm({ ...form, code: e.target.value.toLowerCase() })}
+                  />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label>Scope</Label>
+                    <Label>{t('roles.nameEn')} *</Label>
+                    <Input dir="ltr" required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{t('roles.nameAr')} *</Label>
+                    <Input dir="rtl" required value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} />
+                  </div>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label>{t('roles.scope')}</Label>
                     <select className="h-10 w-full rounded-md border px-3 text-sm" value={form.scopeType} onChange={(e) => setForm({ ...form, scopeType: e.target.value as 'COMPANY' | 'PLATFORM' })}>
-                      <option value="COMPANY">Company</option>
-                      {adminUser.isPlatformSuperAdmin && <option value="PLATFORM">Platform</option>}
+                      <option value="COMPANY">{t('scopeType.COMPANY')}</option>
+                      {adminUser.isPlatformSuperAdmin && <option value="PLATFORM">{t('scopeType.PLATFORM')}</option>}
                     </select>
                   </div>
-                  <div className="space-y-1.5"><Label>Hierarchy Rank (higher = less privilege)</Label><Input type="number" min={0} max={100} value={form.hierarchyRank} onChange={(e) => setForm({ ...form, hierarchyRank: Number(e.target.value) })} /></div>
+                  <div className="space-y-1.5">
+                    <Label>{t('roles.hierarchyRank')}</Label>
+                    <Input type="number" min={0} max={100} value={form.hierarchyRank} onChange={(e) => setForm({ ...form, hierarchyRank: Number(e.target.value) })} />
+                  </div>
                 </div>
                 <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                  <Button type="submit">Create Role</Button>
+                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('app.cancel', { ns: 'common' })}</Button>
+                  <Button type="submit">{t('createRole')}</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -76,7 +105,16 @@ function RbacRolesPage() {
 
       <div className="rounded-xl border border-border bg-surface">
         <Table>
-          <TableHeader><TableRow><TableHead>Role</TableHead><TableHead>Scope</TableHead><TableHead>Rank</TableHead><TableHead>Permissions</TableHead><TableHead>Assigned Users</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('roles.colRole')}</TableHead>
+              <TableHead>{t('roles.colScope')}</TableHead>
+              <TableHead>{t('roles.colRank')}</TableHead>
+              <TableHead>{t('roles.colPermissions')}</TableHead>
+              <TableHead>{t('roles.colAssignedUsers')}</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {rolesQ.data?.map((r) => (
               <TableRow key={r.id}>
@@ -84,18 +122,21 @@ function RbacRolesPage() {
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-cobalt" />
                     <div>
-                      <p className="font-medium text-foreground">{r.nameEn} {r.isSystemTemplate && <Badge variant="outline" className="ms-1 text-[10px]">System</Badge>}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">{r.code}</p>
+                      <p className="font-medium text-foreground">
+                        {pickLocalized(r.nameEn, r.nameAr, locale)}{' '}
+                        {r.isSystemTemplate && <Badge variant="outline" className="ms-1 text-[10px]">{t('roles.systemBadge')}</Badge>}
+                      </p>
+                      <p dir="ltr" className="font-mono text-[11px] text-muted-foreground">{r.code}</p>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell><Badge variant={r.scopeType === 'PLATFORM' ? 'default' : 'outline'}>{r.scopeType}</Badge></TableCell>
-                <TableCell className="text-xs">{r.hierarchyRank}</TableCell>
-                <TableCell className="text-xs font-medium">{r._count.rolePermissions}</TableCell>
-                <TableCell className="text-xs">{r._count.roleAssignments}</TableCell>
+                <TableCell><Badge variant={r.scopeType === 'PLATFORM' ? 'default' : 'outline'}>{scopeLabel(r.scopeType)}</Badge></TableCell>
+                <TableCell className="text-xs">{formatInteger(r.hierarchyRank, locale)}</TableCell>
+                <TableCell className="text-xs font-medium">{formatInteger(r._count.rolePermissions, locale)}</TableCell>
+                <TableCell className="text-xs">{formatInteger(r._count.roleAssignments, locale)}</TableCell>
                 <TableCell>
                   <Link to="/admin/rbac/roles/$id" params={{ id: r.id }} className="text-xs font-medium text-cobalt hover:underline">
-                    Open Matrix
+                    {t('roles.openMatrix')}
                   </Link>
                 </TableCell>
               </TableRow>

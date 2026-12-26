@@ -1,0 +1,788 @@
+{
+  "title": "إدارة العقارات",
+  "subtitle": "إدارة المحفظة العقارية والمباني والوحدات والتقييمات والمستندات وعقود الإدارة.",
+  "form": {
+    "title": "العنوان",
+    "description": "الوصف",
+    "type": "نوع العقار",
+    "listingType": "نوع العرض",
+    "status": "الحالة",
+    "priceCents": "السعر (أصغر وحدة عملة)",
+    "currency": "العملة",
+    "bedrooms": "غرف النوم",
+    "bathrooms": "الحمامات",
+    "areaSqm": "المساحة (م²)",
+    "city": "المدينة",
+    "address": "العنوان",
+    "images": "روابط الصور (رابط في كل سطر)",
+    "featured": "عقار مميز",
+    "published": "منشور على الموقع العام",
+    "saveProperty": "حفظ العقار",
+    "saving": "جارٍ الحفظ…",
+    "forSale": "للبيع",
+    "forRent": "للإيجار",
+    "invalidUrls": "أدخل روابط صالحة فقط."
+  },
+  "units": {
+    "sqm": "م²",
+    "netSuffix": "({{value}} صافي)",
+    "version": "إصدار {{version}}",
+    "tolerance": "(هامش {{value}}٪)"
+  },
+  "enums": {
+    "propertyType": {
+      "APARTMENT": "شقة",
+      "HOUSE": "منزل",
+      "VILLA": "فيلا",
+      "LAND": "أرض",
+      "COMMERCIAL": "تجاري",
+      "OTHER": "أخرى"
+    },
+    "listingType": {
+      "RENT": "إيجار",
+      "SALE": "بيع"
+    },
+    "propertyStatus": {
+      "AVAILABLE": "متاح",
+      "RENTED": "مؤجّر",
+      "SOLD": "مباع",
+      "RESERVED": "محجوز"
+    },
+    "managementType": {
+      "COMPANY_OWNED": "مملوك للشركة",
+      "MANAGED_ON_BEHALF": "مُدار نيابةً عن الغير"
+    },
+    "lifecycleStatus": {
+      "DRAFT": "مسودة",
+      "PENDING_APPROVAL": "بانتظار الاعتماد",
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط",
+      "UNDER_MAINTENANCE": "قيد الصيانة",
+      "REJECTED": "مرفوض",
+      "ARCHIVED": "مؤرشف"
+    },
+    "approvalStatus": {
+      "DRAFT": "مسودة",
+      "PENDING_APPROVAL": "بانتظار الاعتماد",
+      "APPROVED": "معتمد",
+      "REJECTED": "مرفوض"
+    },
+    "verificationStatus": {
+      "PENDING": "قيد المراجعة",
+      "VERIFIED": "موثق",
+      "REJECTED": "مرفوض",
+      "EXPIRED": "منتهي الصلاحية"
+    },
+    "buildingStatus": {
+      "ACTIVE": "نشط",
+      "INACTIVE": "غير نشط",
+      "UNDER_MAINTENANCE": "قيد الصيانة",
+      "UNDER_CONSTRUCTION": "قيد الإنشاء",
+      "ARCHIVED": "مؤرشف"
+    },
+    "floorType": {
+      "BASEMENT": "قبو",
+      "GROUND": "أرضي",
+      "MEZZANINE": "ميزانين",
+      "REGULAR": "طابق متكرر",
+      "ROOF": "سطح",
+      "PENTHOUSE": "بنتهاوس"
+    },
+    "unitType": {
+      "APARTMENT": "شقة",
+      "VILLA": "فيلا",
+      "OFFICE": "مكتب",
+      "SHOP": "محل تجاري",
+      "WAREHOUSE": "مستودع",
+      "STUDIO": "استوديو",
+      "PENTHOUSE": "بنتهاوس",
+      "LAND_PLOT": "قطعة أرض",
+      "PARKING": "موقف سيارات",
+      "OTHER": "أخرى"
+    },
+    "unitAvailability": {
+      "AVAILABLE": "متاحة",
+      "RESERVED": "محجوزة",
+      "OCCUPIED": "مشغولة",
+      "RENTED": "مؤجّرة",
+      "SOLD": "مباعة",
+      "OFF_MARKET": "خارج السوق",
+      "BLOCKED": "محجوبة"
+    },
+    "unitOperational": {
+      "ACTIVE": "نشطة",
+      "INACTIVE": "غير نشطة",
+      "UNDER_MAINTENANCE": "قيد الصيانة",
+      "TRANSFORMED": "محوّلة",
+      "ARCHIVED": "مؤرشفة"
+    },
+    "unitCondition": {
+      "EXCELLENT": "ممتازة",
+      "GOOD": "جيدة",
+      "FAIR": "مقبولة",
+      "POOR": "ضعيفة",
+      "NEEDS_REPAIR": "تحتاج صيانة",
+      "UNDER_RENOVATION": "قيد التجديد",
+      "SHELL_AND_CORE": "على العظم",
+      "NEW": "جديدة"
+    },
+    "unitLegal": {
+      "CLEAR": "سليم",
+      "DISPUTED": "متنازع عليه",
+      "LIEN": "مرهون",
+      "FROZEN": "مجمّد",
+      "RESTRICTED": "مقيّد",
+      "PENDING_VERIFICATION": "بانتظار التحقق"
+    },
+    "transformationType": {
+      "SPLIT": "تقسيم (١ ← متعدد)",
+      "MERGE": "دمج (متعدد ← ١)"
+    },
+    "transformationTypeShort": {
+      "SPLIT": "تقسيم",
+      "MERGE": "دمج"
+    },
+    "transformationStatus": {
+      "DRAFT": "مسودة",
+      "PENDING_APPROVAL": "بانتظار الاعتماد",
+      "APPROVED": "معتمد",
+      "EXECUTED": "منفّذ",
+      "COMPLETED": "مكتمل",
+      "REJECTED": "مرفوض",
+      "CANCELLED": "ملغى",
+      "FAILED": "فشل"
+    },
+    "featureDataType": {
+      "TEXT": "نص",
+      "NUMBER": "رقم",
+      "BOOLEAN": "منطقي (نعم/لا)",
+      "DATE": "تاريخ"
+    },
+    "targetType": {
+      "PROPERTY": "عقار",
+      "BUILDING": "مبنى",
+      "UNIT": "وحدة",
+      "AGREEMENT": "عقد إدارة"
+    },
+    "mediaType": {
+      "IMAGE": "صورة",
+      "VIDEO": "فيديو",
+      "FLOOR_PLAN": "مخطط طابقي",
+      "VIRTUAL_TOUR": "جولة افتراضية",
+      "OTHER": "أخرى"
+    },
+    "visibility": {
+      "INTERNAL": "داخلي",
+      "PUBLIC": "عام"
+    },
+    "valuationMethod": {
+      "MARKET_VALUE": "القيمة السوقية",
+      "COMPARATIVE_MARKET_ANALYSIS": "تحليل السوق المقارن",
+      "INCOME_BASED": "أسلوب الدخل",
+      "COST_BASED": "أسلوب التكلفة",
+      "MANUAL": "يدوي"
+    },
+    "valuationPurpose": {
+      "PURCHASE": "شراء",
+      "SALE": "بيع",
+      "RENTAL": "تأجير",
+      "INSURANCE": "تأمين",
+      "FINANCING": "تمويل",
+      "TAX": "ضريبي",
+      "INTERNAL_REVIEW": "مراجعة داخلية",
+      "OTHER": "أخرى"
+    },
+    "agreementStatus": {
+      "DRAFT": "مسودة",
+      "PENDING_APPROVAL": "بانتظار الاعتماد",
+      "ACTIVE": "نشط",
+      "EXPIRED": "منتهي الصلاحية",
+      "TERMINATED": "مُنهى",
+      "REJECTED": "مرفوض",
+      "CANCELLED": "ملغى"
+    },
+    "scope": {
+      "company": "الشركة",
+      "global": "عام"
+    },
+    "systemActor": "النظام"
+  },
+  "dashboard": {
+    "title": "لوحة إدارة العقارات",
+    "subtitle": "مؤشرات أداء المحفظة العقارية وتوزيع دورة الحياة والمستندات القريبة من الانتهاء وآخر الأنشطة.",
+    "noCompany": "اختر شركة نشطة لعرض لوحة إدارة العقارات.",
+    "registerProperty": "تسجيل عقار",
+    "splitMerge": "تقسيم / دمج",
+    "kpis": {
+      "totalProperties": "إجمالي العقارات",
+      "totalPropertiesSub": "{{owned}} مملوك · {{managed}} مُدار",
+      "activeProperties": "العقارات النشطة",
+      "activePropertiesSub": "{{pending}} بانتظار الاعتماد",
+      "buildings": "المباني",
+      "buildingsSub": "المنشآت غير المؤرشفة",
+      "totalUnits": "إجمالي الوحدات",
+      "totalUnitsSub": "{{available}} متاحة · {{occupied}} مشغولة",
+      "expiringDocs": "مستندات قريبة الانتهاء",
+      "expiringDocsSub": "ضمن فترة التنبيه",
+      "pendingApprovals": "اعتمادات معلّقة",
+      "pendingApprovalsSub": "بانتظار المراجعة"
+    },
+    "distributionByType": "التوزيع حسب نوع العقار",
+    "distributionByStatus": "التوزيع حسب حالة دورة الحياة",
+    "emptyProperties": "لم يتم تسجيل عقارات بعد.",
+    "recentActivity": "آخر أنشطة العقارات",
+    "emptyActivity": "لا توجد أنشطة حديثة."
+  },
+  "list": {
+    "title": "العقارات",
+    "subtitle": "إجمالي {{count}} عقار في نطاق الشركة النشطة.",
+    "registerProperty": "تسجيل عقار",
+    "searchPlaceholder": "ابحث بالرمز أو الاسم أو رقم الصك…",
+    "allBranches": "جميع الفروع",
+    "allTypes": "جميع الأنواع",
+    "allManagementTypes": "جميع أنماط الإدارة",
+    "anyLifecycleStatus": "جميع حالات دورة الحياة",
+    "columns": {
+      "code": "الرمز",
+      "property": "العقار",
+      "branch": "الفرع",
+      "type": "النوع",
+      "management": "الإدارة",
+      "structure": "الهيكل",
+      "status": "الحالة",
+      "published": "منشور"
+    },
+    "structureCount": "{{buildings}} مبنى · {{units}} وحدة",
+    "empty": "لم يتم العثور على عقارات."
+  },
+  "new": {
+    "title": "تسجيل عقار جديد",
+    "subtitle": "يتم توليد رمز العقار تلقائياً وفق إعدادات بادئة الرموز الخاصة بالشركة.",
+    "coreInfo": "البيانات الأساسية",
+    "locationLegal": "الموقع والمساحات والمعرّفات القانونية",
+    "publicListing": "بيانات العرض العام (اختياري)",
+    "fields": {
+      "branch": "الفرع",
+      "propertyType": "نوع العقار",
+      "managementType": "نمط الإدارة",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "yearBuilt": "سنة البناء",
+      "descriptionEn": "الوصف (بالإنجليزية)",
+      "descriptionAr": "الوصف (بالعربية)",
+      "country": "الدولة",
+      "city": "المدينة",
+      "district": "الحي",
+      "addressLine1": "العنوان التفصيلي",
+      "deedNumber": "رقم الصك",
+      "landAreaSqm": "مساحة الأرض (م²)",
+      "builtUpAreaSqm": "المساحة المبنية (م²)",
+      "parcelNumber": "رقم القطعة",
+      "listingType": "نوع العرض",
+      "askingPrice": "السعر المطلوب",
+      "currency": "العملة",
+      "bedrooms": "غرف النوم",
+      "bathrooms": "الحمامات"
+    },
+    "placeholders": {
+      "selectBranch": "اختر الفرع…",
+      "selectType": "اختر النوع…",
+      "selectCountry": "اختر الدولة…",
+      "selectCity": "اختر المدينة…",
+      "select": "اختر…",
+      "notListed": "غير معروض"
+    },
+    "managementOnBehalfFull": "مُدار نيابةً عن الغير",
+    "submit": "تسجيل العقار",
+    "createdToast": "تم إنشاء العقار {{code}} ({{status}}).",
+    "failedToast": "فشل تسجيل العقار"
+  },
+  "detail": {
+    "notFound": "لم يتم العثور على العقار.",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "publish": "نشر",
+    "unpublish": "إلغاء النشر",
+    "archive": "أرشفة",
+    "archiveReason": "تمت الأرشفة من صفحة تفاصيل العقار",
+    "approvedToast": "تم اعتماد العقار.",
+    "rejectedToast": "تم رفض العقار.",
+    "publishedToast": "تم نشر العقار.",
+    "unpublishedToast": "تم إلغاء نشر العقار.",
+    "archivedToast": "تمت أرشفة العقار.",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "buildings": "المباني ({{count}})",
+      "units": "الوحدات ({{count}})",
+      "ownership": "الملكية ({{count}})",
+      "agreements": "العقود ({{count}})",
+      "classification": "التصنيف",
+      "features": "الخصائص ({{count}})",
+      "amenities": "المرافق ({{count}})",
+      "documents": "المستندات ({{count}})",
+      "media": "الوسائط ({{count}})",
+      "valuations": "التقييمات ({{count}})",
+      "history": "السجل ({{count}})"
+    },
+    "overview": {
+      "generalDetails": "التفاصيل العامة",
+      "managementType": "نمط الإدارة",
+      "landArea": "مساحة الأرض",
+      "builtUpArea": "المساحة المبنية",
+      "deedNo": "رقم الصك",
+      "parcelNo": "رقم القطعة",
+      "yearBuilt": "سنة البناء",
+      "locationListing": "الموقع والعرض",
+      "country": "الدولة",
+      "city": "المدينة",
+      "district": "الحي",
+      "published": "منشور",
+      "listingType": "نوع العرض",
+      "askingPrice": "السعر المطلوب"
+    },
+    "buildings": {
+      "code": "الرمز",
+      "name": "الاسم",
+      "floors": "الطوابق",
+      "units": "الوحدات",
+      "status": "الحالة",
+      "empty": "لا توجد مبانٍ بعد.",
+      "manage": "إدارة المباني"
+    },
+    "unitsTab": {
+      "code": "الرمز",
+      "unitNo": "رقم الوحدة",
+      "type": "النوع",
+      "area": "المساحة",
+      "availability": "التوفر",
+      "operational": "التشغيل",
+      "empty": "لا توجد وحدات بعد.",
+      "manage": "إدارة الوحدات",
+      "splitMerge": "تقسيم / دمج"
+    },
+    "ownership": {
+      "assignTitle": "تعيين حصة مالك (إجمالي الحصص النشطة ≤ ١٠٠٪)",
+      "owner": "المالك",
+      "selectOwner": "اختر المالك…",
+      "sharePct": "الحصة ٪",
+      "effectiveFrom": "ساري من تاريخ",
+      "addShare": "إضافة حصة",
+      "end": "إنهاء",
+      "empty": "لم يتم تعيين ملاك بعد.",
+      "assignedToast": "تم تعيين حصة الملكية."
+    },
+    "agreements": {
+      "number": "رقم العقد",
+      "title": "العنوان",
+      "status": "الحالة",
+      "exclusive": "حصري",
+      "empty": "لا توجد عقود إدارة."
+    },
+    "classification": {
+      "assignPlaceholder": "اختر تصنيفاً…",
+      "assign": "تعيين",
+      "assignedToast": "تم تعيين التصنيف."
+    },
+    "features": {
+      "feature": "الخاصية",
+      "type": "النوع",
+      "value": "القيمة",
+      "empty": "لا توجد خصائص معيّنة."
+    },
+    "amenities": {
+      "assignPlaceholder": "اختر مرفقاً…",
+      "assign": "تعيين",
+      "assignedToast": "تم تعيين المرفق."
+    },
+    "documents": {
+      "title": "العنوان",
+      "type": "النوع",
+      "expiry": "تاريخ الانتهاء",
+      "verification": "التحقق",
+      "approval": "الاعتماد",
+      "empty": "لا توجد مستندات مرفوعة.",
+      "openCenter": "فتح مركز المستندات"
+    },
+    "media": {
+      "primary": "رئيسي",
+      "published": "منشور",
+      "draft": "مسودة",
+      "empty": "لا توجد وسائط مرفوعة."
+    },
+    "valuations": {
+      "date": "التاريخ",
+      "amount": "القيمة",
+      "method": "الأسلوب",
+      "purpose": "الغرض",
+      "status": "الحالة",
+      "empty": "لا توجد تقييمات مسجلة."
+    },
+    "history": {
+      "when": "التوقيت",
+      "lifecycle": "دورة الحياة",
+      "approval": "الاعتماد",
+      "by": "بواسطة",
+      "reason": "السبب"
+    }
+  },
+  "types": {
+    "title": "إعداد أنواع العقارات",
+    "subtitle": "قواعد قابلة للتهيئة تتحكم في هيكل المباني والوحدات والطوابق وتسجيل الملاك والتقييمات.",
+    "add": "إضافة نوع",
+    "dialogTitle": "إنشاء نوع عقار للشركة",
+    "savedToast": "تم حفظ نوع العقار.",
+    "fields": {
+      "code": "الرمز",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "allowsBuildings": "يسمح بالمباني",
+      "allowsDirectUnits": "يسمح بالوحدات المباشرة",
+      "requiresFloors": "يتطلب طوابق",
+      "requiresOwnerRegistration": "يتطلب تسجيل مالك",
+      "requiresValuation": "يتطلب تقييماً"
+    },
+    "columns": {
+      "type": "النوع",
+      "scope": "النطاق",
+      "buildings": "المباني",
+      "directUnits": "وحدات مباشرة",
+      "floorsReq": "الطوابق مطلوبة",
+      "ownerReq": "المالك مطلوب",
+      "valuationReq": "التقييم مطلوب"
+    }
+  },
+  "buildings": {
+    "title": "المباني",
+    "subtitle": "إدارة المباني التابعة للعقارات مع فرض قواعد الهيكل الخاصة بنوع العقار.",
+    "add": "إضافة مبنى",
+    "dialogTitle": "إنشاء مبنى",
+    "createdToast": "تم إنشاء المبنى.",
+    "archivedToast": "تمت أرشفة المبنى.",
+    "archiveReason": "تمت الأرشفة من قائمة المباني",
+    "archive": "أرشفة",
+    "empty": "لا توجد مبانٍ بعد.",
+    "fields": {
+      "property": "العقار الأب",
+      "selectProperty": "اختر العقار…",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "totalAreaSqm": "المساحة الإجمالية (م²)",
+      "plannedFloors": "عدد الطوابق المخطط"
+    },
+    "columns": {
+      "code": "الرمز",
+      "building": "المبنى",
+      "property": "العقار",
+      "floors": "الطوابق",
+      "units": "الوحدات",
+      "area": "المساحة",
+      "status": "الحالة"
+    }
+  },
+  "floors": {
+    "title": "طوابق المباني",
+    "subtitle": "القبو والأرضي والميزانين والمتكرر والسطح والبنتهاوس مع منع التكرار.",
+    "add": "إضافة طابق",
+    "dialogTitle": "إنشاء طابق",
+    "createdToast": "تم إنشاء الطابق.",
+    "empty": "لا توجد طوابق بعد.",
+    "defaultNameEn": "Floor 1",
+    "defaultNameAr": "الطابق 1",
+    "fields": {
+      "building": "المبنى",
+      "selectBuilding": "اختر المبنى…",
+      "floorNumber": "رقم الطابق",
+      "code": "الرمز",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "floorType": "نوع الطابق",
+      "totalAreaSqm": "المساحة الإجمالية (م²)"
+    },
+    "columns": {
+      "propertyBuilding": "العقار / المبنى",
+      "number": "#",
+      "code": "الرمز",
+      "name": "الاسم",
+      "type": "النوع",
+      "units": "الوحدات"
+    }
+  },
+  "unitManager": {
+    "title": "الوحدات",
+    "subtitle": "إدارة الوحدات المباشرة والوحدات ضمن المباني والطوابق بأربعة أبعاد حالة مستقلة.",
+    "add": "إضافة وحدة",
+    "dialogTitle": "إنشاء وحدة",
+    "createdToast": "تم إنشاء الوحدة.",
+    "statusUpdatedToast": "تم تحديث حالة التوفر.",
+    "statusChangeReason": "تم التحديث من جدول الوحدات",
+    "searchPlaceholder": "ابحث برمز أو رقم الوحدة…",
+    "anyAvailability": "جميع حالات التوفر",
+    "anyOperational": "جميع الحالات التشغيلية",
+    "empty": "لم يتم العثور على وحدات.",
+    "fields": {
+      "property": "العقار",
+      "selectProperty": "اختر العقار…",
+      "building": "المبنى (اختياري)",
+      "directUnit": "وحدة مباشرة",
+      "floor": "الطابق (اختياري)",
+      "unitNumber": "رقم الوحدة",
+      "unitType": "نوع الوحدة",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "totalAreaSqm": "المساحة الإجمالية (م²)",
+      "netAreaSqm": "المساحة الصافية (م²)"
+    },
+    "columns": {
+      "code": "الرمز",
+      "unit": "الوحدة",
+      "hierarchy": "العقار / المبنى / الطابق",
+      "area": "المساحة",
+      "physical": "الحالة الفنية",
+      "operational": "التشغيلية",
+      "legal": "القانونية",
+      "availability": "التوفر"
+    }
+  },
+  "transformations": {
+    "title": "تقسيم ودمج الوحدات",
+    "subtitle": "عمليات تحويل وحدات ذرية ومضادة للتكرار تحفظ التسلسل التاريخي الكامل وتتحقق من الالتزامات التعاقدية.",
+    "wizardTitle": "معالج التحويل الموجّه",
+    "stepOperation": "١. العملية",
+    "stepProperty": "٢. العقار",
+    "selectProperty": "اختر العقار…",
+    "stepReason": "٣. السبب",
+    "reasonPlaceholder": "سبب عملية التحويل",
+    "stepSources": "٤. اختر الوحدة/الوحدات المصدر ({{count}} محددة · الإجمالي: {{area}} م²)",
+    "locked": "[مقفلة]",
+    "stepResults": "٥. تحديد الوحدات الناتجة (الإجمالي: {{total}} م² · الفرق: {{diff}} م² / {{pct}}٪)",
+    "addResultUnit": "إضافة وحدة",
+    "unitNumberPlaceholder": "رقم الوحدة",
+    "nameEnPlaceholder": "الاسم EN",
+    "nameArPlaceholder": "الاسم AR",
+    "totalSqmPlaceholder": "الإجمالي م²",
+    "netSqmPlaceholder": "الصافي م²",
+    "submit": "إرسال طلب التحويل",
+    "createdToast": "تم تسجيل عملية التحويل ({{status}}).",
+    "executedToast": "تم تنفيذ عملية التحويل.",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "empty": "لم يتم تسجيل عمليات تحويل بعد.",
+    "columns": {
+      "date": "التاريخ",
+      "type": "النوع",
+      "property": "العقار",
+      "areas": "المساحات (المصدر ← الناتج)",
+      "diff": "نسبة الفرق",
+      "status": "الحالة"
+    }
+  },
+  "classifications": {
+    "title": "تصنيفات العقارات",
+    "subtitle": "شجرة تصنيفات هرمية عامة وخاصة بكل شركة.",
+    "add": "إضافة تصنيف",
+    "dialogTitle": "إنشاء تصنيف",
+    "createdToast": "تم إنشاء التصنيف.",
+    "fields": {
+      "parent": "التصنيف الأب (اختياري)",
+      "rootNode": "تصنيف رئيسي",
+      "code": "الرمز",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)"
+    },
+    "columns": {
+      "name": "الاسم",
+      "code": "الرمز",
+      "depth": "المستوى",
+      "scope": "النطاق"
+    }
+  },
+  "features": {
+    "title": "تعريف خصائص العقارات",
+    "subtitle": "خصائص محددة النوع (نص، رقم، منطقي، تاريخ) مفروضة على مستوى قاعدة البيانات.",
+    "add": "إضافة خاصية",
+    "dialogTitle": "إنشاء تعريف خاصية",
+    "createdToast": "تم إنشاء تعريف الخاصية.",
+    "fields": {
+      "code": "الرمز",
+      "dataType": "نوع البيانات",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)",
+      "categoryEn": "الفئة (بالإنجليزية)",
+      "unitLabel": "وحدة القياس (اختياري)",
+      "unitLabelPlaceholder": "م²، كيلوواط"
+    },
+    "columns": {
+      "feature": "الخاصية",
+      "category": "الفئة",
+      "type": "النوع",
+      "unit": "الوحدة",
+      "targets": "الأهداف",
+      "scope": "النطاق"
+    }
+  },
+  "amenities": {
+    "title": "دليل المرافق",
+    "subtitle": "مرافق عامة وخاصة بالشركة قابلة للتخصيص للعقارات والمباني والوحدات.",
+    "add": "إضافة مرفق",
+    "dialogTitle": "إنشاء مرفق",
+    "createdToast": "تمت إضافة المرفق.",
+    "fields": {
+      "category": "الفئة",
+      "selectCategory": "اختر الفئة…",
+      "code": "الرمز",
+      "nameEn": "الاسم (بالإنجليزية)",
+      "nameAr": "الاسم (بالعربية)"
+    },
+    "columns": {
+      "amenity": "المرفق",
+      "category": "الفئة",
+      "code": "الرمز",
+      "scope": "النطاق"
+    }
+  },
+  "documents": {
+    "title": "مركز مستندات العقارات",
+    "subtitle": "تتبع المستندات وقائمة التحقق وقائمة الاعتماد وتنبيهات الانتهاء وسجل الإصدارات.",
+    "tabs": {
+      "all": "جميع المستندات",
+      "verify": "قائمة التحقق",
+      "approve": "قائمة الاعتماد",
+      "expiring": "قريبة الانتهاء (٣٠ يوماً)",
+      "types": "أنواع المستندات"
+    },
+    "typeColumns": {
+      "type": "النوع",
+      "category": "الفئة",
+      "expiryReq": "تاريخ الانتهاء",
+      "verifyReq": "يتطلب تحقق",
+      "approvalReq": "يتطلب اعتماد",
+      "mandatory": "إلزامي"
+    },
+    "columns": {
+      "title": "العنوان",
+      "target": "الهدف",
+      "type": "النوع",
+      "version": "الإصدار",
+      "expiry": "الانتهاء",
+      "verify": "التحقق",
+      "approval": "الاعتماد"
+    },
+    "verify": "تحقق",
+    "approve": "اعتماد",
+    "verifiedToast": "تم التحقق من المستند.",
+    "approvedToast": "تم اعتماد المستند.",
+    "empty": "لا توجد مستندات في هذا العرض."
+  },
+  "media": {
+    "title": "مكتبة وسائط العقارات",
+    "subtitle": "إدارة الصور والفيديوهات والمخططات الطابقية والجولات الافتراضية والصورة الرئيسية والاعتماد والنشر.",
+    "add": "إضافة وسيط",
+    "dialogTitle": "إضافة عنصر وسائط",
+    "save": "حفظ الوسيط",
+    "createdToast": "تمت إضافة عنصر الوسائط.",
+    "primary": "رئيسي",
+    "primaryImage": "صورة رئيسية",
+    "untitled": "وسيط بدون عنوان",
+    "approve": "اعتماد",
+    "publish": "نشر",
+    "unpublish": "إلغاء النشر",
+    "empty": "لم يتم رفع أي وسائط بعد.",
+    "fields": {
+      "property": "العقار",
+      "selectProperty": "اختر العقار…",
+      "category": "الفئة",
+      "type": "النوع",
+      "title": "العنوان",
+      "url": "رابط الوسيط",
+      "urlPlaceholder": "https://…"
+    }
+  },
+  "valuations": {
+    "title": "تقييمات العقارات",
+    "subtitle": "التقييمات المعتمدة غير قابلة للتعديل على مستوى قاعدة البيانات مع فصل المهام بين المنشئ والمعتمد.",
+    "add": "تقييم جديد",
+    "dialogTitle": "تسجيل تقييم عقاري",
+    "submit": "إرسال التقييم",
+    "createdToast": "تم تسجيل التقييم.",
+    "approvedToast": "تم اعتماد التقييم وقفله.",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "empty": "لم يتم تسجيل تقييمات بعد.",
+    "fields": {
+      "property": "العقار",
+      "selectProperty": "اختر العقار…",
+      "amount": "القيمة",
+      "currency": "العملة",
+      "select": "اختر…",
+      "date": "التاريخ",
+      "method": "الأسلوب",
+      "appraiserName": "اسم المقيّم"
+    },
+    "columns": {
+      "date": "التاريخ",
+      "target": "الهدف",
+      "amount": "القيمة",
+      "method": "الأسلوب",
+      "creator": "المنشئ",
+      "status": "الحالة"
+    }
+  },
+  "agreements": {
+    "title": "عقود الإدارة",
+    "subtitle": "إدارة العقود والتحقق من تعارض النطاقات الحصرية وقواعد الرسوم والاعتمادات والإنهاء.",
+    "add": "عقد جديد",
+    "dialogTitle": "إنشاء عقد إدارة",
+    "submit": "إنشاء العقد",
+    "createdToast": "تم إنشاء عقد الإدارة.",
+    "approvedToast": "تم اعتماد العقد.",
+    "terminatedToast": "تم إنهاء العقد.",
+    "terminateReason": "تم الإنهاء بواسطة المسؤول",
+    "approve": "اعتماد",
+    "terminate": "إنهاء",
+    "empty": "لا توجد عقود إدارة بعد.",
+    "fields": {
+      "branch": "الفرع",
+      "selectBranch": "اختر الفرع…",
+      "property": "العقار المشمول",
+      "selectProperty": "اختر العقار…",
+      "titleEn": "العنوان (بالإنجليزية)",
+      "titleAr": "العنوان (بالعربية)",
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "exclusiveHelp": "عقد حصري (يمنع تداخل العقود الحصرية على نفس النطاق)"
+    },
+    "columns": {
+      "number": "رقم العقد",
+      "title": "العنوان",
+      "branch": "الفرع",
+      "period": "المدة",
+      "exclusive": "حصري",
+      "status": "الحالة"
+    }
+  },
+  "settings": {
+    "title": "إعدادات إدارة العقارات",
+    "subtitle": "مفاتيح سير عمل الاعتمادات وهامش فرق المساحة وبادئات الرموز وفترات تنبيه الانتهاء.",
+    "approvalToggles": "مفاتيح سير عمل الاعتمادات",
+    "tolerancePrefixes": "هامش الفرق والبادئات وتنبيهات الانتهاء",
+    "save": "حفظ الإعدادات",
+    "savedToast": "تم حفظ إعدادات إدارة العقارات.",
+    "toggles": {
+      "requirePropertyApproval": "طلب اعتماد عند تسجيل العقار",
+      "requireDocumentApproval": "طلب اعتماد المستندات",
+      "requireMediaApproval": "طلب اعتماد الوسائط قبل النشر",
+      "requireTransformationApproval": "طلب اعتماد تقسيم / دمج الوحدات",
+      "requireValuationApproval": "طلب اعتماد التقييمات",
+      "requireAgreementApproval": "طلب اعتماد عقود الإدارة"
+    },
+    "fields": {
+      "unitAreaTolerancePercent": "هامش فرق مساحة الوحدات (٪)",
+      "documentExpiryWarningDays": "تنبيه انتهاء المستندات (أيام)",
+      "agreementExpiryWarningDays": "تنبيه انتهاء العقود (أيام)",
+      "propertyCodePrefix": "بادئة رمز العقار",
+      "buildingCodePrefix": "بادئة رمز المبنى",
+      "unitCodePrefix": "بادئة رمز الوحدة",
+      "agreementCodePrefix": "بادئة رمز العقد"
+    }
+  }
+}

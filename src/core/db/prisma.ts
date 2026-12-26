@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { PrismaClient } from '@/generated/prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { getServerEnv } from '../env'
@@ -12,6 +13,3 @@ export function getPrisma(): PrismaClient {
   if (process.env.NODE_ENV !== 'production') globalForPrisma.__prisma = client
   return client
 }
-
-/** Convenience singleton. Server-only. */
-export const prisma: PrismaClient = getPrisma()

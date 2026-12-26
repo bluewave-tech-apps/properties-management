@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { queryKeys } from '@/core/query/query-keys'
-import { listPropertiesFn } from '@/modules/properties/interface/server-fns'
+import { listAdminPropertiesFn } from '@/modules/properties/interface/server-fns'
 import { useAdminUiStore } from '@/modules/admin/presentation/store/use-admin-ui-store'
 import type { PropertyDTO } from '@/modules/properties/application'
 
@@ -32,7 +32,7 @@ function AdminPropertiesPage() {
   const result = useQuery({
     queryKey: queryKeys.properties({ q: propertySearch }, { page: propertyPage, pageSize: propertyPageSize }),
     queryFn: () =>
-      listPropertiesFn({
+      listAdminPropertiesFn({
         data: { filters: { q: propertySearch }, page: { page: propertyPage, pageSize: propertyPageSize } },
       }),
   })

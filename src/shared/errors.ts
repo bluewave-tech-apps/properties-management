@@ -28,6 +28,12 @@ export class AppError extends Error {
   static conflict(message: string, details?: string): AppError {
     return new AppError('CONFLICT', message, details)
   }
+  static unauthorized(message = 'Authentication required', details?: string): AppError {
+    return new AppError('UNAUTHORIZED', message, details)
+  }
+  static forbidden(message = 'Admin access required', details?: string): AppError {
+    return new AppError('FORBIDDEN', message, details)
+  }
   static internal(message: string, details?: string): AppError {
     return new AppError('INTERNAL', message, details)
   }

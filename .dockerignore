@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules
+.output
+dist
+dist-ssr
+.nitro
+.tanstack
+.wrangler
+.vinxi
+coverage
+
+# VCS & editor metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Secrets & local env files (never bake into image layers)
+.env
+.env.*
+!.env.example
+*.local
+
+# Backend compose stack & non-app files
+properties_backend
+design-md
+docs
+tests
+*.log
+README.md

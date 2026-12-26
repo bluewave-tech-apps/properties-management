@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { requireAdmin } from '@/core/auth/supabase-server'
 import { PrismaCustomerRepository } from '../infrastructure/prisma-customer-repository'
 import { listCustomers, getCustomerCount } from '../application'
 import { normalizePageRequest } from '@/shared'
@@ -15,6 +16,7 @@ export const listCustomersFn = createServerFn({ method: 'GET' })
     }),
   )
   .handler(async ({ data }) => {
+    await requireAdmin()
     const repo = new PrismaCustomerRepository()
     return listCustomers(
       repo,
@@ -23,6 +25,7 @@ export const listCustomersFn = createServerFn({ method: 'GET' })
     )
   })
 
-export const getCustomerCountFn = createServerFn({ method: 'GET' }).handler(async () =>
-  getCustomerCount(new PrismaCustomerRepository()),
-)
+export const getCustomerCountFn = createServerFn({ method: 'GET' }).handler(async () => {
+  await requireAdmin()
+  return getCustomerCount(new PrismaCustomerRepository())
+})

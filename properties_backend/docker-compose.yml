@@ -72,6 +72,16 @@ services:
       default:
         aliases:
           - api-gw
+      properties-net:
+    labels:
+      - "traefik.enable=true"
+      # Expose only Supabase public API routes — Studio stays loopback-only (127.0.0.1:${KONG_HTTP_PORT})
+      - "traefik.http.routers.supabase-api.rule=Host(`${API_DOMAIN:-api.example.com}`) && (PathPrefix(`/auth/v1`) || PathPrefix(`/rest/v1`) || PathPrefix(`/storage/v1`) || PathPrefix(`/realtime/v1`) || PathPrefix(`/functions/v1`))"
+      - "traefik.http.routers.supabase-api.entrypoints=websecure"
+      - "traefik.http.routers.supabase-api.tls=true"
+      - "traefik.http.routers.supabase-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.supabase-api.middlewares=sec-headers@docker,app-ratelimit@docker"
+      - "traefik.http.services.supabase-api.loadbalancer.server.port=8000"
     healthcheck:
       test: ["CMD", "kong", "health"]
       interval: 5s
@@ -470,8 +480,11 @@ services:
     # To upgrade an existing Postgres 15 database in place, see utils/upgrade-pg17.sh.
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
+    networks:
+      - default
+      - properties-net
     ports:
-      - 127.0.0.1:${POSTGRES_HOST_PORT}:5432
+      - 127.0.0.1:${POSTGRES_HOST_PORT}:${POSTGRES_PORT}
     volumes:
       - ./volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:Z
       # Must be superuser to create event trigger
@@ -616,3 +629,8 @@ volumes:
   db-config:
   deno-cache:
   redis-data:
+
+networks:
+  properties-net:
+    external: true
+    name: properties-net

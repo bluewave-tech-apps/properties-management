@@ -1,0 +1,139 @@
+# Production single-VPS stack: Traefik v3.6 + Prisma migrate job + 3 Nitro app replicas
+# Prerequisites:
+#   1. Create shared network once:   docker network create properties-net
+#   2. Start Supabase backend:       docker compose -f properties_backend/docker-compose.yml --env-file properties_backend/.env up -d --pull never
+#   3. Copy & fill .env.prod from .env.prod.example
+#   4. Deploy:                       docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+name: properties-management-prod
+
+services:
+  traefik:
+    image: traefik:v3.6
+    pull_policy: never
+    container_name: properties-traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - properties-net
+    ports:
+      - "80:80"
+      - "443:443"
+      # Dashboard bound strictly to loopback — access via SSH tunnel only:
+      # ssh -L 8080:127.0.0.1:8080 user@your-vps
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_letsencrypt:/letsencrypt
+    command:
+      # EntryPoints + forced HTTPS redirect
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls=true"
+
+      # Let's Encrypt ACME HTTP-01 resolver
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?ACME_EMAIL is required}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+
+      # Docker provider (opt-in only via traefik.enable=true)
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=properties-net"
+
+      # Dashboard enabled ONLY via 127.0.0.1:8080 port binding (never routed publicly)
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+
+      # Observability
+      - "--log.level=INFO"
+      - "--accesslog=true"
+      - "--accesslog.format=json"
+
+  migrate:
+    build:
+      context: .
+      target: migrator
+      pull: false
+    restart: "no"
+    networks:
+      - properties-net
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+    command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
+
+  app:
+    build:
+      context: .
+      target: runner
+      pull: false
+    restart: unless-stopped
+    stop_grace_period: 15s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - properties-net
+    # Scale horizontally with zero container_name/host-port conflicts
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          memory: 512M
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "3014"
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      DB_POOL_MAX: ${DB_POOL_MAX:-8}
+      APP_URL: https://${APP_DOMAIN:?APP_DOMAIN is required}
+      PUBLIC_APP_URL: https://${APP_DOMAIN:?APP_DOMAIN is required}
+      PUBLIC_SITE_NAME: ${PUBLIC_SITE_NAME:-Properties Management}
+      PUBLIC_CONTACT_EMAIL: ${PUBLIC_CONTACT_EMAIL:-hello@example.com}
+      PUBLIC_CONTACT_PHONE: ${PUBLIC_CONTACT_PHONE:-}
+      SUPABASE_URL: ${SUPABASE_URL:-http://kong:8000}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?SUPABASE_ANON_KEY is required}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.properties-app.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.properties-app.entrypoints=websecure"
+      - "traefik.http.routers.properties-app.tls=true"
+      - "traefik.http.routers.properties-app.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.properties-app.service=properties-app"
+      - "traefik.http.routers.properties-app.middlewares=sec-headers,app-ratelimit,app-compress"
+
+      # Load-balanced service port + active readiness check
+      - "traefik.http.services.properties-app.loadbalancer.server.port=3014"
+      - "traefik.http.services.properties-app.loadbalancer.healthcheck.path=/api/ready"
+      - "traefik.http.services.properties-app.loadbalancer.healthcheck.interval=10s"
+      - "traefik.http.services.properties-app.loadbalancer.healthcheck.timeout=3s"
+
+      # Security headers middleware
+      - "traefik.http.middlewares.sec-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.sec-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.sec-headers.headers.stsPreload=true"
+      - "traefik.http.middlewares.sec-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.sec-headers.headers.frameDeny=true"
+      - "traefik.http.middlewares.sec-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.X-Powered-By="
+
+      # In-memory rate limiting middleware (per client IP)
+      - "traefik.http.middlewares.app-ratelimit.ratelimit.average=60"
+      - "traefik.http.middlewares.app-ratelimit.ratelimit.burst=120"
+
+      # Compression middleware
+      - "traefik.http.middlewares.app-compress.compress=true"
+
+networks:
+  properties-net:
+    external: true
+    name: properties-net
+
+volumes:
+  traefik_letsencrypt:

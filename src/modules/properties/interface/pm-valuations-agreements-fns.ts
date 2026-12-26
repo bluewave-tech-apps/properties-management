@@ -228,6 +228,7 @@ export const listManagementAgreementsFn = createServerFn({ method: 'GET' })
       })
       return rows.map((a) => ({
         ...a,
+        maintenanceApprovalLimit: dec(a.maintenanceApprovalLimit),
         startDate: a.startDate.toISOString().slice(0, 10),
         endDate: a.endDate.toISOString().slice(0, 10),
         approvedAt: a.approvedAt?.toISOString() ?? null,
@@ -264,6 +265,7 @@ export const getManagementAgreementDetailFn = createServerFn({ method: 'GET' })
       if (!a) throw AppError.notFound('Management agreement not found.')
       return {
         ...a,
+        maintenanceApprovalLimit: dec(a.maintenanceApprovalLimit),
         startDate: a.startDate.toISOString().slice(0, 10),
         endDate: a.endDate.toISOString().slice(0, 10),
         feeRules: a.feeRules.map((f) => ({

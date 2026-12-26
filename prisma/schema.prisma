@@ -264,6 +264,13 @@ enum ApprovalRequestType {
   PROPERTY_MEDIA
   PROPERTY_VALUATION
   MANAGEMENT_AGREEMENT
+  OWNER_VERIFICATION
+  OWNER_MERGE
+  OWNERSHIP_APPROVAL
+  OWNERSHIP_TRANSFER
+  OWNER_AGREEMENT
+  OWNER_PAYOUT
+  OWNER_PAYOUT_REVERSAL
 }
 
 enum ApprovalRequestStatus {
@@ -292,7 +299,9 @@ model Country {
   companies          Company[]
   branches           Branch[]
   employees          Employee[]
-  managedProperties  Property[] @relation("PropertyCountry")
+  managedProperties  Property[]     @relation("PropertyCountry")
+  ownerNationalities Owner[]        @relation("OwnerNationality")
+  ownerAddresses     OwnerAddress[] @relation("OwnerAddressCountry")
 
   @@map("countries")
 }
@@ -312,6 +321,13 @@ model Currency {
   units              Unit[]              @relation("UnitCurrency")
   propertyValuations PropertyValuation[] @relation("ValuationCurrency")
   managementFeeRules ManagementFeeRule[] @relation("FeeRuleCurrency")
+  ownerBankAccounts  OwnerBankAccount[]  @relation("OwnerBankCurrency")
+  ownershipTransfers OwnershipTransfer[] @relation("TransferCurrency")
+  distributionRules  AgreementDistributionRule[] @relation("DistRuleCurrency")
+  ownerLedgerEntries OwnerLedgerEntry[]  @relation("LedgerCurrency")
+  ownerEntitlements  OwnerEntitlement[]  @relation("EntitlementCurrency")
+  ownerStatements    OwnerStatement[]    @relation("StatementCurrency")
+  ownerPayouts       OwnerPayout[]       @relation("PayoutCurrency")
 
   @@map("currencies")
 }
@@ -339,11 +355,12 @@ model City {
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  country           Country    @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  country           Country        @relation(fields: [countryId], references: [id], onDelete: Restrict)
   companies         Company[]
   branches          Branch[]
   employees         Employee[]
-  managedProperties Property[] @relation("PropertyCity")
+  managedProperties Property[]     @relation("PropertyCity")
+  ownerAddresses    OwnerAddress[] @relation("OwnerAddressCity")
 
   @@unique([countryId, nameEn])
   @@index([countryId])
@@ -542,6 +559,30 @@ model Company {
   managementFeeRules          ManagementFeeRule[]
   propertyStatusHistories     PropertyStatusHistory[]
   unitStatusHistories         UnitStatusHistory[]
+  // Owners & Ownership Management module
+  ownerEntityTypes            OwnerEntityTypeConfig[]
+  ownerContacts               OwnerContact[]
+  ownerAddresses              OwnerAddress[]
+  ownerBankAccounts           OwnerBankAccount[]
+  ownerRepresentatives        OwnerRepresentative[]
+  ownerUserLinks              OwnerUserLink[]
+  ownerCommunications         OwnerCommunication[]
+  ownerMergeLogs              OwnerMergeLog[]
+  ownershipGroups             OwnershipGroup[]
+  ownershipGroupMembers       OwnershipGroupMember[]
+  ownershipDisputes           OwnershipDispute[]
+  ownershipApprovalRecords    OwnershipApprovalRecord[]
+  ownershipTransfers          OwnershipTransfer[]
+  ownershipTransferDetails    OwnershipTransferDetail[]
+  agreementVersions           AgreementVersion[]
+  agreementDistributionRules  AgreementDistributionRule[]
+  agreementSignatures         AgreementSignature[]
+  ownerLedgerEntries          OwnerLedgerEntry[]
+  ownerEntitlements           OwnerEntitlement[]
+  ownerStatements             OwnerStatement[]
+  ownerStatementLines         OwnerStatementLine[]
+  ownerPayouts                OwnerPayout[]
+  ownerPayoutAllocations      OwnerPayoutAllocation[]
 
   @@index([status])
   @@index([countryId])
@@ -573,6 +614,19 @@ model CompanySettings {
   agreementCodePrefix           String     @default("MGA") @map("agreement_code_prefix") @db.VarChar(16)
   documentExpiryWarningDays     Int        @default(30) @map("document_expiry_warning_days") @db.SmallInt
   agreementExpiryWarningDays    Int        @default(30) @map("agreement_expiry_warning_days") @db.SmallInt
+  // Owners & Ownership Management policies
+  requireOwnerVerification         Boolean  @default(true) @map("require_owner_verification")
+  requireOwnershipApproval         Boolean  @default(true) @map("require_ownership_approval")
+  requireOwnershipTransferApproval Boolean  @default(true) @map("require_ownership_transfer_approval")
+  requirePayoutApproval            Boolean  @default(true) @map("require_payout_approval")
+  requireOwnerMergeApproval       Boolean  @default(true) @map("require_owner_merge_approval")
+  enforceCrossLevelOwnershipGuard Boolean  @default(true) @map("enforce_cross_level_ownership_guard")
+  payoutDualApprovalThreshold     Decimal  @default(50000.00) @map("payout_dual_approval_threshold") @db.Decimal(18, 2)
+  ownerDocExpiryWarningDays       Int      @default(30) @map("owner_doc_expiry_warning_days") @db.SmallInt
+  ownerCodePrefix                 String   @default("OWN") @map("owner_code_prefix") @db.VarChar(16)
+  transferCodePrefix              String   @default("TRF") @map("transfer_code_prefix") @db.VarChar(16)
+  statementCodePrefix             String   @default("STM") @map("statement_code_prefix") @db.VarChar(16)
+  payoutCodePrefix                String   @default("PAY") @map("payout_code_prefix") @db.VarChar(16)
   extraSettings                 Json?      @map("extra_settings")
   createdAt                     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -946,7 +1000,31 @@ model UserProfile {
   createdAgreements         ManagementAgreement[]          @relation("AgreementCreatedBy")
   approvedAgreements        ManagementAgreement[]          @relation("AgreementApprovedBy")
   propertyStatusChanges     PropertyStatusHistory[]        @relation("PropertyStatusChangedBy")
-  unitStatusChanges         UnitStatusHistory[]            @relation("UnitStatusChangedBy")
+  unitStatusChanges         UnitStatusHistory[]              @relation("UnitStatusChangedBy")
+  // Owners & Ownership Management relations
+  createdOwners             Owner[]                          @relation("OwnerCreatedBy")
+  verifiedOwners            Owner[]                          @relation("OwnerVerifiedBy")
+  ownerUserLinks            OwnerUserLink[]                  @relation("UserOwnerLinks")
+  ownerLinksGiven           OwnerUserLink[]                  @relation("OwnerLinkCreatedBy")
+  representativeLinks       OwnerRepresentative[]            @relation("RepUserProfile")
+  ownerBankVerifications    OwnerBankAccount[]               @relation("OwnerBankVerifiedBy")
+  ownerCommunicationsLogged OwnerCommunication[]             @relation("OwnerCommLoggedBy")
+  ownerMergesPerformed      OwnerMergeLog[]                  @relation("OwnerMergeActor")
+  ownershipsCreated         PropertyOwnership[]              @relation("OwnershipCreatedBy")
+  ownershipsVerified        PropertyOwnership[]              @relation("OwnershipVerifiedBy")
+  ownershipsApproved        PropertyOwnership[]              @relation("OwnershipApprovedBy")
+  transfersCreated          OwnershipTransfer[]              @relation("TransferCreatedBy")
+  transfersReviewed         OwnershipTransfer[]              @relation("TransferReviewedBy")
+  transfersApproved         OwnershipTransfer[]              @relation("TransferApprovedBy")
+  transfersExecuted         OwnershipTransfer[]              @relation("TransferExecutedBy")
+  agreementVersionsCreated  AgreementVersion[]               @relation("AgreementVersionCreatedBy")
+  agreementVersionsApproved AgreementVersion[]               @relation("AgreementVersionApprovedBy")
+  ledgerEntriesCreated      OwnerLedgerEntry[]               @relation("LedgerCreatedBy")
+  statementsGenerated       OwnerStatement[]                 @relation("StatementGeneratedBy")
+  statementsApproved        OwnerStatement[]                 @relation("StatementApprovedBy")
+  payoutsCreated            OwnerPayout[]                    @relation("PayoutCreatedBy")
+  payoutsApproved           OwnerPayout[]                    @relation("PayoutApprovedBy")
+  payoutsExecuted           OwnerPayout[]                    @relation("PayoutExecutedBy")
 
   @@index([accountStatus])
   @@map("user_profiles")
@@ -1406,6 +1484,9 @@ enum EntityTargetType {
   BUILDING
   UNIT
   AGREEMENT
+  OWNER
+  TRANSFER
+  JOINT_GROUP
 }
 
 enum DocumentVerificationStatus {
@@ -1488,6 +1569,8 @@ enum FeeCalculationType {
 enum OwnerType {
   INDIVIDUAL
   COMPANY
+  ORGANIZATION
+  LEGAL_ENTITY
 }
 
 enum UnitStatusDimension {
@@ -1563,7 +1646,9 @@ model Property {
   isPublished      Boolean                 @default(false) @map("is_published")
   isFeatured       Boolean                 @default(false) @map("is_featured")
   // Governance & lifecycle
-  rejectionReason  String?                 @map("rejection_reason") @db.Text
+  ownershipScopeMode      OwnershipScopeMode @default(UNSPECIFIED) @map("ownership_scope_mode")
+  ownershipCompleteMarked Boolean            @default(false) @map("ownership_complete_marked")
+  rejectionReason         String?            @map("rejection_reason") @db.Text
   archivedAt       DateTime?               @map("archived_at") @db.Timestamptz(6)
   archivedReason   String?                 @map("archived_reason") @db.Text
   createdByUserId  String?                 @map("created_by_user_id") @db.Uuid
@@ -1593,6 +1678,12 @@ model Property {
   valuations                PropertyValuation[]
   agreementScopes           ManagementAgreementScope[]
   statusHistory             PropertyStatusHistory[]
+  ownershipGroups           OwnershipGroup[]
+  ownershipDisputes         OwnershipDispute[]
+  ownershipTransfers        OwnershipTransfer[]
+  ownerLedgerEntries        OwnerLedgerEntry[]
+  ownerEntitlements         OwnerEntitlement[]
+  ownerStatements           OwnerStatement[]
 
   @@unique([companyId, code])
   @@unique([companyId, id])
@@ -1604,52 +1695,148 @@ model Property {
   @@map("properties")
 }
 
-// Minimal Ownership bridge — explicitly designed for future extension by the Owners & Ownership module.
+// Owners & Ownership Management — Extended Owner Aggregate Root
 model Owner {
-  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  companyId           String    @map("company_id") @db.Uuid
-  code                String    @db.VarChar(50)
-  ownerType           OwnerType @default(INDIVIDUAL) @map("owner_type")
-  nameEn              String    @map("name_en") @db.VarChar(200)
-  nameAr              String    @map("name_ar") @db.VarChar(200)
-  email               String?   @db.VarChar(255)
-  phone               String?   @db.VarChar(40)
-  nationalOrRegMasked String?   @map("national_or_reg_no_masked") @db.VarChar(60)
-  isActive            Boolean   @default(true) @map("is_active")
-  notes               String?   @db.Text
-  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId                         String                @map("company_id") @db.Uuid
+  code                              String                @db.VarChar(50)
+  ownerType                         OwnerType             @default(INDIVIDUAL) @map("owner_type")
+  status                            OwnerStatus           @default(DRAFT)
+  classification                    OwnerClassification   @default(RETAIL)
+  legalEntityTypeId                 String?               @map("legal_entity_type_id") @db.Uuid
+  nameEn                            String                @map("name_en") @db.VarChar(200)
+  nameAr                            String                @map("name_ar") @db.VarChar(200)
+  email                             String?               @db.VarChar(255)
+  phone                             String?               @db.VarChar(40)
+  nationalOrRegMasked               String?               @map("national_or_reg_no_masked") @db.VarChar(60)
+  // Encrypted PII & blind-index hashes for duplicate detection
+  nationalIdEncrypted               String?               @map("national_id_encrypted") @db.Text
+  nationalIdHash                    String?               @map("national_id_hash") @db.Char(64)
+  passportNoEncrypted               String?               @map("passport_no_encrypted") @db.Text
+  passportNoHash                    String?               @map("passport_no_hash") @db.Char(64)
+  taxRegistrationNoEncrypted        String?               @map("tax_registration_no_encrypted") @db.Text
+  taxRegistrationNoMasked           String?               @map("tax_registration_no_masked") @db.VarChar(60)
+  taxRegistrationNoHash             String?               @map("tax_registration_no_hash") @db.Char(64)
+  commercialRegistrationNoEncrypted String?               @map("commercial_registration_no_encrypted") @db.Text
+  commercialRegistrationNoMasked    String?               @map("commercial_registration_no_masked") @db.VarChar(60)
+  commercialRegistrationNoHash      String?               @map("commercial_registration_no_hash") @db.Char(64)
+  nationalityCountryId              String?               @map("nationality_country_id") @db.Uuid
+  dateOfBirth                       DateTime?             @map("date_of_birth") @db.Date
+  preferredLocale                   LocaleCode            @default(EN) @map("preferred_locale")
+  payoutPolicy                      PayoutPolicy          @default(ON_DEMAND) @map("payout_policy")
+  payoutThresholdAmount             Decimal?              @map("payout_threshold_amount") @db.Decimal(18, 2)
+  isActive                          Boolean               @default(true) @map("is_active")
+  notes                             String?               @db.Text
+  verifiedByUserId                  String?               @map("verified_by_user_id") @db.Uuid
+  verifiedAt                        DateTime?             @map("verified_at") @db.Timestamptz(6)
+  rejectionReason                   String?               @map("rejection_reason") @db.Text
+  suspendedReason                   String?               @map("suspended_reason") @db.Text
+  suspendedAt                       DateTime?             @map("suspended_at") @db.Timestamptz(6)
+  archivedReason                    String?               @map("archived_reason") @db.Text
+  archivedAt                        DateTime?             @map("archived_at") @db.Timestamptz(6)
+  mergedIntoOwnerId                 String?               @map("merged_into_owner_id") @db.Uuid
+  createdByUserId                   String?               @map("created_by_user_id") @db.Uuid
+  createdAt                         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  company          Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  ownerships       PropertyOwnership[]
-  agreementParties ManagementAgreementParty[]
+  company            Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  legalEntityType    OwnerEntityTypeConfig? @relation(fields: [legalEntityTypeId], references: [id], onDelete: Restrict)
+  nationalityCountry Country?               @relation("OwnerNationality", fields: [nationalityCountryId], references: [id], onDelete: Restrict)
+  mergedIntoOwner    Owner?                 @relation("OwnerMerges", fields: [companyId, mergedIntoOwnerId], references: [companyId, id], onDelete: Restrict)
+  mergedSources      Owner[]                @relation("OwnerMerges")
+  createdBy          UserProfile?           @relation("OwnerCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  verifiedBy         UserProfile?           @relation("OwnerVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  ownerships           PropertyOwnership[]
+  agreementParties     ManagementAgreementParty[]
+  contacts             OwnerContact[]
+  addresses            OwnerAddress[]
+  bankAccounts         OwnerBankAccount[]
+  representatives      OwnerRepresentative[]
+  userLinks            OwnerUserLink[]
+  communications       OwnerCommunication[]
+  mergeLogsAsSource    OwnerMergeLog[]            @relation("MergeSourceOwner")
+  mergeLogsAsTarget    OwnerMergeLog[]            @relation("MergeTargetOwner")
+  primaryGroups        OwnershipGroup[]           @relation("GroupPrimaryOwner")
+  groupMemberships     OwnershipGroupMember[]
+  disputesRaised       OwnershipDispute[]         @relation("DisputeRaisedByOwner")
+  approvalRecords      OwnershipApprovalRecord[]
+  transferDetailsFrom  OwnershipTransferDetail[]  @relation("TransferFromOwner")
+  transferDetailsTo    OwnershipTransferDetail[]  @relation("TransferToOwner")
+  distributionRules    AgreementDistributionRule[]
+  ledgerEntries        OwnerLedgerEntry[]
+  entitlements         OwnerEntitlement[]
+  statements           OwnerStatement[]
+  payouts              OwnerPayout[]
+  documents            PropertyDocument[]         @relation("OwnerDocuments")
 
   @@unique([companyId, code])
   @@unique([companyId, id])
   @@index([companyId, isActive])
+  @@index([companyId, status])
+  @@index([companyId, ownerType, classification])
+  @@index([companyId, nationalIdHash])
+  @@index([companyId, passportNoHash])
+  @@index([companyId, taxRegistrationNoHash])
+  @@index([companyId, commercialRegistrationNoHash])
   @@map("owners")
 }
 
 model PropertyOwnership {
-  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  companyId           String    @map("company_id") @db.Uuid
-  propertyId          String    @map("property_id") @db.Uuid
-  ownerId             String    @map("owner_id") @db.Uuid
-  ownershipPercentage Decimal   @map("ownership_percentage") @db.Decimal(5, 2)
-  isPrimaryContact    Boolean   @default(false) @map("is_primary_contact")
-  effectiveFrom       DateTime  @map("effective_from") @db.Date
-  effectiveTo         DateTime? @map("effective_to") @db.Date
-  isActive            Boolean   @default(true) @map("is_active")
-  notes               String?   @db.Text
-  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                      String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId               String                        @map("company_id") @db.Uuid
+  scopeLevel              OwnershipScopeLevel           @default(PROPERTY) @map("scope_level")
+  propertyId              String                        @map("property_id") @db.Uuid
+  buildingId              String?                       @map("building_id") @db.Uuid
+  unitId                  String?                       @map("unit_id") @db.Uuid
+  ownerId                 String                        @map("owner_id") @db.Uuid
+  ownershipType           OwnershipType                 @default(FULL) @map("ownership_type")
+  rightType               RealRightType                 @default(LEGAL_OWNERSHIP) @map("right_type")
+  ownershipGroupId        String?                       @map("ownership_group_id") @db.Uuid
+  ownershipPercentage     Decimal                       @map("ownership_percentage") @db.Decimal(5, 2)
+  isPrimaryContact        Boolean                       @default(false) @map("is_primary_contact")
+  verificationStatus      OwnershipVerificationStatus @default(PENDING_VERIFICATION) @map("verification_status")
+  evidenceDocumentId      String?                       @map("evidence_document_id") @db.Uuid
+  sourceTransferId        String?                       @map("source_transfer_id") @db.Uuid
+  effectiveFrom           DateTime                      @map("effective_from") @db.Date
+  effectiveTo             DateTime?                     @map("effective_to") @db.Date
+  isActive                Boolean                       @default(true) @map("is_active")
+  endedReason             String?                       @map("ended_reason") @db.Text
+  supersededByOwnershipId String?                       @map("superseded_by_ownership_id") @db.Uuid
+  rejectionReason         String?                       @map("rejection_reason") @db.Text
+  notes                   String?                       @db.Text
+  createdByUserId         String?                       @map("created_by_user_id") @db.Uuid
+  verifiedByUserId        String?                       @map("verified_by_user_id") @db.Uuid
+  verifiedAt              DateTime?                     @map("verified_at") @db.Timestamptz(6)
+  approvedByUserId        String?                       @map("approved_by_user_id") @db.Uuid
+  approvedAt              DateTime?                     @map("approved_at") @db.Timestamptz(6)
+  createdAt               DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  property Property @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
-  owner    Owner    @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property         Property           @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building         Building?          @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit             Unit?              @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  owner            Owner              @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  ownershipGroup   OwnershipGroup?    @relation(fields: [companyId, ownershipGroupId], references: [companyId, id], onDelete: Restrict)
+  evidenceDocument PropertyDocument?  @relation("OwnershipEvidenceDoc", fields: [companyId, evidenceDocumentId], references: [companyId, id], onDelete: Restrict)
+  sourceTransfer   OwnershipTransfer? @relation("OwnershipSourceTransfer", fields: [companyId, sourceTransferId], references: [companyId, id], onDelete: Restrict)
+  supersededBy     PropertyOwnership? @relation("OwnershipSupersession", fields: [companyId, supersededByOwnershipId], references: [companyId, id], onDelete: Restrict)
+  supersedes       PropertyOwnership[] @relation("OwnershipSupersession")
+  createdBy        UserProfile?       @relation("OwnershipCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  verifiedBy       UserProfile?       @relation("OwnershipVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  approvedBy       UserProfile?       @relation("OwnershipApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
 
+  transferDetailsFrom OwnershipTransferDetail[] @relation("TransferFromOwnership")
+  transferDetailsTo   OwnershipTransferDetail[] @relation("TransferResultOwnership")
+
+  @@unique([companyId, id])
   @@index([companyId, propertyId, isActive])
+  @@index([companyId, buildingId, isActive])
+  @@index([companyId, unitId, isActive])
   @@index([companyId, ownerId, isActive])
+  @@index([companyId, verificationStatus, rightType])
+  @@index([companyId, effectiveFrom, effectiveTo])
   @@map("property_ownerships")
 }
 
@@ -1665,8 +1852,10 @@ model Building {
   totalAreaSqm   Decimal?       @map("total_area_sqm") @db.Decimal(14, 2)
   builtUpAreaSqm Decimal?       @map("built_up_area_sqm") @db.Decimal(14, 2)
   floorsCount    Int            @default(0) @map("floors_count") @db.SmallInt
-  yearBuilt      Int?           @map("year_built") @db.SmallInt
-  status         BuildingStatus @default(ACTIVE)
+  yearBuilt               Int?               @map("year_built") @db.SmallInt
+  ownershipScopeMode      OwnershipScopeMode @default(UNSPECIFIED) @map("ownership_scope_mode")
+  ownershipCompleteMarked Boolean            @default(false) @map("ownership_complete_marked")
+  status                  BuildingStatus     @default(ACTIVE)
   archivedAt     DateTime?      @map("archived_at") @db.Timestamptz(6)
   archivedReason String?        @map("archived_reason") @db.Text
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -1681,6 +1870,12 @@ model Building {
   documents          PropertyDocument[]
   media              PropertyMedia[]
   agreementScopes    ManagementAgreementScope[]
+  ownerships         PropertyOwnership[]
+  ownershipGroups    OwnershipGroup[]
+  ownershipDisputes  OwnershipDispute[]
+  ownershipTransfers OwnershipTransfer[]
+  ownerLedgerEntries OwnerLedgerEntry[]
+  ownerEntitlements  OwnerEntitlement[]
 
   @@unique([companyId, propertyId, code])
   @@unique([companyId, id])
@@ -1764,9 +1959,16 @@ model Unit {
   amenityAssignments  AmenityAssignment[]
   documents           PropertyDocument[]
   media               PropertyMedia[]
-  valuations          PropertyValuation[]
-  agreementScopes     ManagementAgreementScope[]
-  statusHistory       UnitStatusHistory[]
+  valuations         PropertyValuation[]
+  agreementScopes    ManagementAgreementScope[]
+  statusHistory      UnitStatusHistory[]
+  ownerships         PropertyOwnership[]
+  ownershipGroups    OwnershipGroup[]
+  ownershipDisputes  OwnershipDispute[]
+  ownershipTransfers OwnershipTransfer[]
+  ownerLedgerEntries OwnerLedgerEntry[]
+  ownerEntitlements  OwnerEntitlement[]
+  ownerStatements    OwnerStatement[]
 
   @@unique([companyId, propertyId, code])
   @@unique([companyId, id])
@@ -2008,8 +2210,14 @@ model ManagementAgreement {
   branchId         String               @map("branch_id") @db.Uuid
   agreementNumber  String               @map("agreement_number") @db.VarChar(60)
   titleEn          String               @map("title_en") @db.VarChar(200)
-  titleAr          String               @map("title_ar") @db.VarChar(200)
-  status           AgreementStatus      @default(DRAFT)
+  titleAr                  String               @map("title_ar") @db.VarChar(200)
+  agreementType            OwnerAgreementType   @default(PROPERTY_MANAGEMENT) @map("agreement_type")
+  currentVersionNo         Int                  @default(1) @map("current_version_no")
+  maintenanceApprovalLimit Decimal?             @map("maintenance_approval_limit") @db.Decimal(18, 2)
+  ownerApprovalRequired    Boolean              @default(true) @map("owner_approval_required")
+  paymentSchedule          String?              @map("payment_schedule") @db.VarChar(60)
+  allowOverlap             Boolean              @default(false) @map("allow_overlap")
+  status                   AgreementStatus      @default(DRAFT)
   approvalStatus   EntityApprovalStatus @default(DRAFT) @map("approval_status")
   isExclusive      Boolean              @default(true) @map("is_exclusive")
   startDate        DateTime             @map("start_date") @db.Date
@@ -2038,6 +2246,7 @@ model ManagementAgreement {
   scopes    ManagementAgreementScope[]
   feeRules  ManagementFeeRule[]
   documents PropertyDocument[]
+  versions  AgreementVersion[]
 
   @@unique([companyId, agreementNumber])
   @@unique([companyId, id])
@@ -2059,9 +2268,10 @@ model ManagementAgreementParty {
   notes         String?            @db.Text
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  company   Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  agreement ManagementAgreement @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Cascade)
-  owner     Owner?              @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  company    Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreement  ManagementAgreement  @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Cascade)
+  owner      Owner?               @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  signatures AgreementSignature[]
 
   @@index([companyId, agreementId])
   @@index([companyId, ownerId])
@@ -2153,8 +2363,11 @@ model PropertyDocument {
   targetType         EntityTargetType           @map("target_type")
   propertyId         String?                    @map("property_id") @db.Uuid
   buildingId         String?                    @map("building_id") @db.Uuid
-  unitId             String?                    @map("unit_id") @db.Uuid
-  agreementId        String?                    @map("agreement_id") @db.Uuid
+  unitId              String?                    @map("unit_id") @db.Uuid
+  agreementId         String?                    @map("agreement_id") @db.Uuid
+  ownerId             String?                    @map("owner_id") @db.Uuid
+  ownershipTransferId String?                    @map("ownership_transfer_id") @db.Uuid
+  ownershipGroupId    String?                    @map("ownership_group_id") @db.Uuid
   titleEn            String                     @map("title_en") @db.VarChar(200)
   titleAr            String                     @map("title_ar") @db.VarChar(200)
   referenceNumber    String?                    @map("reference_number") @db.VarChar(100)
@@ -2178,17 +2391,27 @@ model PropertyDocument {
   property     Property?                 @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
   building     Building?                 @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
   unit         Unit?                     @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
-  agreement    ManagementAgreement?      @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Restrict)
-  createdBy    UserProfile?              @relation("DocumentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
-  verifiedBy   UserProfile?              @relation("DocumentVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
-  approvedBy   UserProfile?              @relation("DocumentApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
-  versions     PropertyDocumentVersion[]
+  agreement         ManagementAgreement?      @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Restrict)
+  owner             Owner?                    @relation("OwnerDocuments", fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  ownershipTransfer OwnershipTransfer?        @relation("TransferDocuments", fields: [companyId, ownershipTransferId], references: [companyId, id], onDelete: Restrict)
+  ownershipGroup    OwnershipGroup?           @relation("GroupDocuments", fields: [companyId, ownershipGroupId], references: [companyId, id], onDelete: Restrict)
+  createdBy         UserProfile?              @relation("DocumentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  verifiedBy        UserProfile?              @relation("DocumentVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  approvedBy        UserProfile?              @relation("DocumentApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  versions          PropertyDocumentVersion[]
+  ownershipEvidence PropertyOwnership[]       @relation("OwnershipEvidenceDoc")
+  bankAccountProofs OwnerBankAccount[]        @relation("BankProofDoc")
+  representativePoa OwnerRepresentative[]     @relation("RepPoaDoc")
+  signatureEvidence AgreementSignature[]      @relation("SignatureEvidenceDoc")
 
   @@unique([companyId, id])
   @@index([companyId, propertyId])
   @@index([companyId, buildingId])
   @@index([companyId, unitId])
   @@index([companyId, agreementId])
+  @@index([companyId, ownerId])
+  @@index([companyId, ownershipTransferId])
+  @@index([companyId, ownershipGroupId])
   @@index([companyId, verificationStatus, approvalStatus])
   @@index([companyId, expiryDate])
   @@map("property_documents")
@@ -2356,4 +2579,936 @@ model UnitStatusHistory {
 
   @@index([companyId, unitId, changedAt(sort: Desc)])
   @@map("unit_status_history")
+}
+
+
+// ---------------------------------------------------------------------------
+// P. Owners & Ownership Management Module Enums (23)
+// ---------------------------------------------------------------------------
+
+enum OwnerStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  INACTIVE
+  ARCHIVED
+}
+
+enum OwnerClassification {
+  RETAIL
+  HIGH_NET_WORTH
+  CORPORATE
+  INSTITUTIONAL
+  GOVERNMENT
+  FAMILY_OFFICE
+  DEVELOPER
+  OTHER
+}
+
+enum OwnerContactType {
+  MOBILE
+  PHONE
+  EMAIL
+  WHATSAPP
+  FAX
+}
+
+enum OwnerAddressType {
+  RESIDENTIAL
+  MAILING
+  REGISTERED_OFFICE
+  BILLING
+  OTHER
+}
+
+enum BankAccountVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum OwnershipScopeLevel {
+  PROPERTY
+  BUILDING
+  UNIT
+}
+
+enum OwnershipScopeMode {
+  UNSPECIFIED
+  WHOLE_ASSET
+  SUBDIVIDED_BY_BUILDINGS
+  SUBDIVIDED_BY_UNITS
+}
+
+enum OwnershipType {
+  FULL
+  JOINT
+  FRACTIONAL
+  CORPORATE
+  UNDIVIDED_SHARE
+}
+
+enum RealRightType {
+  LEGAL_OWNERSHIP
+  USUFRUCT
+  SURFACE_RIGHT
+  LONG_LEASEHOLD
+  OTHER_REAL_RIGHT
+}
+
+enum OwnershipVerificationStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  VERIFIED
+  APPROVED
+  REJECTED
+  ENDED
+}
+
+enum JointApprovalPolicy {
+  UNANIMOUS
+  MAJORITY_OF_OWNERS
+  OWNERSHIP_WEIGHTED_MAJORITY
+  AUTHORIZED_REPRESENTATIVE
+  CONTRACT_BASED
+  LEGALLY_REQUIRED
+}
+
+enum OwnershipDisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  ESCALATED
+  RESOLVED
+  DISMISSED
+}
+
+enum OwnerApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+  ABSTAINED
+}
+
+enum OwnershipTransferType {
+  FULL_TRANSFER
+  PARTIAL_TRANSFER
+  SALE
+  INHERITANCE
+  GIFT
+  LEGAL_SETTLEMENT
+  OWNERSHIP_CORRECTION
+  COMPANY_RESTRUCTURING
+}
+
+enum OwnershipTransferStatus {
+  DRAFT
+  OWNERSHIP_VERIFICATION
+  DOCUMENT_REVIEW
+  PENDING_APPROVAL
+  APPROVED
+  EXECUTED
+  FINANCIAL_RECONCILIATION
+  COMPLETED
+  REJECTED
+  CANCELLED
+  REVERSED
+}
+
+enum OwnerAgreementType {
+  PROPERTY_MANAGEMENT
+  OWNER_FINANCIAL
+  JOINT_OWNERSHIP
+  SPECIAL_AUTHORIZATION
+}
+
+enum DistributionMethod {
+  OWNERSHIP_PERCENTAGE
+  FIXED_PERCENTAGE
+  FIXED_AMOUNT
+  CUSTOM
+  PRIORITY_BASED
+  HYBRID
+}
+
+enum LedgerBasis {
+  ACCRUED
+  COLLECTED
+  SETTLEMENT
+}
+
+enum OwnerLedgerEntryType {
+  RENTAL_INCOME
+  OTHER_INCOME
+  MANAGEMENT_FEE
+  MAINTENANCE_EXPENSE
+  UTILITIES
+  INSURANCE
+  TAXES
+  RETENTION
+  RETENTION_RELEASE
+  ADJUSTMENT
+  OWNER_PAYOUT
+  REVERSAL
+}
+
+enum StatementStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  FINALIZED
+  SUPERSEDED
+}
+
+enum PayoutPolicy {
+  ON_DEMAND
+  SCHEDULED
+  THRESHOLD_BASED
+}
+
+enum PayoutMethod {
+  CASH
+  BANK_TRANSFER
+  CHEQUE
+  OTHER
+}
+
+enum PayoutStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PROCESSING
+  PAID
+  PARTIALLY_PAID
+  FAILED
+  CANCELLED
+  REVERSED
+}
+
+enum EntitlementStatus {
+  PENDING
+  APPROVED
+  POSTED
+  SETTLED
+  REVERSED
+}
+
+// ---------------------------------------------------------------------------
+// Q. Owners Profile, Contacts, Bank Accounts, Representatives & Merge (8)
+// ---------------------------------------------------------------------------
+
+model OwnerEntityTypeConfig {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId     String?  @map("company_id") @db.Uuid
+  code          String   @db.VarChar(60)
+  nameEn        String   @map("name_en") @db.VarChar(140)
+  nameAr        String   @map("name_ar") @db.VarChar(140)
+  descriptionEn String?  @map("description_en") @db.Text
+  descriptionAr String?  @map("description_ar") @db.Text
+  isSystem      Boolean  @default(false) @map("is_system")
+  isActive      Boolean  @default(true) @map("is_active")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owners  Owner[]
+
+  @@index([companyId, isActive])
+  @@map("owner_entity_types")
+}
+
+model OwnerContact {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId   String           @map("company_id") @db.Uuid
+  ownerId     String           @map("owner_id") @db.Uuid
+  contactType OwnerContactType @map("contact_type")
+  label       String?          @db.VarChar(80)
+  value       String           @db.VarChar(255)
+  isPrimary   Boolean          @default(false) @map("is_primary")
+  isVerified  Boolean          @default(false) @map("is_verified")
+  notes       String?          @db.Text
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner   Owner   @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Cascade)
+
+  @@index([companyId, ownerId, contactType])
+  @@map("owner_contacts")
+}
+
+model OwnerAddress {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId    String           @map("company_id") @db.Uuid
+  ownerId      String           @map("owner_id") @db.Uuid
+  addressType  OwnerAddressType @default(MAILING) @map("address_type")
+  label        String?          @db.VarChar(80)
+  countryId    String           @map("country_id") @db.Uuid
+  cityId       String?          @map("city_id") @db.Uuid
+  district     String?          @db.VarChar(140)
+  addressLine1 String           @map("address_line1") @db.VarChar(255)
+  addressLine2 String?          @map("address_line2") @db.VarChar(255)
+  postalCode   String?          @map("postal_code") @db.VarChar(30)
+  isPrimary    Boolean          @default(false) @map("is_primary")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner   Owner   @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Cascade)
+  country Country @relation("OwnerAddressCountry", fields: [countryId], references: [id], onDelete: Restrict)
+  city    City?   @relation("OwnerAddressCity", fields: [cityId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, ownerId])
+  @@map("owner_addresses")
+}
+
+model OwnerBankAccount {
+  id                 String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String                        @map("company_id") @db.Uuid
+  ownerId            String                        @map("owner_id") @db.Uuid
+  bankName           String                        @map("bank_name") @db.VarChar(160)
+  branchName         String?                       @map("branch_name") @db.VarChar(160)
+  accountHolderName  String                        @map("account_holder_name") @db.VarChar(200)
+  ibanEncrypted      String?                       @map("iban_encrypted") @db.Text
+  ibanMasked         String?                       @map("iban_masked") @db.VarChar(60)
+  ibanHash           String?                       @map("iban_hash") @db.Char(64)
+  accountNoEncrypted String?                       @map("account_no_encrypted") @db.Text
+  accountNoMasked    String?                       @map("account_no_masked") @db.VarChar(60)
+  swiftCode          String?                       @map("swift_code") @db.VarChar(20)
+  currencyId         String                        @map("currency_id") @db.Uuid
+  isPrimary          Boolean                       @default(false) @map("is_primary")
+  verificationStatus BankAccountVerificationStatus @default(PENDING) @map("verification_status")
+  proofDocumentId    String?                       @map("proof_document_id") @db.Uuid
+  verifiedByUserId   String?                       @map("verified_by_user_id") @db.Uuid
+  verifiedAt         DateTime?                     @map("verified_at") @db.Timestamptz(6)
+  rejectionReason    String?                       @map("rejection_reason") @db.Text
+  isActive           Boolean                       @default(true) @map("is_active")
+  createdAt          DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company       Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner         Owner             @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  currency      Currency          @relation("OwnerBankCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  proofDocument PropertyDocument? @relation("BankProofDoc", fields: [companyId, proofDocumentId], references: [companyId, id], onDelete: Restrict)
+  verifiedBy    UserProfile?      @relation("OwnerBankVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  payouts       OwnerPayout[]
+
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, isActive])
+  @@index([companyId, ibanHash])
+  @@map("owner_bank_accounts")
+}
+
+model OwnerRepresentative {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  ownerId             String    @map("owner_id") @db.Uuid
+  fullNameEn          String    @map("full_name_en") @db.VarChar(200)
+  fullNameAr          String?   @map("full_name_ar") @db.VarChar(200)
+  roleTitle           String?   @map("role_title") @db.VarChar(120)
+  email               String?   @db.VarChar(255)
+  phone               String?   @db.VarChar(40)
+  nationalIdEncrypted String?   @map("national_id_encrypted") @db.Text
+  nationalIdMasked    String?   @map("national_id_masked") @db.VarChar(60)
+  poaNumber           String?   @map("poa_number") @db.VarChar(100)
+  poaDocumentId       String?   @map("poa_document_id") @db.Uuid
+  scopeDescription    String?   @map("scope_description") @db.Text
+  canSignAgreements   Boolean   @default(false) @map("can_sign_agreements")
+  canApproveTransfers Boolean   @default(false) @map("can_approve_transfers")
+  canReceivePayouts   Boolean   @default(false) @map("can_receive_payouts")
+  authorityLimit      Decimal?  @map("authority_limit") @db.Decimal(18, 2)
+  effectiveFrom       DateTime  @map("effective_from") @db.Date
+  effectiveTo         DateTime? @map("effective_to") @db.Date
+  linkedUserProfileId String?   @map("linked_user_profile_id") @db.Uuid
+  isActive            Boolean   @default(true) @map("is_active")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company           Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner             Owner                     @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  poaDocument       PropertyDocument?         @relation("RepPoaDoc", fields: [companyId, poaDocumentId], references: [companyId, id], onDelete: Restrict)
+  linkedUserProfile UserProfile?              @relation("RepUserProfile", fields: [linkedUserProfileId], references: [id], onDelete: SetNull)
+  approvalRecords   OwnershipApprovalRecord[]
+
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, isActive])
+  @@map("owner_representatives")
+}
+
+model OwnerUserLink {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String    @map("company_id") @db.Uuid
+  ownerId        String    @map("owner_id") @db.Uuid
+  userProfileId  String    @map("user_profile_id") @db.Uuid
+  isActive       Boolean   @default(true) @map("is_active")
+  linkedAt       DateTime  @default(now()) @map("linked_at") @db.Timestamptz(6)
+  linkedByUserId String?   @map("linked_by_user_id") @db.Uuid
+  unlinkedAt     DateTime? @map("unlinked_at") @db.Timestamptz(6)
+  unlinkedReason String?   @map("unlinked_reason") @db.Text
+
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner       Owner        @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  userProfile UserProfile  @relation("UserOwnerLinks", fields: [userProfileId], references: [id], onDelete: Restrict)
+  linkedBy    UserProfile? @relation("OwnerLinkCreatedBy", fields: [linkedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, userProfileId, isActive])
+  @@index([companyId, ownerId, isActive])
+  @@map("owner_user_links")
+}
+
+model OwnerCommunication {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  ownerId        String   @map("owner_id") @db.Uuid
+  channel        String   @db.VarChar(40)
+  direction      String   @db.VarChar(20)
+  subject        String   @db.VarChar(200)
+  body           String   @db.Text
+  communicatedAt DateTime @default(now()) @map("communicated_at") @db.Timestamptz(6)
+  loggedByUserId String?  @map("logged_by_user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company  Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner    Owner        @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  loggedBy UserProfile? @relation("OwnerCommLoggedBy", fields: [loggedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, ownerId, communicatedAt(sort: Desc)])
+  @@map("owner_communications")
+}
+
+model OwnerMergeLog {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId         String   @map("company_id") @db.Uuid
+  sourceOwnerId     String   @map("source_owner_id") @db.Uuid
+  targetOwnerId     String   @map("target_owner_id") @db.Uuid
+  reassignedSummary Json     @map("reassigned_summary")
+  reason            String   @db.Text
+  mergedByUserId    String   @map("merged_by_user_id") @db.Uuid
+  mergedAt          DateTime @default(now()) @map("merged_at") @db.Timestamptz(6)
+
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  sourceOwner Owner       @relation("MergeSourceOwner", fields: [companyId, sourceOwnerId], references: [companyId, id], onDelete: Restrict)
+  targetOwner Owner       @relation("MergeTargetOwner", fields: [companyId, targetOwnerId], references: [companyId, id], onDelete: Restrict)
+  mergedBy    UserProfile @relation("OwnerMergeActor", fields: [mergedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, targetOwnerId])
+  @@index([companyId, sourceOwnerId])
+  @@map("owner_merge_logs")
+}
+
+// ---------------------------------------------------------------------------
+// R. Joint Ownership, Disputes & Multi-Owner Approvals (4)
+// ---------------------------------------------------------------------------
+
+model OwnershipGroup {
+  id                      String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId               String              @map("company_id") @db.Uuid
+  code                    String              @db.VarChar(50)
+  nameEn                  String              @map("name_en") @db.VarChar(180)
+  nameAr                  String              @map("name_ar") @db.VarChar(180)
+  scopeLevel              OwnershipScopeLevel @default(PROPERTY) @map("scope_level")
+  propertyId              String              @map("property_id") @db.Uuid
+  buildingId              String?             @map("building_id") @db.Uuid
+  unitId                  String?             @map("unit_id") @db.Uuid
+  primaryOwnerId          String?             @map("primary_owner_id") @db.Uuid
+  approvalPolicy          JointApprovalPolicy @default(OWNERSHIP_WEIGHTED_MAJORITY) @map("approval_policy")
+  quorumPercent           Decimal             @default(50.01) @map("quorum_percent") @db.Decimal(5, 2)
+  silenceCountsAsApproval Boolean             @default(false) @map("silence_counts_as_approval")
+  policyNotes             String?             @map("policy_notes") @db.Text
+  isActive                Boolean             @default(true) @map("is_active")
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company         Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property        Property                  @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building        Building?                 @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit            Unit?                     @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  primaryOwner    Owner?                    @relation("GroupPrimaryOwner", fields: [companyId, primaryOwnerId], references: [companyId, id], onDelete: Restrict)
+  members         OwnershipGroupMember[]
+  ownerships      PropertyOwnership[]
+  disputes        OwnershipDispute[]
+  approvalRecords OwnershipApprovalRecord[]
+  documents       PropertyDocument[]        @relation("GroupDocuments")
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, propertyId, isActive])
+  @@map("ownership_groups")
+}
+
+model OwnershipGroupMember {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId            String    @map("company_id") @db.Uuid
+  groupId              String    @map("group_id") @db.Uuid
+  ownerId              String    @map("owner_id") @db.Uuid
+  ownershipPercentage  Decimal   @map("ownership_percentage") @db.Decimal(5, 2)
+  votingWeightOverride Decimal?  @map("voting_weight_override") @db.Decimal(5, 2)
+  isPrimaryContact     Boolean   @default(false) @map("is_primary_contact")
+  effectiveFrom        DateTime  @map("effective_from") @db.Date
+  effectiveTo          DateTime? @map("effective_to") @db.Date
+  isActive             Boolean   @default(true) @map("is_active")
+  notes                String?   @db.Text
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  group   OwnershipGroup @relation(fields: [companyId, groupId], references: [companyId, id], onDelete: Cascade)
+  owner   Owner          @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, groupId, isActive])
+  @@index([companyId, ownerId, isActive])
+  @@map("ownership_group_members")
+}
+
+model OwnershipDispute {
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String                 @map("company_id") @db.Uuid
+  groupId          String?                @map("group_id") @db.Uuid
+  propertyId       String                 @map("property_id") @db.Uuid
+  buildingId       String?                @map("building_id") @db.Uuid
+  unitId           String?                @map("unit_id") @db.Uuid
+  raisedByOwnerId  String?                @map("raised_by_owner_id") @db.Uuid
+  title            String                 @db.VarChar(200)
+  description      String                 @db.Text
+  status           OwnershipDisputeStatus @default(OPEN)
+  resolution       String?                @db.Text
+  resolvedAt       DateTime?              @map("resolved_at") @db.Timestamptz(6)
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  group         OwnershipGroup? @relation(fields: [companyId, groupId], references: [companyId, id], onDelete: Restrict)
+  property      Property        @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building      Building?       @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit          Unit?           @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  raisedByOwner Owner?          @relation("DisputeRaisedByOwner", fields: [companyId, raisedByOwnerId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, status, propertyId])
+  @@map("ownership_disputes")
+}
+
+model OwnershipApprovalRecord {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String                @map("company_id") @db.Uuid
+  groupId          String?               @map("group_id") @db.Uuid
+  entityType       String                @map("entity_type") @db.VarChar(60)
+  entityId         String                @map("entity_id") @db.Uuid
+  ownerId          String                @map("owner_id") @db.Uuid
+  representativeId String?               @map("representative_id") @db.Uuid
+  decision         OwnerApprovalDecision @default(PENDING)
+  weightSnapshot   Decimal               @map("weight_snapshot") @db.Decimal(5, 2)
+  comment          String?               @db.Text
+  decidedAt        DateTime?             @map("decided_at") @db.Timestamptz(6)
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company        Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  group          OwnershipGroup?      @relation(fields: [companyId, groupId], references: [companyId, id], onDelete: Restrict)
+  owner          Owner                @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  representative OwnerRepresentative? @relation(fields: [companyId, representativeId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([companyId, entityType, entityId, ownerId])
+  @@index([companyId, groupId, decision])
+  @@map("ownership_approval_records")
+}
+
+// ---------------------------------------------------------------------------
+// S. Ownership Transfers (2)
+// ---------------------------------------------------------------------------
+
+model OwnershipTransfer {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId             String                  @map("company_id") @db.Uuid
+  transferNumber        String                  @map("transfer_number") @db.VarChar(60)
+  transferType          OwnershipTransferType   @map("transfer_type")
+  status                OwnershipTransferStatus @default(DRAFT)
+  scopeLevel            OwnershipScopeLevel     @default(PROPERTY) @map("scope_level")
+  propertyId            String                  @map("property_id") @db.Uuid
+  buildingId            String?                 @map("building_id") @db.Uuid
+  unitId                String?                 @map("unit_id") @db.Uuid
+  effectiveDate         DateTime                @map("effective_date") @db.Date
+  entitlementCutoffDate DateTime?               @map("entitlement_cutoff_date") @db.Date
+  transferPrice         Decimal?                @map("transfer_price") @db.Decimal(18, 2)
+  currencyId            String?                 @map("currency_id") @db.Uuid
+  liabilitiesExcluded   Boolean                 @default(true) @map("liabilities_excluded")
+  preserveActiveLeases  Boolean                 @default(true) @map("preserve_active_leases")
+  reversalOfTransferId  String?                 @map("reversal_of_transfer_id") @db.Uuid
+  idempotencyKey        String                  @map("idempotency_key") @db.VarChar(120)
+  reason                String?                 @db.Text
+  rejectionReason       String?                 @map("rejection_reason") @db.Text
+  createdByUserId       String?                 @map("created_by_user_id") @db.Uuid
+  reviewedByUserId      String?                 @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt            DateTime?               @map("reviewed_at") @db.Timestamptz(6)
+  approvedByUserId      String?                 @map("approved_by_user_id") @db.Uuid
+  approvedAt            DateTime?               @map("approved_at") @db.Timestamptz(6)
+  executedByUserId      String?                 @map("executed_by_user_id") @db.Uuid
+  executedAt            DateTime?               @map("executed_at") @db.Timestamptz(6)
+  completedAt           DateTime?               @map("completed_at") @db.Timestamptz(6)
+  createdAt             DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company            Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  property           Property                  @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building           Building?                 @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit               Unit?                     @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  currency           Currency?                 @relation("TransferCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  reversalOf         OwnershipTransfer?        @relation("TransferReversals", fields: [companyId, reversalOfTransferId], references: [companyId, id], onDelete: Restrict)
+  reversals          OwnershipTransfer[]       @relation("TransferReversals")
+  createdBy          UserProfile?              @relation("TransferCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  reviewedBy         UserProfile?              @relation("TransferReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  approvedBy         UserProfile?              @relation("TransferApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  executedBy         UserProfile?              @relation("TransferExecutedBy", fields: [executedByUserId], references: [id], onDelete: SetNull)
+  details            OwnershipTransferDetail[]
+  resultingShares    PropertyOwnership[]       @relation("OwnershipSourceTransfer")
+  documents          PropertyDocument[]        @relation("TransferDocuments")
+
+  @@unique([companyId, transferNumber])
+  @@unique([companyId, idempotencyKey])
+  @@unique([companyId, id])
+  @@index([companyId, status, effectiveDate])
+  @@index([companyId, propertyId, status])
+  @@map("ownership_transfers")
+}
+
+model OwnershipTransferDetail {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId             String        @map("company_id") @db.Uuid
+  transferId            String        @map("transfer_id") @db.Uuid
+  fromOwnerId           String?       @map("from_owner_id") @db.Uuid
+  toOwnerId             String        @map("to_owner_id") @db.Uuid
+  fromOwnershipId       String?       @map("from_ownership_id") @db.Uuid
+  resultingOwnershipId  String?       @map("resulting_ownership_id") @db.Uuid
+  rightType             RealRightType @default(LEGAL_OWNERSHIP) @map("right_type")
+  transferredPercentage Decimal       @map("transferred_percentage") @db.Decimal(5, 2)
+  beforePercentage      Decimal?      @map("before_percentage") @db.Decimal(5, 2)
+  afterPercentage       Decimal?      @map("after_percentage") @db.Decimal(5, 2)
+  allocatedPrice        Decimal?      @map("allocated_price") @db.Decimal(18, 2)
+  notes                 String?       @db.Text
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company            Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  transfer           OwnershipTransfer  @relation(fields: [companyId, transferId], references: [companyId, id], onDelete: Cascade)
+  fromOwner          Owner?             @relation("TransferFromOwner", fields: [companyId, fromOwnerId], references: [companyId, id], onDelete: Restrict)
+  toOwner            Owner              @relation("TransferToOwner", fields: [companyId, toOwnerId], references: [companyId, id], onDelete: Restrict)
+  fromOwnership      PropertyOwnership? @relation("TransferFromOwnership", fields: [companyId, fromOwnershipId], references: [companyId, id], onDelete: Restrict)
+  resultingOwnership PropertyOwnership? @relation("TransferResultOwnership", fields: [companyId, resultingOwnershipId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, transferId])
+  @@index([companyId, fromOwnerId])
+  @@index([companyId, toOwnerId])
+  @@map("ownership_transfer_details")
+}
+
+// ---------------------------------------------------------------------------
+// T. Owner Agreement Versions, Distribution Rules & Signatures (3)
+// ---------------------------------------------------------------------------
+
+model AgreementVersion {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String               @map("company_id") @db.Uuid
+  agreementId      String               @map("agreement_id") @db.Uuid
+  versionNo        Int                  @map("version_no")
+  status           EntityApprovalStatus @default(DRAFT)
+  effectiveFrom    DateTime             @map("effective_from") @db.Date
+  effectiveTo      DateTime?            @map("effective_to") @db.Date
+  termsJson        Json                 @map("terms_json")
+  changeSummary    String?              @map("change_summary") @db.Text
+  createdByUserId  String?              @map("created_by_user_id") @db.Uuid
+  approvedByUserId String?              @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime?            @map("approved_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company           Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreement         ManagementAgreement         @relation(fields: [companyId, agreementId], references: [companyId, id], onDelete: Restrict)
+  createdBy         UserProfile?                @relation("AgreementVersionCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy        UserProfile?                @relation("AgreementVersionApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  distributionRules AgreementDistributionRule[]
+  signatures        AgreementSignature[]
+  ledgerEntries     OwnerLedgerEntry[]
+  entitlements      OwnerEntitlement[]
+
+  @@unique([agreementId, versionNo])
+  @@unique([companyId, id])
+  @@index([companyId, agreementId, status])
+  @@map("agreement_versions")
+}
+
+model AgreementDistributionRule {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String             @map("company_id") @db.Uuid
+  agreementVersionId String             @map("agreement_version_id") @db.Uuid
+  ownerId            String             @map("owner_id") @db.Uuid
+  category           String             @db.VarChar(60)
+  method             DistributionMethod @default(OWNERSHIP_PERCENTAGE)
+  fixedPercentage    Decimal?           @map("fixed_percentage") @db.Decimal(5, 2)
+  fixedAmount        Decimal?           @map("fixed_amount") @db.Decimal(18, 2)
+  priorityOrder      Int                @default(1) @map("priority_order") @db.SmallInt
+  capAmount          Decimal?           @map("cap_amount") @db.Decimal(18, 2)
+  currencyId         String?            @map("currency_id") @db.Uuid
+  customFormulaNote  String?            @map("custom_formula_note") @db.Text
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreementVersion AgreementVersion @relation(fields: [companyId, agreementVersionId], references: [companyId, id], onDelete: Cascade)
+  owner            Owner            @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  currency         Currency?        @relation("DistRuleCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, agreementVersionId])
+  @@index([companyId, ownerId])
+  @@map("agreement_distribution_rules")
+}
+
+model AgreementSignature {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String   @map("company_id") @db.Uuid
+  agreementVersionId String   @map("agreement_version_id") @db.Uuid
+  partyId            String   @map("party_id") @db.Uuid
+  signerName         String   @map("signer_name") @db.VarChar(180)
+  signatureMethod    String   @map("signature_method") @db.VarChar(60)
+  signedAt           DateTime @map("signed_at") @db.Timestamptz(6)
+  evidenceDocumentId String?  @map("evidence_document_id") @db.Uuid
+  notes              String?  @db.Text
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  agreementVersion AgreementVersion         @relation(fields: [companyId, agreementVersionId], references: [companyId, id], onDelete: Restrict)
+  party            ManagementAgreementParty @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  evidenceDocument PropertyDocument?        @relation("SignatureEvidenceDoc", fields: [companyId, evidenceDocumentId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([agreementVersionId, partyId])
+  @@index([companyId, agreementVersionId])
+  @@map("agreement_signatures")
+}
+
+// ---------------------------------------------------------------------------
+// U. Owner Financials: Immutable Ledger, Entitlements, Statements, Payouts (6)
+// ---------------------------------------------------------------------------
+
+model OwnerLedgerEntry {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String               @map("company_id") @db.Uuid
+  entryNo            String               @map("entry_no") @db.VarChar(60)
+  ownerId            String               @map("owner_id") @db.Uuid
+  propertyId         String?              @map("property_id") @db.Uuid
+  buildingId         String?              @map("building_id") @db.Uuid
+  unitId             String?              @map("unit_id") @db.Uuid
+  agreementVersionId String?              @map("agreement_version_id") @db.Uuid
+  entryType          OwnerLedgerEntryType @map("entry_type")
+  basis              LedgerBasis          @default(COLLECTED)
+  debitAmount        Decimal              @default(0.00) @map("debit_amount") @db.Decimal(18, 2)
+  creditAmount       Decimal              @default(0.00) @map("credit_amount") @db.Decimal(18, 2)
+  currencyId         String               @map("currency_id") @db.Uuid
+  entryDate          DateTime             @map("entry_date") @db.Date
+  effectivePeriod    String               @map("effective_period") @db.VarChar(7) // YYYY-MM
+  sourceType         String               @map("source_type") @db.VarChar(60)
+  sourceId           String?              @map("source_id") @db.Uuid
+  idempotencyKey     String               @map("idempotency_key") @db.VarChar(140)
+  reversalOfEntryId  String?              @map("reversal_of_entry_id") @db.Uuid
+  isDisputed         Boolean              @default(false) @map("is_disputed")
+  description        String               @db.Text
+  createdByUserId    String?              @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company          Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner            Owner               @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  property         Property?           @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building         Building?           @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit             Unit?               @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  agreementVersion AgreementVersion?   @relation(fields: [companyId, agreementVersionId], references: [companyId, id], onDelete: Restrict)
+  currency         Currency            @relation("LedgerCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  reversalOf       OwnerLedgerEntry?   @relation("LedgerReversals", fields: [companyId, reversalOfEntryId], references: [companyId, id], onDelete: Restrict)
+  reversals        OwnerLedgerEntry[]  @relation("LedgerReversals")
+  createdBy        UserProfile?        @relation("LedgerCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  entitlements      OwnerEntitlement[]
+  statementLines    OwnerStatementLine[]
+  payouts           OwnerPayout[]
+  payoutAllocations OwnerPayoutAllocation[]
+
+  @@unique([companyId, entryNo])
+  @@unique([companyId, idempotencyKey])
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, entryDate(sort: Desc)])
+  @@index([companyId, propertyId, entryDate(sort: Desc)])
+  @@index([companyId, effectivePeriod, entryType])
+  @@index([companyId, basis])
+  @@map("owner_ledger_entries")
+}
+
+model OwnerEntitlement {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String            @map("company_id") @db.Uuid
+  ownerId            String            @map("owner_id") @db.Uuid
+  propertyId         String?           @map("property_id") @db.Uuid
+  buildingId         String?           @map("building_id") @db.Uuid
+  unitId             String?           @map("unit_id") @db.Uuid
+  agreementVersionId String?           @map("agreement_version_id") @db.Uuid
+  ledgerEntryId      String?           @map("ledger_entry_id") @db.Uuid
+  currencyId         String            @map("currency_id") @db.Uuid
+  periodStart        DateTime          @map("period_start") @db.Date
+  periodEnd          DateTime          @map("period_end") @db.Date
+  basis              LedgerBasis       @default(ACCRUED)
+  grossAmount        Decimal           @map("gross_amount") @db.Decimal(18, 2)
+  managementFee      Decimal           @default(0.00) @map("management_fee") @db.Decimal(18, 2)
+  expensesAmount     Decimal           @default(0.00) @map("expenses_amount") @db.Decimal(18, 2)
+  retentionAmount    Decimal           @default(0.00) @map("retention_amount") @db.Decimal(18, 2)
+  netEntitlement     Decimal           @map("net_entitlement") @db.Decimal(18, 2)
+  status             EntitlementStatus @default(PENDING)
+  notes              String?           @db.Text
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner            Owner             @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  property         Property?         @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  building         Building?         @relation(fields: [companyId, buildingId], references: [companyId, id], onDelete: Restrict)
+  unit             Unit?             @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  agreementVersion AgreementVersion? @relation(fields: [companyId, agreementVersionId], references: [companyId, id], onDelete: Restrict)
+  ledgerEntry      OwnerLedgerEntry? @relation(fields: [companyId, ledgerEntryId], references: [companyId, id], onDelete: Restrict)
+  currency         Currency          @relation("EntitlementCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+
+  payoutAllocations OwnerPayoutAllocation[]
+
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, status])
+  @@index([companyId, periodStart, periodEnd])
+  @@map("owner_entitlements")
+}
+
+model OwnerStatement {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId        String          @map("company_id") @db.Uuid
+  statementNumber  String          @map("statement_number") @db.VarChar(60)
+  ownerId          String          @map("owner_id") @db.Uuid
+  propertyId       String?         @map("property_id") @db.Uuid
+  unitId           String?         @map("unit_id") @db.Uuid
+  currencyId       String          @map("currency_id") @db.Uuid
+  periodStart      DateTime        @map("period_start") @db.Date
+  periodEnd        DateTime        @map("period_end") @db.Date
+  status           StatementStatus @default(DRAFT)
+  openingBalance   Decimal         @default(0.00) @map("opening_balance") @db.Decimal(18, 2)
+  accruedTotal     Decimal         @default(0.00) @map("accrued_total") @db.Decimal(18, 2)
+  collectedTotal   Decimal         @default(0.00) @map("collected_total") @db.Decimal(18, 2)
+  feesTotal        Decimal         @default(0.00) @map("fees_total") @db.Decimal(18, 2)
+  expensesTotal    Decimal         @default(0.00) @map("expenses_total") @db.Decimal(18, 2)
+  retentionsTotal  Decimal         @default(0.00) @map("retentions_total") @db.Decimal(18, 2)
+  adjustmentsTotal Decimal         @default(0.00) @map("adjustments_total") @db.Decimal(18, 2)
+  payoutsTotal     Decimal         @default(0.00) @map("payouts_total") @db.Decimal(18, 2)
+  closingBalance   Decimal         @default(0.00) @map("closing_balance") @db.Decimal(18, 2)
+  notes            String?         @db.Text
+  generatedByUserId String?        @map("generated_by_user_id") @db.Uuid
+  approvedByUserId String?         @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime?       @map("approved_at") @db.Timestamptz(6)
+  finalizedAt      DateTime?       @map("finalized_at") @db.Timestamptz(6)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner       Owner                @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  property    Property?            @relation(fields: [companyId, propertyId], references: [companyId, id], onDelete: Restrict)
+  unit        Unit?                @relation(fields: [companyId, unitId], references: [companyId, id], onDelete: Restrict)
+  currency    Currency             @relation("StatementCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  generatedBy UserProfile?         @relation("StatementGeneratedBy", fields: [generatedByUserId], references: [id], onDelete: SetNull)
+  approvedBy  UserProfile?         @relation("StatementApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  lines       OwnerStatementLine[]
+
+  @@unique([companyId, statementNumber])
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, periodStart(sort: Desc)])
+  @@index([companyId, status])
+  @@map("owner_statements")
+}
+
+model OwnerStatementLine {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId     String               @map("company_id") @db.Uuid
+  statementId   String               @map("statement_id") @db.Uuid
+  ledgerEntryId String               @map("ledger_entry_id") @db.Uuid
+  category      OwnerLedgerEntryType
+  basis         LedgerBasis
+  debitAmount   Decimal              @default(0.00) @map("debit_amount") @db.Decimal(18, 2)
+  creditAmount  Decimal              @default(0.00) @map("credit_amount") @db.Decimal(18, 2)
+  lineDate      DateTime             @map("line_date") @db.Date
+  description   String               @db.Text
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  statement   OwnerStatement   @relation(fields: [companyId, statementId], references: [companyId, id], onDelete: Cascade)
+  ledgerEntry OwnerLedgerEntry @relation(fields: [companyId, ledgerEntryId], references: [companyId, id], onDelete: Restrict)
+
+  @@unique([statementId, ledgerEntryId])
+  @@index([companyId, statementId])
+  @@map("owner_statement_lines")
+}
+
+model OwnerPayout {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId          String       @map("company_id") @db.Uuid
+  payoutNumber       String       @map("payout_number") @db.VarChar(60)
+  ownerId            String       @map("owner_id") @db.Uuid
+  bankAccountId      String?      @map("bank_account_id") @db.Uuid
+  currencyId         String       @map("currency_id") @db.Uuid
+  policy             PayoutPolicy @default(ON_DEMAND)
+  paymentMethod      PayoutMethod @default(BANK_TRANSFER) @map("payment_method")
+  status             PayoutStatus @default(DRAFT)
+  requestedAmount    Decimal      @map("requested_amount") @db.Decimal(18, 2)
+  deductionsAmount   Decimal      @default(0.00) @map("deductions_amount") @db.Decimal(18, 2)
+  retentionsAmount   Decimal      @default(0.00) @map("retentions_amount") @db.Decimal(18, 2)
+  netPayableAmount   Decimal      @map("net_payable_amount") @db.Decimal(18, 2)
+  paidAmount         Decimal      @default(0.00) @map("paid_amount") @db.Decimal(18, 2)
+  externalReference  String?      @map("external_reference") @db.VarChar(160)
+  failureReason      String?      @map("failure_reason") @db.Text
+  reversalOfPayoutId String?      @map("reversal_of_payout_id") @db.Uuid
+  ledgerEntryId      String?      @map("ledger_entry_id") @db.Uuid
+  idempotencyKey     String       @map("idempotency_key") @db.VarChar(140)
+  notes              String?      @db.Text
+  createdByUserId    String?      @map("created_by_user_id") @db.Uuid
+  approvedByUserId   String?      @map("approved_by_user_id") @db.Uuid
+  approvedAt         DateTime?    @map("approved_at") @db.Timestamptz(6)
+  executedByUserId   String?      @map("executed_by_user_id") @db.Uuid
+  executedAt         DateTime?    @map("executed_at") @db.Timestamptz(6)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  owner       Owner            @relation(fields: [companyId, ownerId], references: [companyId, id], onDelete: Restrict)
+  bankAccount OwnerBankAccount? @relation(fields: [companyId, bankAccountId], references: [companyId, id], onDelete: Restrict)
+  currency    Currency         @relation("PayoutCurrency", fields: [currencyId], references: [id], onDelete: Restrict)
+  reversalOf  OwnerPayout?     @relation("PayoutReversals", fields: [companyId, reversalOfPayoutId], references: [companyId, id], onDelete: Restrict)
+  reversals   OwnerPayout[]    @relation("PayoutReversals")
+  ledgerEntry OwnerLedgerEntry? @relation(fields: [companyId, ledgerEntryId], references: [companyId, id], onDelete: Restrict)
+  createdBy   UserProfile?     @relation("PayoutCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  approvedBy  UserProfile?     @relation("PayoutApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  executedBy  UserProfile?     @relation("PayoutExecutedBy", fields: [executedByUserId], references: [id], onDelete: SetNull)
+
+  allocations OwnerPayoutAllocation[]
+
+  @@unique([companyId, payoutNumber])
+  @@unique([companyId, idempotencyKey])
+  @@unique([companyId, id])
+  @@index([companyId, ownerId, status])
+  @@index([companyId, status, createdAt(sort: Desc)])
+  @@map("owner_payouts")
+}
+
+model OwnerPayoutAllocation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String   @map("company_id") @db.Uuid
+  payoutId        String   @map("payout_id") @db.Uuid
+  entitlementId   String?  @map("entitlement_id") @db.Uuid
+  ledgerEntryId   String?  @map("ledger_entry_id") @db.Uuid
+  allocatedAmount Decimal  @map("allocated_amount") @db.Decimal(18, 2)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  payout      OwnerPayout       @relation(fields: [companyId, payoutId], references: [companyId, id], onDelete: Cascade)
+  entitlement OwnerEntitlement? @relation(fields: [companyId, entitlementId], references: [companyId, id], onDelete: Restrict)
+  ledgerEntry OwnerLedgerEntry? @relation(fields: [companyId, ledgerEntryId], references: [companyId, id], onDelete: Restrict)
+
+  @@index([companyId, payoutId])
+  @@index([companyId, entitlementId])
+  @@map("owner_payout_allocations")
 }

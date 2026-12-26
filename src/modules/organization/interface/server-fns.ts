@@ -194,7 +194,11 @@ export const getCompanyFn = createServerFn({ method: 'GET' })
         return {
           ...row,
           settings: row.settings
-            ? { ...row.settings, unitAreaTolerancePercent: Number(row.settings.unitAreaTolerancePercent) }
+            ? {
+                ...row.settings,
+                unitAreaTolerancePercent: Number(row.settings.unitAreaTolerancePercent),
+                payoutDualApprovalThreshold: Number(row.settings.payoutDualApprovalThreshold),
+              }
             : null,
         }
       },
@@ -455,6 +459,7 @@ export const updateCompanySettingsFn = createServerFn({ method: 'POST' })
         return {
           ...row,
           unitAreaTolerancePercent: Number(row.unitAreaTolerancePercent),
+          payoutDualApprovalThreshold: Number(row.payoutDualApprovalThreshold),
         }
       },
     )

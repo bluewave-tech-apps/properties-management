@@ -14,6 +14,7 @@ const makeSnap = (overrides: Partial<AuthorizationSnapshot> = {}): Authorization
   actorMinHierarchyRank: 0,
   activeCompanyId: '33333333-3333-3333-3333-333333333333',
   linkedEmployeeId: null,
+  linkedOwnerIds: [],
   accessibleCompanies: [],
   permissions: new Set(['organization.company.view', 'rbac.role.view']),
   permissionSources: [],

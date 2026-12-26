@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { getAuthEnv } from '@/core/env'
 import { requireAuthenticatedContext } from '@/core/auth/supabase-server'
 import { withRlsContext } from '@/core/db/rls-context'
+import { recordAuditEvent } from '@/modules/audit/application/audit-service'
 import { AppError } from '@/shared'
 
 const ALLOWED_MIME = new Set([
@@ -31,6 +32,9 @@ const PROPERTY_DOC_ENTITIES = new Set([
   'unit_document',
   'valuation_report',
   'agreement_document',
+  'owner_document',
+  'transfer_document',
+  'joint_group_document',
 ])
 const PROPERTY_MEDIA_ENTITIES = new Set(['property_media', 'building_media', 'unit_media'])
 
@@ -73,6 +77,9 @@ export const createSignedUploadUrlFn = createServerFn({ method: 'POST' })
         'unit_media',
         'valuation_report',
         'agreement_document',
+        'owner_document',
+        'transfer_document',
+        'joint_group_document',
       ]),
       entityId: z.string().uuid().optional(),
       isPublic: z.boolean().optional(),
@@ -147,7 +154,23 @@ export const getSignedReadUrlFn = createServerFn({ method: 'GET' })
         companyId: ctx.activeCompanyId,
         isPlatformAdmin: ctx.isPlatformAdmin,
       },
-      async (tx) => tx.fileAttachment.findUnique({ where: { id: data.attachmentId } }),
+      async (tx) => {
+        const found = await tx.fileAttachment.findUnique({ where: { id: data.attachmentId } })
+        if (!found) return null
+        if (PROPERTY_DOC_ENTITIES.has(found.entityType)) {
+          await recordAuditEvent(tx, {
+            companyId: found.companyId ?? ctx.activeCompanyId,
+            actorUserProfileId: ctx.userProfileId,
+            actorEmail: ctx.email,
+            action: 'owners.document.download',
+            module: 'owners',
+            entityType: found.entityType,
+            entityId: found.entityId ?? found.id,
+            newValues: { attachmentId: found.id, fileName: found.fileName, bucket: found.storageBucket },
+          })
+        }
+        return found
+      },
     )
     if (!attachment) throw AppError.notFound('Attachment not found.')
 

@@ -31,6 +31,17 @@ import { Route as AdminEmployeesIdRouteImport } from './routes/admin/employees/$
 import { Route as AdminEmployeesNewRouteImport } from './routes/admin/employees/new'
 import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organization/index'
 import { Route as AdminOrganizationOrgChartRouteImport } from './routes/admin/organization/org-chart'
+import { Route as AdminOwnersIndexRouteImport } from './routes/admin/owners/index'
+import { Route as AdminOwnersIdRouteImport } from './routes/admin/owners/$id'
+import { Route as AdminOwnersAgreementsRouteImport } from './routes/admin/owners/agreements'
+import { Route as AdminOwnersDashboardRouteImport } from './routes/admin/owners/dashboard'
+import { Route as AdminOwnersDocumentsRouteImport } from './routes/admin/owners/documents'
+import { Route as AdminOwnersFinancialsRouteImport } from './routes/admin/owners/financials'
+import { Route as AdminOwnersJointGroupsRouteImport } from './routes/admin/owners/joint-groups'
+import { Route as AdminOwnersPayoutsRouteImport } from './routes/admin/owners/payouts'
+import { Route as AdminOwnersRegistryRouteImport } from './routes/admin/owners/registry'
+import { Route as AdminOwnersReportsRouteImport } from './routes/admin/owners/reports'
+import { Route as AdminOwnersTransfersRouteImport } from './routes/admin/owners/transfers'
 import { Route as AdminPropertiesIndexRouteImport } from './routes/admin/properties/index'
 import { Route as AdminPropertiesIdRouteImport } from './routes/admin/properties/$id'
 import { Route as AdminPropertiesAgreementsRouteImport } from './routes/admin/properties/agreements'
@@ -178,6 +189,61 @@ const AdminOrganizationOrgChartRoute =
     path: '/organization/org-chart',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminOwnersIndexRoute = AdminOwnersIndexRouteImport.update({
+  id: '/owners/',
+  path: '/owners/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersIdRoute = AdminOwnersIdRouteImport.update({
+  id: '/owners/$id',
+  path: '/owners/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersAgreementsRoute = AdminOwnersAgreementsRouteImport.update({
+  id: '/owners/agreements',
+  path: '/owners/agreements',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersDashboardRoute = AdminOwnersDashboardRouteImport.update({
+  id: '/owners/dashboard',
+  path: '/owners/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersDocumentsRoute = AdminOwnersDocumentsRouteImport.update({
+  id: '/owners/documents',
+  path: '/owners/documents',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersFinancialsRoute = AdminOwnersFinancialsRouteImport.update({
+  id: '/owners/financials',
+  path: '/owners/financials',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersJointGroupsRoute = AdminOwnersJointGroupsRouteImport.update({
+  id: '/owners/joint-groups',
+  path: '/owners/joint-groups',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersPayoutsRoute = AdminOwnersPayoutsRouteImport.update({
+  id: '/owners/payouts',
+  path: '/owners/payouts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersRegistryRoute = AdminOwnersRegistryRouteImport.update({
+  id: '/owners/registry',
+  path: '/owners/registry',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersReportsRoute = AdminOwnersReportsRouteImport.update({
+  id: '/owners/reports',
+  path: '/owners/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOwnersTransfersRoute = AdminOwnersTransfersRouteImport.update({
+  id: '/owners/transfers',
+  path: '/owners/transfers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPropertiesIndexRoute = AdminPropertiesIndexRouteImport.update({
   id: '/properties/',
   path: '/properties/',
@@ -388,6 +454,16 @@ export interface FileRoutesByFullPath {
   '/admin/employees/$id': typeof AdminEmployeesIdRoute
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
+  '/admin/owners/$id': typeof AdminOwnersIdRoute
+  '/admin/owners/agreements': typeof AdminOwnersAgreementsRoute
+  '/admin/owners/dashboard': typeof AdminOwnersDashboardRoute
+  '/admin/owners/documents': typeof AdminOwnersDocumentsRoute
+  '/admin/owners/financials': typeof AdminOwnersFinancialsRoute
+  '/admin/owners/joint-groups': typeof AdminOwnersJointGroupsRoute
+  '/admin/owners/payouts': typeof AdminOwnersPayoutsRoute
+  '/admin/owners/registry': typeof AdminOwnersRegistryRoute
+  '/admin/owners/reports': typeof AdminOwnersReportsRoute
+  '/admin/owners/transfers': typeof AdminOwnersTransfersRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
   '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
@@ -414,6 +490,7 @@ export interface FileRoutesByFullPath {
   '/admin/assignments/': typeof AdminAssignmentsIndexRoute
   '/admin/employees/': typeof AdminEmployeesIndexRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
+  '/admin/owners/': typeof AdminOwnersIndexRoute
   '/admin/properties/': typeof AdminPropertiesIndexRoute
   '/admin/rbac/': typeof AdminRbacIndexRoute
   '/admin/scopes/': typeof AdminScopesIndexRoute
@@ -446,6 +523,16 @@ export interface FileRoutesByTo {
   '/admin/employees/$id': typeof AdminEmployeesIdRoute
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
+  '/admin/owners/$id': typeof AdminOwnersIdRoute
+  '/admin/owners/agreements': typeof AdminOwnersAgreementsRoute
+  '/admin/owners/dashboard': typeof AdminOwnersDashboardRoute
+  '/admin/owners/documents': typeof AdminOwnersDocumentsRoute
+  '/admin/owners/financials': typeof AdminOwnersFinancialsRoute
+  '/admin/owners/joint-groups': typeof AdminOwnersJointGroupsRoute
+  '/admin/owners/payouts': typeof AdminOwnersPayoutsRoute
+  '/admin/owners/registry': typeof AdminOwnersRegistryRoute
+  '/admin/owners/reports': typeof AdminOwnersReportsRoute
+  '/admin/owners/transfers': typeof AdminOwnersTransfersRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
   '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
@@ -472,6 +559,7 @@ export interface FileRoutesByTo {
   '/admin/assignments': typeof AdminAssignmentsIndexRoute
   '/admin/employees': typeof AdminEmployeesIndexRoute
   '/admin/organization': typeof AdminOrganizationIndexRoute
+  '/admin/owners': typeof AdminOwnersIndexRoute
   '/admin/properties': typeof AdminPropertiesIndexRoute
   '/admin/rbac': typeof AdminRbacIndexRoute
   '/admin/scopes': typeof AdminScopesIndexRoute
@@ -506,6 +594,16 @@ export interface FileRoutesById {
   '/admin/employees/$id': typeof AdminEmployeesIdRoute
   '/admin/employees/new': typeof AdminEmployeesNewRoute
   '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
+  '/admin/owners/$id': typeof AdminOwnersIdRoute
+  '/admin/owners/agreements': typeof AdminOwnersAgreementsRoute
+  '/admin/owners/dashboard': typeof AdminOwnersDashboardRoute
+  '/admin/owners/documents': typeof AdminOwnersDocumentsRoute
+  '/admin/owners/financials': typeof AdminOwnersFinancialsRoute
+  '/admin/owners/joint-groups': typeof AdminOwnersJointGroupsRoute
+  '/admin/owners/payouts': typeof AdminOwnersPayoutsRoute
+  '/admin/owners/registry': typeof AdminOwnersRegistryRoute
+  '/admin/owners/reports': typeof AdminOwnersReportsRoute
+  '/admin/owners/transfers': typeof AdminOwnersTransfersRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/agreements': typeof AdminPropertiesAgreementsRoute
   '/admin/properties/amenities': typeof AdminPropertiesAmenitiesRoute
@@ -532,6 +630,7 @@ export interface FileRoutesById {
   '/admin/assignments/': typeof AdminAssignmentsIndexRoute
   '/admin/employees/': typeof AdminEmployeesIndexRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
+  '/admin/owners/': typeof AdminOwnersIndexRoute
   '/admin/properties/': typeof AdminPropertiesIndexRoute
   '/admin/rbac/': typeof AdminRbacIndexRoute
   '/admin/scopes/': typeof AdminScopesIndexRoute
@@ -567,6 +666,16 @@ export interface FileRouteTypes {
     | '/admin/employees/$id'
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
+    | '/admin/owners/$id'
+    | '/admin/owners/agreements'
+    | '/admin/owners/dashboard'
+    | '/admin/owners/documents'
+    | '/admin/owners/financials'
+    | '/admin/owners/joint-groups'
+    | '/admin/owners/payouts'
+    | '/admin/owners/registry'
+    | '/admin/owners/reports'
+    | '/admin/owners/transfers'
     | '/admin/properties/$id'
     | '/admin/properties/agreements'
     | '/admin/properties/amenities'
@@ -593,6 +702,7 @@ export interface FileRouteTypes {
     | '/admin/assignments/'
     | '/admin/employees/'
     | '/admin/organization/'
+    | '/admin/owners/'
     | '/admin/properties/'
     | '/admin/rbac/'
     | '/admin/scopes/'
@@ -625,6 +735,16 @@ export interface FileRouteTypes {
     | '/admin/employees/$id'
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
+    | '/admin/owners/$id'
+    | '/admin/owners/agreements'
+    | '/admin/owners/dashboard'
+    | '/admin/owners/documents'
+    | '/admin/owners/financials'
+    | '/admin/owners/joint-groups'
+    | '/admin/owners/payouts'
+    | '/admin/owners/registry'
+    | '/admin/owners/reports'
+    | '/admin/owners/transfers'
     | '/admin/properties/$id'
     | '/admin/properties/agreements'
     | '/admin/properties/amenities'
@@ -651,6 +771,7 @@ export interface FileRouteTypes {
     | '/admin/assignments'
     | '/admin/employees'
     | '/admin/organization'
+    | '/admin/owners'
     | '/admin/properties'
     | '/admin/rbac'
     | '/admin/scopes'
@@ -684,6 +805,16 @@ export interface FileRouteTypes {
     | '/admin/employees/$id'
     | '/admin/employees/new'
     | '/admin/organization/org-chart'
+    | '/admin/owners/$id'
+    | '/admin/owners/agreements'
+    | '/admin/owners/dashboard'
+    | '/admin/owners/documents'
+    | '/admin/owners/financials'
+    | '/admin/owners/joint-groups'
+    | '/admin/owners/payouts'
+    | '/admin/owners/registry'
+    | '/admin/owners/reports'
+    | '/admin/owners/transfers'
     | '/admin/properties/$id'
     | '/admin/properties/agreements'
     | '/admin/properties/amenities'
@@ -710,6 +841,7 @@ export interface FileRouteTypes {
     | '/admin/assignments/'
     | '/admin/employees/'
     | '/admin/organization/'
+    | '/admin/owners/'
     | '/admin/properties/'
     | '/admin/rbac/'
     | '/admin/scopes/'
@@ -892,6 +1024,83 @@ declare module '@tanstack/react-router' {
       path: '/organization/org-chart'
       fullPath: '/admin/organization/org-chart'
       preLoaderRoute: typeof AdminOrganizationOrgChartRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/': {
+      id: '/admin/owners/'
+      path: '/owners'
+      fullPath: '/admin/owners/'
+      preLoaderRoute: typeof AdminOwnersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/$id': {
+      id: '/admin/owners/$id'
+      path: '/owners/$id'
+      fullPath: '/admin/owners/$id'
+      preLoaderRoute: typeof AdminOwnersIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/agreements': {
+      id: '/admin/owners/agreements'
+      path: '/owners/agreements'
+      fullPath: '/admin/owners/agreements'
+      preLoaderRoute: typeof AdminOwnersAgreementsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/dashboard': {
+      id: '/admin/owners/dashboard'
+      path: '/owners/dashboard'
+      fullPath: '/admin/owners/dashboard'
+      preLoaderRoute: typeof AdminOwnersDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/documents': {
+      id: '/admin/owners/documents'
+      path: '/owners/documents'
+      fullPath: '/admin/owners/documents'
+      preLoaderRoute: typeof AdminOwnersDocumentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/financials': {
+      id: '/admin/owners/financials'
+      path: '/owners/financials'
+      fullPath: '/admin/owners/financials'
+      preLoaderRoute: typeof AdminOwnersFinancialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/joint-groups': {
+      id: '/admin/owners/joint-groups'
+      path: '/owners/joint-groups'
+      fullPath: '/admin/owners/joint-groups'
+      preLoaderRoute: typeof AdminOwnersJointGroupsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/payouts': {
+      id: '/admin/owners/payouts'
+      path: '/owners/payouts'
+      fullPath: '/admin/owners/payouts'
+      preLoaderRoute: typeof AdminOwnersPayoutsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/registry': {
+      id: '/admin/owners/registry'
+      path: '/owners/registry'
+      fullPath: '/admin/owners/registry'
+      preLoaderRoute: typeof AdminOwnersRegistryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/reports': {
+      id: '/admin/owners/reports'
+      path: '/owners/reports'
+      fullPath: '/admin/owners/reports'
+      preLoaderRoute: typeof AdminOwnersReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/owners/transfers': {
+      id: '/admin/owners/transfers'
+      path: '/owners/transfers'
+      fullPath: '/admin/owners/transfers'
+      preLoaderRoute: typeof AdminOwnersTransfersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/properties/': {
@@ -1151,6 +1360,16 @@ interface AdminRouteChildren {
   AdminEmployeesIdRoute: typeof AdminEmployeesIdRoute
   AdminEmployeesNewRoute: typeof AdminEmployeesNewRoute
   AdminOrganizationOrgChartRoute: typeof AdminOrganizationOrgChartRoute
+  AdminOwnersIdRoute: typeof AdminOwnersIdRoute
+  AdminOwnersAgreementsRoute: typeof AdminOwnersAgreementsRoute
+  AdminOwnersDashboardRoute: typeof AdminOwnersDashboardRoute
+  AdminOwnersDocumentsRoute: typeof AdminOwnersDocumentsRoute
+  AdminOwnersFinancialsRoute: typeof AdminOwnersFinancialsRoute
+  AdminOwnersJointGroupsRoute: typeof AdminOwnersJointGroupsRoute
+  AdminOwnersPayoutsRoute: typeof AdminOwnersPayoutsRoute
+  AdminOwnersRegistryRoute: typeof AdminOwnersRegistryRoute
+  AdminOwnersReportsRoute: typeof AdminOwnersReportsRoute
+  AdminOwnersTransfersRoute: typeof AdminOwnersTransfersRoute
   AdminPropertiesIdRoute: typeof AdminPropertiesIdRoute
   AdminPropertiesAgreementsRoute: typeof AdminPropertiesAgreementsRoute
   AdminPropertiesAmenitiesRoute: typeof AdminPropertiesAmenitiesRoute
@@ -1177,6 +1396,7 @@ interface AdminRouteChildren {
   AdminAssignmentsIndexRoute: typeof AdminAssignmentsIndexRoute
   AdminEmployeesIndexRoute: typeof AdminEmployeesIndexRoute
   AdminOrganizationIndexRoute: typeof AdminOrganizationIndexRoute
+  AdminOwnersIndexRoute: typeof AdminOwnersIndexRoute
   AdminPropertiesIndexRoute: typeof AdminPropertiesIndexRoute
   AdminRbacIndexRoute: typeof AdminRbacIndexRoute
   AdminScopesIndexRoute: typeof AdminScopesIndexRoute
@@ -1200,6 +1420,16 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmployeesIdRoute: AdminEmployeesIdRoute,
   AdminEmployeesNewRoute: AdminEmployeesNewRoute,
   AdminOrganizationOrgChartRoute: AdminOrganizationOrgChartRoute,
+  AdminOwnersIdRoute: AdminOwnersIdRoute,
+  AdminOwnersAgreementsRoute: AdminOwnersAgreementsRoute,
+  AdminOwnersDashboardRoute: AdminOwnersDashboardRoute,
+  AdminOwnersDocumentsRoute: AdminOwnersDocumentsRoute,
+  AdminOwnersFinancialsRoute: AdminOwnersFinancialsRoute,
+  AdminOwnersJointGroupsRoute: AdminOwnersJointGroupsRoute,
+  AdminOwnersPayoutsRoute: AdminOwnersPayoutsRoute,
+  AdminOwnersRegistryRoute: AdminOwnersRegistryRoute,
+  AdminOwnersReportsRoute: AdminOwnersReportsRoute,
+  AdminOwnersTransfersRoute: AdminOwnersTransfersRoute,
   AdminPropertiesIdRoute: AdminPropertiesIdRoute,
   AdminPropertiesAgreementsRoute: AdminPropertiesAgreementsRoute,
   AdminPropertiesAmenitiesRoute: AdminPropertiesAmenitiesRoute,
@@ -1226,6 +1456,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAssignmentsIndexRoute: AdminAssignmentsIndexRoute,
   AdminEmployeesIndexRoute: AdminEmployeesIndexRoute,
   AdminOrganizationIndexRoute: AdminOrganizationIndexRoute,
+  AdminOwnersIndexRoute: AdminOwnersIndexRoute,
   AdminPropertiesIndexRoute: AdminPropertiesIndexRoute,
   AdminRbacIndexRoute: AdminRbacIndexRoute,
   AdminScopesIndexRoute: AdminScopesIndexRoute,

@@ -87,4 +87,37 @@ export const queryKeys = {
   pmAgreements: (companyId: string | null, filters?: Record<string, unknown>) =>
     ['pm', 'agreements', companyId, filters ?? {}] as const,
   pmAgreement: (id: string) => ['pm', 'agreement', id] as const,
+  // Owners & Ownership Management Module
+  ownersDashboard: (companyId: string | null) => ['owners', 'dashboard', companyId] as const,
+  ownersEntityTypes: (companyId: string | null) => ['owners', 'entity-types', companyId] as const,
+  ownersList: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'list', companyId, filters ?? {}] as const,
+  ownerDetail: (id: string) => ['owners', 'detail', id] as const,
+  ownershipRegistry: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'registry', companyId, filters ?? {}] as const,
+  jointGroups: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'joint-groups', companyId, filters ?? {}] as const,
+  jointGroupDetail: (id: string) => ['owners', 'joint-group', id] as const,
+  ownershipDisputes: (companyId: string | null) => ['owners', 'disputes', companyId] as const,
+  ownershipTransfers: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'transfers', companyId, filters ?? {}] as const,
+  ownershipTransferDetail: (id: string) => ['owners', 'transfer', id] as const,
+  ownerAgreements: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'agreements', companyId, filters ?? {}] as const,
+  ownerAgreementDetail: (id: string) => ['owners', 'agreement', id] as const,
+  ownerFinancials: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'financials', companyId, filters ?? {}] as const,
+  ownerLedger: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'ledger', companyId, filters ?? {}] as const,
+  ownerEntitlements: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'entitlements', companyId, filters ?? {}] as const,
+  ownerStatements: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'statements', companyId, filters ?? {}] as const,
+  ownerStatementDetail: (id: string) => ['owners', 'statement', id] as const,
+  ownerPayouts: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'payouts', companyId, filters ?? {}] as const,
+  ownerDocuments: (companyId: string | null, filters?: Record<string, unknown>) =>
+    ['owners', 'documents', companyId, filters ?? {}] as const,
+  ownersReports: (companyId: string | null, reportType: string) =>
+    ['owners', 'reports', companyId, reportType] as const,
 } as const

@@ -4,6 +4,7 @@ import { Pool } from 'pg'
 import { PrismaClient } from '../src/generated/prisma/client'
 import { seedOrgStaff } from './seed-org-staff'
 import { seedPropertiesCatalog } from './seed-properties'
+import { seedOwnersModule } from './seed-owners'
 
 async function main() {
   const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL
@@ -16,6 +17,8 @@ async function main() {
     console.log('Seed summary (Org & Staff foundation):', summary)
     const propSummary = await seedPropertiesCatalog(prisma)
     console.log('Seed summary (Property Management catalogs):', propSummary)
+    const ownersSummary = await seedOwnersModule(prisma)
+    console.log('Seed summary (Owners & Ownership module):', ownersSummary)
   } finally {
     await prisma.$disconnect()
     await pool.end()

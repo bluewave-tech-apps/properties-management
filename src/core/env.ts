@@ -26,6 +26,16 @@ export const authEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
 })
 
+export const ownersCryptoEnvSchema = z.object({
+  OWNER_PII_ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, 'OWNER_PII_ENCRYPTION_KEY must be a 64-character hex string (32 bytes)'),
+  OWNER_PII_BLIND_INDEX_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, 'OWNER_PII_BLIND_INDEX_KEY must be a 64-character hex string (32 bytes)')
+    .optional(),
+})
+
 export const publicEnvSchema = z.object({
   PUBLIC_APP_URL: z.string().url().default('http://localhost:3014'),
   PUBLIC_SITE_NAME: z.string().min(1).default('Properties Management'),
@@ -35,6 +45,7 @@ export const publicEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 export type AuthEnv = z.infer<typeof authEnvSchema>
+export type OwnersCryptoEnv = z.infer<typeof ownersCryptoEnvSchema>
 export type PublicEnv = z.infer<typeof publicEnvSchema>
 
 export class EnvValidationError extends Error {
@@ -92,6 +103,16 @@ export function getAuthEnv(): AuthEnv {
     SUPABASE_ANON_KEY: readVar('SUPABASE_ANON_KEY'),
     SUPABASE_SERVICE_ROLE_KEY: readVar('SUPABASE_SERVICE_ROLE_KEY'),
   })
+}
+
+/** Server-only AES-256-GCM encryption env for Owner PII & Bank Account fields. */
+export function getOwnersCryptoEnv(): OwnersCryptoEnv {
+  const result = ownersCryptoEnvSchema.safeParse({
+    OWNER_PII_ENCRYPTION_KEY: readVar('OWNER_PII_ENCRYPTION_KEY'),
+    OWNER_PII_BLIND_INDEX_KEY: readVar('OWNER_PII_BLIND_INDEX_KEY'),
+  })
+  if (!result.success) throw new EnvValidationError(result.error.issues)
+  return result.data
 }
 
 function readVar(key: string): string | undefined {

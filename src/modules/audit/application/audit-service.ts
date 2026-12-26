@@ -2,7 +2,7 @@ import type { Prisma } from '@/generated/prisma/client'
 import type { PrismaTx } from '@/core/db/rls-context'
 
 const SENSITIVE_KEY_PATTERN =
-  /(password|passwd|secret|token|authorization|cookie|api[-_]?key|service[-_]?role|private[-_]?key|tokenHash|token_hash|credential)/i
+  /(password|passwd|secret|token|authorization|cookie|api[-_]?key|service[-_]?role|private[-_]?key|tokenHash|token_hash|credential|iban|accountNo|account_no|accountNumber|nationalId|national_id|passport|taxRegistration|tax_registration|commercialRegistration|commercial_registration|encrypted)/i
 
 /**
  * Recursively redacts sensitive fields before writing payloads to `audit_logs`.

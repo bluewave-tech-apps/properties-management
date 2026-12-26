@@ -357,6 +357,10 @@ export const getPmPropertyDetailFn = createServerFn({ method: 'GET' })
           ownershipPercentage: dec(o.ownershipPercentage) ?? 0,
           effectiveFrom: o.effectiveFrom.toISOString().slice(0, 10),
           effectiveTo: o.effectiveTo?.toISOString().slice(0, 10) ?? null,
+          owner: {
+            ...o.owner,
+            payoutThresholdAmount: dec(o.owner.payoutThresholdAmount),
+          },
         })),
         buildings: p.buildings.map((b) => ({
           ...b,
@@ -384,6 +388,7 @@ export const getPmPropertyDetailFn = createServerFn({ method: 'GET' })
           ...s,
           agreement: {
             ...s.agreement,
+            maintenanceApprovalLimit: dec(s.agreement.maintenanceApprovalLimit),
             startDate: s.agreement.startDate.toISOString().slice(0, 10),
             endDate: s.agreement.endDate.toISOString().slice(0, 10),
             feeRules: s.agreement.feeRules.map((fr) => ({
@@ -747,13 +752,14 @@ export const archivePmPropertyFn = createServerFn({ method: 'POST' })
 export const listOwnersFn = createServerFn({ method: 'GET' }).handler(async () => {
   const ctx = await requirePermission('properties.owner.view')
   const companyId = requireCompanyContext(ctx)
-  return withRlsContext(toRlsCtx(ctx), async (tx) =>
-    tx.owner.findMany({
+  return withRlsContext(toRlsCtx(ctx), async (tx) => {
+    const rows = await tx.owner.findMany({
       where: { companyId },
       include: { _count: { select: { ownerships: { where: { isActive: true } } } } },
       orderBy: { nameEn: 'asc' },
-    }),
-  )
+    })
+    return rows.map((r) => ({ ...r, payoutThresholdAmount: dec(r.payoutThresholdAmount) }))
+  })
 })
 
 export const createOwnerFn = createServerFn({ method: 'POST' })
@@ -796,7 +802,7 @@ export const createOwnerFn = createServerFn({ method: 'POST' })
         entityId: owner.id,
         newValues: { code, nameEn: data.nameEn },
       })
-      return owner
+      return { ...owner, payoutThresholdAmount: dec(owner.payoutThresholdAmount) }
     })
   })
 

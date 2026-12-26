@@ -80,7 +80,7 @@ export function doDateRangesOverlap(a: DateRange, b: DateRange): boolean {
 }
 
 export interface ScopeTarget {
-  readonly targetType: 'PROPERTY' | 'BUILDING' | 'UNIT' | 'AGREEMENT'
+  readonly targetType: 'PROPERTY' | 'BUILDING' | 'UNIT' | 'AGREEMENT' | 'OWNER' | 'TRANSFER' | 'JOINT_GROUP'
   readonly propertyId?: string | null
   readonly buildingId?: string | null
   readonly unitId?: string | null

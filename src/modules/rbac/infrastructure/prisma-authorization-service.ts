@@ -30,6 +30,7 @@ export interface AuthorizationSnapshot {
   readonly actorMinHierarchyRank: number
   readonly activeCompanyId: string | null
   readonly linkedEmployeeId: string | null
+  readonly linkedOwnerIds: readonly string[]
   readonly accessibleCompanies: readonly AccessibleCompanySummary[]
   readonly permissions: ReadonlySet<string>
   readonly permissionSources: readonly {
@@ -154,8 +155,15 @@ export class PrismaAuthorizationService {
 
     // Check linked employee termination revocation policy for active company
     let linkedEmployeeId: string | null = null
+    let linkedOwnerIds: string[] = []
     let isEmployeeTerminatedRevoked = false
     if (activeCompanyId) {
+      const ownerLinks = await this.prisma.ownerUserLink.findMany({
+        where: { userProfileId: profile.id, companyId: activeCompanyId, isActive: true },
+        select: { ownerId: true },
+      })
+      linkedOwnerIds = ownerLinks.map((ol) => ol.ownerId)
+
       const link = await this.prisma.employeeUserLink.findFirst({
         where: { userProfileId: profile.id, companyId: activeCompanyId, isActive: true },
         include: {
@@ -281,6 +289,7 @@ export class PrismaAuthorizationService {
       actorMinHierarchyRank,
       activeCompanyId,
       linkedEmployeeId,
+      linkedOwnerIds,
       accessibleCompanies,
       permissions,
       permissionSources,

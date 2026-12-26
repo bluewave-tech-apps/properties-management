@@ -39,7 +39,7 @@ describeDb('Property Management RLS, Triggers & Integrity', () => {
     }
   }
 
-  it('verifies all 62 operational tables exist with ENABLE + FORCE ROW LEVEL SECURITY', async () => {
+  it('verifies all 85 operational tables exist with ENABLE + FORCE ROW LEVEL SECURITY', async () => {
     const res = await client.query(`
       SELECT relname, relrowsecurity, relforcerowsecurity
       FROM pg_class c
@@ -47,7 +47,7 @@ describeDb('Property Management RLS, Triggers & Integrity', () => {
       WHERE n.nspname = 'public' AND relkind = 'r' AND relname <> '_prisma_migrations'
       ORDER BY relname
     `)
-    expect(res.rows.length).toBe(62)
+    expect(res.rows.length).toBe(85)
     for (const r of res.rows) {
       expect(r.relrowsecurity).toBe(true)
       expect(r.relforcerowsecurity).toBe(true)
@@ -121,13 +121,14 @@ describeDb('Property Management RLS, Triggers & Integrity', () => {
         [compB, brB1, resType, country],
       )).rows[0].id
 
-      // 1. Ownership > 100% trigger
+      // 1. Ownership > 100% trigger (second owner avoids OWN_OVERLAP guard so >100% fires cleanly)
       const owner1 = (await client.query(`INSERT INTO owners (company_id, code, name_en, name_ar) VALUES ($1, 'OWN-1', 'Owner 1', 'مالك 1') RETURNING id`, [compA])).rows[0].id
+      const owner2 = (await client.query(`INSERT INTO owners (company_id, code, name_en, name_ar) VALUES ($1, 'OWN-2', 'Owner 2', 'مالك 2') RETURNING id`, [compA])).rows[0].id
       await client.query(`INSERT INTO property_ownerships (company_id, property_id, owner_id, ownership_percentage, effective_from) VALUES ($1, $2, $3, 70.00, CURRENT_DATE)`, [compA, propA1, owner1])
       await expectTxError(
         'sp_own100',
         `INSERT INTO property_ownerships (company_id, property_id, owner_id, ownership_percentage, effective_from) VALUES ($1, $2, $3, 40.00, CURRENT_DATE)`,
-        [compA, propA1, owner1],
+        [compA, propA1, owner2],
         /OWNERSHIP_EXCEEDS_100/,
       )
 

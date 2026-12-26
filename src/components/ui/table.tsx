@@ -29,7 +29,7 @@ TableRow.displayName = 'TableRow'
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
   ({ className, ...props }, ref) => (
-    <th ref={ref} className={cn('h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-emerald-900/60', className)} {...props} />
+    <th ref={ref} className={cn('h-11 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide text-emerald-900/60', className)} {...props} />
   ),
 )
 TableHead.displayName = 'TableHead'

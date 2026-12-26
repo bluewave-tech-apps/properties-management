@@ -11,19 +11,44 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminApprovalsRouteImport } from './routes/admin/approvals'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
+import { Route as AdminNotificationsRouteImport } from './routes/admin/notifications'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiReadyRouteImport } from './routes/api/ready'
 import { Route as PropertiesIndexRouteImport } from './routes/properties/index'
 import { Route as PropertiesIdRouteImport } from './routes/properties/$id'
+import { Route as AdminAssignmentsIndexRouteImport } from './routes/admin/assignments/index'
+import { Route as AdminEmployeesIndexRouteImport } from './routes/admin/employees/index'
+import { Route as AdminEmployeesIdRouteImport } from './routes/admin/employees/$id'
+import { Route as AdminEmployeesNewRouteImport } from './routes/admin/employees/new'
+import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organization/index'
+import { Route as AdminOrganizationOrgChartRouteImport } from './routes/admin/organization/org-chart'
 import { Route as AdminPropertiesIndexRouteImport } from './routes/admin/properties/index'
 import { Route as AdminPropertiesIdRouteImport } from './routes/admin/properties/$id'
 import { Route as AdminPropertiesNewRouteImport } from './routes/admin/properties/new'
+import { Route as AdminRbacIndexRouteImport } from './routes/admin/rbac/index'
+import { Route as AdminRbacAssignmentsRouteImport } from './routes/admin/rbac/assignments'
+import { Route as AdminRbacPermissionsRouteImport } from './routes/admin/rbac/permissions'
+import { Route as AdminScopesIndexRouteImport } from './routes/admin/scopes/index'
+import { Route as AdminTeamsIndexRouteImport } from './routes/admin/teams/index'
+import { Route as AdminTeamsIdRouteImport } from './routes/admin/teams/$id'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
+import { Route as AdminUsersIdRouteImport } from './routes/admin/users/$id'
+import { Route as AdminOrganizationBranchesIndexRouteImport } from './routes/admin/organization/branches/index'
+import { Route as AdminOrganizationBranchesIdRouteImport } from './routes/admin/organization/branches/$id'
+import { Route as AdminOrganizationCompaniesIndexRouteImport } from './routes/admin/organization/companies/index'
+import { Route as AdminOrganizationCompaniesIdRouteImport } from './routes/admin/organization/companies/$id'
+import { Route as AdminOrganizationCompaniesNewRouteImport } from './routes/admin/organization/companies/new'
+import { Route as AdminOrganizationDepartmentsIndexRouteImport } from './routes/admin/organization/departments/index'
+import { Route as AdminRbacRolesIdRouteImport } from './routes/admin/rbac/roles/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +58,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcceptInviteRoute = AcceptInviteRouteImport.update({
+  id: '/accept-invite',
+  path: '/accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -60,9 +90,24 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminApprovalsRoute = AdminApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AdminRoute,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -85,6 +130,37 @@ const PropertiesIdRoute = PropertiesIdRouteImport.update({
   path: '/properties/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAssignmentsIndexRoute = AdminAssignmentsIndexRouteImport.update({
+  id: '/assignments/',
+  path: '/assignments/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmployeesIndexRoute = AdminEmployeesIndexRouteImport.update({
+  id: '/employees/',
+  path: '/employees/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmployeesIdRoute = AdminEmployeesIdRouteImport.update({
+  id: '/employees/$id',
+  path: '/employees/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmployeesNewRoute = AdminEmployeesNewRouteImport.update({
+  id: '/employees/new',
+  path: '/employees/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationIndexRoute = AdminOrganizationIndexRouteImport.update({
+  id: '/organization/',
+  path: '/organization/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationOrgChartRoute =
+  AdminOrganizationOrgChartRouteImport.update({
+    id: '/organization/org-chart',
+    path: '/organization/org-chart',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminPropertiesIndexRoute = AdminPropertiesIndexRouteImport.update({
   id: '/properties/',
   path: '/properties/',
@@ -100,114 +176,346 @@ const AdminPropertiesNewRoute = AdminPropertiesNewRouteImport.update({
   path: '/properties/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRbacIndexRoute = AdminRbacIndexRouteImport.update({
+  id: '/rbac/',
+  path: '/rbac/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRbacAssignmentsRoute = AdminRbacAssignmentsRouteImport.update({
+  id: '/rbac/assignments',
+  path: '/rbac/assignments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRbacPermissionsRoute = AdminRbacPermissionsRouteImport.update({
+  id: '/rbac/permissions',
+  path: '/rbac/permissions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminScopesIndexRoute = AdminScopesIndexRouteImport.update({
+  id: '/scopes/',
+  path: '/scopes/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTeamsIndexRoute = AdminTeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTeamsIdRoute = AdminTeamsIdRouteImport.update({
+  id: '/teams/$id',
+  path: '/teams/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersIdRoute = AdminUsersIdRouteImport.update({
+  id: '/users/$id',
+  path: '/users/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationBranchesIndexRoute =
+  AdminOrganizationBranchesIndexRouteImport.update({
+    id: '/organization/branches/',
+    path: '/organization/branches/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminOrganizationBranchesIdRoute =
+  AdminOrganizationBranchesIdRouteImport.update({
+    id: '/organization/branches/$id',
+    path: '/organization/branches/$id',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminOrganizationCompaniesIndexRoute =
+  AdminOrganizationCompaniesIndexRouteImport.update({
+    id: '/organization/companies/',
+    path: '/organization/companies/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminOrganizationCompaniesIdRoute =
+  AdminOrganizationCompaniesIdRouteImport.update({
+    id: '/organization/companies/$id',
+    path: '/organization/companies/$id',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminOrganizationCompaniesNewRoute =
+  AdminOrganizationCompaniesNewRouteImport.update({
+    id: '/organization/companies/new',
+    path: '/organization/companies/new',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminOrganizationDepartmentsIndexRoute =
+  AdminOrganizationDepartmentsIndexRouteImport.update({
+    id: '/organization/departments/',
+    path: '/organization/departments/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminRbacRolesIdRoute = AdminRbacRolesIdRouteImport.update({
+  id: '/rbac/roles/$id',
+  path: '/rbac/roles/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/admin/': typeof AdminIndexRoute
   '/properties/': typeof PropertiesIndexRoute
+  '/admin/employees/$id': typeof AdminEmployeesIdRoute
+  '/admin/employees/new': typeof AdminEmployeesNewRoute
+  '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
+  '/admin/teams/$id': typeof AdminTeamsIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
+  '/admin/assignments/': typeof AdminAssignmentsIndexRoute
+  '/admin/employees/': typeof AdminEmployeesIndexRoute
+  '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/properties/': typeof AdminPropertiesIndexRoute
+  '/admin/rbac/': typeof AdminRbacIndexRoute
+  '/admin/scopes/': typeof AdminScopesIndexRoute
+  '/admin/teams/': typeof AdminTeamsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/admin/organization/branches/$id': typeof AdminOrganizationBranchesIdRoute
+  '/admin/organization/companies/$id': typeof AdminOrganizationCompaniesIdRoute
+  '/admin/organization/companies/new': typeof AdminOrganizationCompaniesNewRoute
+  '/admin/rbac/roles/$id': typeof AdminRbacRolesIdRoute
+  '/admin/organization/branches/': typeof AdminOrganizationBranchesIndexRoute
+  '/admin/organization/companies/': typeof AdminOrganizationCompaniesIndexRoute
+  '/admin/organization/departments/': typeof AdminOrganizationDepartmentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/admin-login': typeof AdminLoginRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/admin': typeof AdminIndexRoute
   '/properties': typeof PropertiesIndexRoute
+  '/admin/employees/$id': typeof AdminEmployeesIdRoute
+  '/admin/employees/new': typeof AdminEmployeesNewRoute
+  '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
+  '/admin/teams/$id': typeof AdminTeamsIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
+  '/admin/assignments': typeof AdminAssignmentsIndexRoute
+  '/admin/employees': typeof AdminEmployeesIndexRoute
+  '/admin/organization': typeof AdminOrganizationIndexRoute
   '/admin/properties': typeof AdminPropertiesIndexRoute
+  '/admin/rbac': typeof AdminRbacIndexRoute
+  '/admin/scopes': typeof AdminScopesIndexRoute
+  '/admin/teams': typeof AdminTeamsIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
+  '/admin/organization/branches/$id': typeof AdminOrganizationBranchesIdRoute
+  '/admin/organization/companies/$id': typeof AdminOrganizationCompaniesIdRoute
+  '/admin/organization/companies/new': typeof AdminOrganizationCompaniesNewRoute
+  '/admin/rbac/roles/$id': typeof AdminRbacRolesIdRoute
+  '/admin/organization/branches': typeof AdminOrganizationBranchesIndexRoute
+  '/admin/organization/companies': typeof AdminOrganizationCompaniesIndexRoute
+  '/admin/organization/departments': typeof AdminOrganizationDepartmentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/customers': typeof AdminCustomersRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/admin/': typeof AdminIndexRoute
   '/properties/': typeof PropertiesIndexRoute
+  '/admin/employees/$id': typeof AdminEmployeesIdRoute
+  '/admin/employees/new': typeof AdminEmployeesNewRoute
+  '/admin/organization/org-chart': typeof AdminOrganizationOrgChartRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
+  '/admin/rbac/assignments': typeof AdminRbacAssignmentsRoute
+  '/admin/rbac/permissions': typeof AdminRbacPermissionsRoute
+  '/admin/teams/$id': typeof AdminTeamsIdRoute
+  '/admin/users/$id': typeof AdminUsersIdRoute
+  '/admin/assignments/': typeof AdminAssignmentsIndexRoute
+  '/admin/employees/': typeof AdminEmployeesIndexRoute
+  '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/properties/': typeof AdminPropertiesIndexRoute
+  '/admin/rbac/': typeof AdminRbacIndexRoute
+  '/admin/scopes/': typeof AdminScopesIndexRoute
+  '/admin/teams/': typeof AdminTeamsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/admin/organization/branches/$id': typeof AdminOrganizationBranchesIdRoute
+  '/admin/organization/companies/$id': typeof AdminOrganizationCompaniesIdRoute
+  '/admin/organization/companies/new': typeof AdminOrganizationCompaniesNewRoute
+  '/admin/rbac/roles/$id': typeof AdminRbacRolesIdRoute
+  '/admin/organization/branches/': typeof AdminOrganizationBranchesIndexRoute
+  '/admin/organization/companies/': typeof AdminOrganizationCompaniesIndexRoute
+  '/admin/organization/departments/': typeof AdminOrganizationDepartmentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/accept-invite'
     | '/admin'
     | '/admin-login'
     | '/contact'
     | '/services'
+    | '/admin/approvals'
+    | '/admin/audit-logs'
     | '/admin/customers'
+    | '/admin/notifications'
     | '/api/health'
     | '/api/ready'
     | '/properties/$id'
     | '/admin/'
     | '/properties/'
+    | '/admin/employees/$id'
+    | '/admin/employees/new'
+    | '/admin/organization/org-chart'
     | '/admin/properties/$id'
     | '/admin/properties/new'
+    | '/admin/rbac/assignments'
+    | '/admin/rbac/permissions'
+    | '/admin/teams/$id'
+    | '/admin/users/$id'
+    | '/admin/assignments/'
+    | '/admin/employees/'
+    | '/admin/organization/'
     | '/admin/properties/'
+    | '/admin/rbac/'
+    | '/admin/scopes/'
+    | '/admin/teams/'
+    | '/admin/users/'
+    | '/admin/organization/branches/$id'
+    | '/admin/organization/companies/$id'
+    | '/admin/organization/companies/new'
+    | '/admin/rbac/roles/$id'
+    | '/admin/organization/branches/'
+    | '/admin/organization/companies/'
+    | '/admin/organization/departments/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/accept-invite'
     | '/admin-login'
     | '/contact'
     | '/services'
+    | '/admin/approvals'
+    | '/admin/audit-logs'
     | '/admin/customers'
+    | '/admin/notifications'
     | '/api/health'
     | '/api/ready'
     | '/properties/$id'
     | '/admin'
     | '/properties'
+    | '/admin/employees/$id'
+    | '/admin/employees/new'
+    | '/admin/organization/org-chart'
     | '/admin/properties/$id'
     | '/admin/properties/new'
+    | '/admin/rbac/assignments'
+    | '/admin/rbac/permissions'
+    | '/admin/teams/$id'
+    | '/admin/users/$id'
+    | '/admin/assignments'
+    | '/admin/employees'
+    | '/admin/organization'
     | '/admin/properties'
+    | '/admin/rbac'
+    | '/admin/scopes'
+    | '/admin/teams'
+    | '/admin/users'
+    | '/admin/organization/branches/$id'
+    | '/admin/organization/companies/$id'
+    | '/admin/organization/companies/new'
+    | '/admin/rbac/roles/$id'
+    | '/admin/organization/branches'
+    | '/admin/organization/companies'
+    | '/admin/organization/departments'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/accept-invite'
     | '/admin'
     | '/admin-login'
     | '/contact'
     | '/services'
+    | '/admin/approvals'
+    | '/admin/audit-logs'
     | '/admin/customers'
+    | '/admin/notifications'
     | '/api/health'
     | '/api/ready'
     | '/properties/$id'
     | '/admin/'
     | '/properties/'
+    | '/admin/employees/$id'
+    | '/admin/employees/new'
+    | '/admin/organization/org-chart'
     | '/admin/properties/$id'
     | '/admin/properties/new'
+    | '/admin/rbac/assignments'
+    | '/admin/rbac/permissions'
+    | '/admin/teams/$id'
+    | '/admin/users/$id'
+    | '/admin/assignments/'
+    | '/admin/employees/'
+    | '/admin/organization/'
     | '/admin/properties/'
+    | '/admin/rbac/'
+    | '/admin/scopes/'
+    | '/admin/teams/'
+    | '/admin/users/'
+    | '/admin/organization/branches/$id'
+    | '/admin/organization/companies/$id'
+    | '/admin/organization/companies/new'
+    | '/admin/rbac/roles/$id'
+    | '/admin/organization/branches/'
+    | '/admin/organization/companies/'
+    | '/admin/organization/departments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AcceptInviteRoute: typeof AcceptInviteRoute
   AdminRoute: typeof AdminRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
   ContactRoute: typeof ContactRoute
@@ -232,6 +540,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accept-invite': {
+      id: '/accept-invite'
+      path: '/accept-invite'
+      fullPath: '/accept-invite'
+      preLoaderRoute: typeof AcceptInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -269,11 +584,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/approvals': {
+      id: '/admin/approvals'
+      path: '/approvals'
+      fullPath: '/admin/approvals'
+      preLoaderRoute: typeof AdminApprovalsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/customers': {
       id: '/admin/customers'
       path: '/customers'
       fullPath: '/admin/customers'
       preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/notifications': {
+      id: '/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminNotificationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/api/health': {
@@ -304,6 +640,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropertiesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/assignments/': {
+      id: '/admin/assignments/'
+      path: '/assignments'
+      fullPath: '/admin/assignments/'
+      preLoaderRoute: typeof AdminAssignmentsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/employees/': {
+      id: '/admin/employees/'
+      path: '/employees'
+      fullPath: '/admin/employees/'
+      preLoaderRoute: typeof AdminEmployeesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/employees/$id': {
+      id: '/admin/employees/$id'
+      path: '/employees/$id'
+      fullPath: '/admin/employees/$id'
+      preLoaderRoute: typeof AdminEmployeesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/employees/new': {
+      id: '/admin/employees/new'
+      path: '/employees/new'
+      fullPath: '/admin/employees/new'
+      preLoaderRoute: typeof AdminEmployeesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/': {
+      id: '/admin/organization/'
+      path: '/organization'
+      fullPath: '/admin/organization/'
+      preLoaderRoute: typeof AdminOrganizationIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/org-chart': {
+      id: '/admin/organization/org-chart'
+      path: '/organization/org-chart'
+      fullPath: '/admin/organization/org-chart'
+      preLoaderRoute: typeof AdminOrganizationOrgChartRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/properties/': {
       id: '/admin/properties/'
       path: '/properties'
@@ -325,23 +703,177 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPropertiesNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/rbac/': {
+      id: '/admin/rbac/'
+      path: '/rbac'
+      fullPath: '/admin/rbac/'
+      preLoaderRoute: typeof AdminRbacIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rbac/assignments': {
+      id: '/admin/rbac/assignments'
+      path: '/rbac/assignments'
+      fullPath: '/admin/rbac/assignments'
+      preLoaderRoute: typeof AdminRbacAssignmentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rbac/permissions': {
+      id: '/admin/rbac/permissions'
+      path: '/rbac/permissions'
+      fullPath: '/admin/rbac/permissions'
+      preLoaderRoute: typeof AdminRbacPermissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/scopes/': {
+      id: '/admin/scopes/'
+      path: '/scopes'
+      fullPath: '/admin/scopes/'
+      preLoaderRoute: typeof AdminScopesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/teams/': {
+      id: '/admin/teams/'
+      path: '/teams'
+      fullPath: '/admin/teams/'
+      preLoaderRoute: typeof AdminTeamsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/teams/$id': {
+      id: '/admin/teams/$id'
+      path: '/teams/$id'
+      fullPath: '/admin/teams/$id'
+      preLoaderRoute: typeof AdminTeamsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/$id': {
+      id: '/admin/users/$id'
+      path: '/users/$id'
+      fullPath: '/admin/users/$id'
+      preLoaderRoute: typeof AdminUsersIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/branches/': {
+      id: '/admin/organization/branches/'
+      path: '/organization/branches'
+      fullPath: '/admin/organization/branches/'
+      preLoaderRoute: typeof AdminOrganizationBranchesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/branches/$id': {
+      id: '/admin/organization/branches/$id'
+      path: '/organization/branches/$id'
+      fullPath: '/admin/organization/branches/$id'
+      preLoaderRoute: typeof AdminOrganizationBranchesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/companies/': {
+      id: '/admin/organization/companies/'
+      path: '/organization/companies'
+      fullPath: '/admin/organization/companies/'
+      preLoaderRoute: typeof AdminOrganizationCompaniesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/companies/$id': {
+      id: '/admin/organization/companies/$id'
+      path: '/organization/companies/$id'
+      fullPath: '/admin/organization/companies/$id'
+      preLoaderRoute: typeof AdminOrganizationCompaniesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/companies/new': {
+      id: '/admin/organization/companies/new'
+      path: '/organization/companies/new'
+      fullPath: '/admin/organization/companies/new'
+      preLoaderRoute: typeof AdminOrganizationCompaniesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/departments/': {
+      id: '/admin/organization/departments/'
+      path: '/organization/departments'
+      fullPath: '/admin/organization/departments/'
+      preLoaderRoute: typeof AdminOrganizationDepartmentsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rbac/roles/$id': {
+      id: '/admin/rbac/roles/$id'
+      path: '/rbac/roles/$id'
+      fullPath: '/admin/rbac/roles/$id'
+      preLoaderRoute: typeof AdminRbacRolesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminApprovalsRoute: typeof AdminApprovalsRoute
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminEmployeesIdRoute: typeof AdminEmployeesIdRoute
+  AdminEmployeesNewRoute: typeof AdminEmployeesNewRoute
+  AdminOrganizationOrgChartRoute: typeof AdminOrganizationOrgChartRoute
   AdminPropertiesIdRoute: typeof AdminPropertiesIdRoute
   AdminPropertiesNewRoute: typeof AdminPropertiesNewRoute
+  AdminRbacAssignmentsRoute: typeof AdminRbacAssignmentsRoute
+  AdminRbacPermissionsRoute: typeof AdminRbacPermissionsRoute
+  AdminTeamsIdRoute: typeof AdminTeamsIdRoute
+  AdminUsersIdRoute: typeof AdminUsersIdRoute
+  AdminAssignmentsIndexRoute: typeof AdminAssignmentsIndexRoute
+  AdminEmployeesIndexRoute: typeof AdminEmployeesIndexRoute
+  AdminOrganizationIndexRoute: typeof AdminOrganizationIndexRoute
   AdminPropertiesIndexRoute: typeof AdminPropertiesIndexRoute
+  AdminRbacIndexRoute: typeof AdminRbacIndexRoute
+  AdminScopesIndexRoute: typeof AdminScopesIndexRoute
+  AdminTeamsIndexRoute: typeof AdminTeamsIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+  AdminOrganizationBranchesIdRoute: typeof AdminOrganizationBranchesIdRoute
+  AdminOrganizationCompaniesIdRoute: typeof AdminOrganizationCompaniesIdRoute
+  AdminOrganizationCompaniesNewRoute: typeof AdminOrganizationCompaniesNewRoute
+  AdminRbacRolesIdRoute: typeof AdminRbacRolesIdRoute
+  AdminOrganizationBranchesIndexRoute: typeof AdminOrganizationBranchesIndexRoute
+  AdminOrganizationCompaniesIndexRoute: typeof AdminOrganizationCompaniesIndexRoute
+  AdminOrganizationDepartmentsIndexRoute: typeof AdminOrganizationDepartmentsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminApprovalsRoute: AdminApprovalsRoute,
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
   AdminCustomersRoute: AdminCustomersRoute,
+  AdminNotificationsRoute: AdminNotificationsRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminEmployeesIdRoute: AdminEmployeesIdRoute,
+  AdminEmployeesNewRoute: AdminEmployeesNewRoute,
+  AdminOrganizationOrgChartRoute: AdminOrganizationOrgChartRoute,
   AdminPropertiesIdRoute: AdminPropertiesIdRoute,
   AdminPropertiesNewRoute: AdminPropertiesNewRoute,
+  AdminRbacAssignmentsRoute: AdminRbacAssignmentsRoute,
+  AdminRbacPermissionsRoute: AdminRbacPermissionsRoute,
+  AdminTeamsIdRoute: AdminTeamsIdRoute,
+  AdminUsersIdRoute: AdminUsersIdRoute,
+  AdminAssignmentsIndexRoute: AdminAssignmentsIndexRoute,
+  AdminEmployeesIndexRoute: AdminEmployeesIndexRoute,
+  AdminOrganizationIndexRoute: AdminOrganizationIndexRoute,
   AdminPropertiesIndexRoute: AdminPropertiesIndexRoute,
+  AdminRbacIndexRoute: AdminRbacIndexRoute,
+  AdminScopesIndexRoute: AdminScopesIndexRoute,
+  AdminTeamsIndexRoute: AdminTeamsIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
+  AdminOrganizationBranchesIdRoute: AdminOrganizationBranchesIdRoute,
+  AdminOrganizationCompaniesIdRoute: AdminOrganizationCompaniesIdRoute,
+  AdminOrganizationCompaniesNewRoute: AdminOrganizationCompaniesNewRoute,
+  AdminRbacRolesIdRoute: AdminRbacRolesIdRoute,
+  AdminOrganizationBranchesIndexRoute: AdminOrganizationBranchesIndexRoute,
+  AdminOrganizationCompaniesIndexRoute: AdminOrganizationCompaniesIndexRoute,
+  AdminOrganizationDepartmentsIndexRoute:
+    AdminOrganizationDepartmentsIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -349,6 +881,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AcceptInviteRoute: AcceptInviteRoute,
   AdminRoute: AdminRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
   ContactRoute: ContactRoute,

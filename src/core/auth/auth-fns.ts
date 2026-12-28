@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import {
   createSupabaseServerClient,
+  getAuthContextForUser,
   getSessionAuthContext,
   requireAuthenticatedContext,
   setActiveCompanyCookie,
@@ -62,8 +63,12 @@ export const signInFn = createServerFn({ method: 'POST' })
     })
 
     invalidateUserAuthzCache(profile.id)
-    const ctx = await getSessionAuthContext()
-    if (!ctx || (!ctx.isPlatformAdmin && ctx.roleCodes.length === 0)) {
+    const ctx = await getAuthContextForUser(result.user.id)
+    if (!ctx) {
+      await supabase.auth.signOut()
+      return { ok: false, error: 'Could not load your account profile. Please try again.' }
+    }
+    if (!ctx.isPlatformAdmin && ctx.roleCodes.length === 0) {
       await supabase.auth.signOut()
       return { ok: false, error: 'This account does not have an assigned role.' }
     }
@@ -89,7 +94,7 @@ export const switchActiveCompanyFn = createServerFn({ method: 'POST' })
     }
     setActiveCompanyCookie(data.companyId)
     invalidateUserAuthzCache(ctx.userProfileId)
-    const updated = await getSessionAuthContext(data.companyId)
+    const updated = await getAuthContextForUser(ctx.authUserId, data.companyId)
     if (!updated) throw new Error('UNAUTHORIZED')
     return toAuthUserDTO(updated)
   })

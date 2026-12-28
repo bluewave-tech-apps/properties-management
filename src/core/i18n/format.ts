@@ -159,6 +159,7 @@ const KNOWN_ERROR_PREFIXES = [
   'DUPLICATE',
   'INVALID_CREDENTIALS',
   'ACCOUNT_INACTIVE',
+  'PROFILE_LOAD_FAILED',
   'NO_ROLE_ASSIGNED',
   'INVALID_TOKEN',
   'EXPIRED_TOKEN',
@@ -167,6 +168,7 @@ const KNOWN_ERROR_PREFIXES = [
 const EXACT_ERROR_MAP: Readonly<Record<string, (typeof KNOWN_ERROR_PREFIXES)[number]>> = {
   'Invalid email or password.': 'INVALID_CREDENTIALS',
   'This account is not active or has no profile assigned.': 'ACCOUNT_INACTIVE',
+  'Could not load your account profile. Please try again.': 'PROFILE_LOAD_FAILED',
   'This account does not have an assigned role.': 'NO_ROLE_ASSIGNED',
 }
 

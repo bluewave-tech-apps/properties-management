@@ -79,14 +79,21 @@ export async function getCurrentUser(): Promise<User | null> {
   return data.user
 }
 
+export async function getAuthContextForUser(
+  authUserId: string,
+  explicitCompanyId?: string | null,
+): Promise<AuthorizationSnapshot | null> {
+  const authz = new PrismaAuthorizationService()
+  const requested = explicitCompanyId ?? getRequestedCompanyIdFromCookie()
+  return authz.resolveByAuthUserId(authUserId, requested)
+}
+
 export async function getSessionAuthContext(
   explicitCompanyId?: string | null,
 ): Promise<AuthorizationSnapshot | null> {
   const user = await getCurrentUser()
   if (!user) return null
-  const authz = new PrismaAuthorizationService()
-  const requested = explicitCompanyId ?? getRequestedCompanyIdFromCookie()
-  return authz.resolveByAuthUserId(user.id, requested)
+  return getAuthContextForUser(user.id, explicitCompanyId)
 }
 
 export function toAuthUserDTO(snap: AuthorizationSnapshot): AuthUserDTO {

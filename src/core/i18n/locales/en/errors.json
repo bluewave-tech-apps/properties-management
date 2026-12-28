@@ -11,6 +11,7 @@
     "DUPLICATE": "This record already exists.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
     "ACCOUNT_INACTIVE": "This account is not active or has no profile assigned.",
+    "PROFILE_LOAD_FAILED": "Could not load your account profile. Please try again.",
     "NO_ROLE_ASSIGNED": "This account does not have an assigned role.",
     "INVALID_TOKEN": "This link or token is invalid.",
     "EXPIRED_TOKEN": "This link or token has expired."
